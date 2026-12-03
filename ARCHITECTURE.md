@@ -593,3 +593,17 @@ blue screen during a long dictionary open.
   `spurious_reader`, `spurious_*_m5tab5.bin`) are unchanged, so flashers
   and launchers are unaffected. Not built; text only, apart from the
   NAME string.
+- **0028 The way back to the launcher.** The settings' footer splits:
+  Back on the left, **Exit to launcher** on the right, only where
+  `feckless_launcher_present()` says a launcher is above; a tap calls
+  `feckless_launcher_exit()`. In the boxed ELF both are the box's
+  (feckless-libs 9023): present is the launcher's answer from its own
+  partition table -- true under Avoidant, false for this firmware's .bin
+  flashed alone, true for it installed in a launcher's slot -- and exit ends
+  the reader asking for the launcher. Avoidant's menu comes back of itself;
+  `standalone.c` reads the wish and calls its own `feckless_launcher_exit()`.
+  `feckless_launcher` joins the manifest, the ELF's components and both
+  builds; every feckless pin moves to v0.13.0, the first with 9023.
+  *Checked:* main.c and standalone.c compiled with ESP-IDF 6.1.1's compiler
+  and component flags against feckless-libs 9023's headers. *Not checked:*
+  `idf.py build` (v0.13.0 is not tagged yet); a board.

@@ -17,6 +17,7 @@ if(_spurious_elf)
                  feckless_abi feckless_abi_storage
                  feckless_graphics_handler feckless_drivers feckless_storage_handler
                  feckless_box_libc           # u-spurious-0001: linked into the ELF
+                 feckless_launcher           # 0028: linked into the ELF
     )
     return()
 endif()
@@ -27,6 +28,7 @@ idf_component_register(
                   feckless_drivers feckless_storage_handler
                   feckless_umode feckless_box_calls   # u-spurious-0001: the box
                   feckless_graphics_handler   # u-spurious-0006: the panel first
+                  feckless_launcher   # 0028: the way back, when the reader asks
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)

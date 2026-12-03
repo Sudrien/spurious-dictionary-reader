@@ -34,6 +34,7 @@
 #include "feckless_abi.h"            /* 0018 */
 #include "feckless_abi_storage.h"
 #include "feckless_box.h"            /* u-spurious-0001 */
+#include "feckless_launcher.h"       /* 0028 */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -632,7 +633,12 @@ static int settings(sd_dict_t *d, storage_id_t vol, bool *sounds)
         draw_gear(W - GEAR_W / 2, HEAD_H / 2, 32, C_HIT, C_HEAD);
         sbar_t sb = { vy, vh, set_h(), vh };   /* in pixels */
         sbar_draw(&sb, top, s_drag);
-        key(0, fy, W, FOOT_H, "Back", C_KEY);
+        /* 0028: and, where a launcher is above, the way back to it,
+         * beside Back */
+        const bool ex = feckless_launcher_present();
+        const int bw = ex ? W / 2 : W;
+        key(0, fy, bw, FOOT_H, "Back", C_KEY);
+        if (ex) key(bw, fy, W - bw, FOOT_H, "Exit to launcher", C_KEY);
         show();
 
         int x, y;
@@ -644,6 +650,11 @@ static int settings(sd_dict_t *d, storage_id_t vol, bool *sounds)
         if (ev == T_DRAG) { top = (int)sbar_top(&sb, y); continue; }
         if (ev == T_PAN) { top -= s_pan_dy; continue; }
         if (ev == T_DROP) continue;
+        if (y >= fy && x >= bw) {
+            ESP_LOGI(TAG, "exit to the launcher");
+            feckless_launcher_exit();   /* the reader ends here */
+            continue;                   /* none after all */
+        }
         if (y >= fy || in_gear(x, y)) break;
         if (y < vy) continue;
         const int cy = y - vy + top;
