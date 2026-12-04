@@ -15,11 +15,19 @@ inside that one. `tools/zim2stardict.py` writes them that way:
 At power-on it opens the only dictionary it finds, or lists them. Type
 on the keyboard and the list shows the headwords from there on, those
 that start with what you typed highlighted; a synonym from the `.syn`
-shows the headword it leads to after it. *Up* and *Down* page the list.
-Tap a word for its definition, *Up* and *Down* to page it, *Back* to
-return. Pulling the card closes the dictionary and goes back to looking.
+shows the headword it leads to after it. *Up* and *Down* page the list,
+or drag the scrollbar at its right edge. The keyboard has shift (twice
+for caps lock) and `#+` for symbols; case does not change what is found.
+Tap a word for its definition; drag it to scroll, *Up* and *Down* to
+page it, *Back* to return. Pulling the card closes the dictionary and
+goes back to looking.
 
-*sounds* switches the list to the words that sound like what was typed
+The gear at the top right opens the settings: the *Sounds like* switch,
+every dictionary on the card and the drive (tap one to open it), and the
+libraries the firmware was built from with their versions and licences.
+Under a launcher, *Exit to launcher* is at the foot beside *Back*.
+
+*Sounds like* switches the list to the words that sound like what was typed
 -- "fonetik" finds phonetic, "definately" definitely -- nearest spelling
 first. It uses Double Metaphone keys, worked out for every word the
 first time it is used (a progress bar; 55 ms for Simple English on a
@@ -27,13 +35,13 @@ PC, more on the Tab5), and kept while the dictionary is open.
 
 The `.idx`, and the `.syn` or `.syn.dz`, are read into PSRAM whole:
 about 1 MB for Simple English Wiktionary, plus 8 bytes a word once
-*sounds* has been used. A `.idx.gz` is not read. If the files are not in
+*Sounds like* has been used. A `.idx.gz` is not read. If the files are not in
 StarDict's order -- pyGlossary has written some that are not quite -- the
 list is sorted when the dictionary opens.
 
 ## Building
 
-ESP-IDF 5.4.2 or later:
+ESP-IDF 6.1 or later:
 
     idf.py set-target esp32p4
     idf.py build
@@ -43,11 +51,15 @@ The standalone image flashes at 0x0 and boots the reader as the factory
 app. `build/spurious.bin` is the app alone, for
 [Avoidant](https://github.com/Sudrien/avoidant-launcher-for-m5tab5) to
 install into app2 -- the partition table is Avoidant's.
+`build/spurious_reader.app.elf` is the reader itself, built by `elf/`
+for the feckless ABI: a launcher loads it into a RISC-V user-mode box.
+Both `.bin`s carry the same ELF and run it boxed, the panel on core 0
+and the reader on core 1.
 
 The board bring-up is Avoidant's: the panel, backlight, text, IO
 expanders, touch and USB host, and the card and the drive, from
 [feckless-libs-for-m5tab5](https://github.com/Sudrien/feckless-libs-for-m5tab5)'s
-components, all pinned at one tag in `main/idf_component.yml`. exFAT is
+components, all followed at `main` in `main/idf_component.yml`. exFAT is
 built in: feckless-libs' `fatfs` patches this IDF's FatFs at configure
 time; `CONFIG_FECKLESS_FATFS_EXFAT=n` builds FAT32 only.
 

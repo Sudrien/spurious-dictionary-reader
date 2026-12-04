@@ -411,8 +411,6 @@
   end and Back, with 11 dictionaries, 21 libraries and a 30-sense
   definition; the frames were looked at. Not built with ESP-IDF, not on
   a Tab5.
-<<<<<<< HEAD
-
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the
@@ -607,6 +605,15 @@ blue screen during a long dictionary open.
   *Checked:* main.c and standalone.c compiled with ESP-IDF 6.1.1's compiler
   and component flags against feckless-libs 9023's headers. *Not checked:*
   `idf.py build` (v0.13.0 is not tagged yet); a board.
+- **0029 The README says what is here.** README.md was the plan from
+  the first commit; it now describes the firmware and the tools as they
+  stand, what the plan still has to do (ZIM read directly, the Cardputer
+  Zero, the flasher and burner listings), and where the rest is.
+  m5tab5/README.md catches up with 0020-0028: the scrollbar, the
+  staggered keyboard, the settings behind the gear in place of the
+  *sounds* key, Exit to launcher, ESP-IDF 6.1, the ELF and the box, and
+  feckless-libs followed at main. A stray `<<<<<<< HEAD` left in this
+  file by the rename merge goes. Text only.
 
 ### u-spurious-0007 -- feckless-libs followed at main
 
