@@ -607,3 +607,15 @@ blue screen during a long dictionary open.
   *Checked:* main.c and standalone.c compiled with ESP-IDF 6.1.1's compiler
   and component flags against feckless-libs 9023's headers. *Not checked:*
   `idf.py build` (v0.13.0 is not tagged yet); a board.
+
+### u-spurious-0007 -- feckless-libs followed at main
+
+feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so
+a build pinned to it no longer resolves. The 15 feckless pins in
+`m5tab5/main/idf_component.yml` go from `version: "v0.13.x"` to
+`version: "main"`.
+
+**A manifest change: the next build re-resolves `dependencies.lock`.** It
+should move every feckless component from 7e35ac0 to main's head (v0.13.2,
+aac2260 at the time of writing); read the rest of its diff before
+committing it. *Not checked:* the re-resolve, a build.
