@@ -614,6 +614,12 @@ blue screen during a long dictionary open.
   *sounds* key, Exit to launcher, ESP-IDF 6.1, the ELF and the box, and
   feckless-libs followed at main. A stray `<<<<<<< HEAD` left in this
   file by the rename merge goes. Text only.
+- **0030 A screenshot for the README.** `docs/screenshot.png`, three
+  screens side by side: a prefix search for "phon", the definition of
+  *phonetic*, and the sounds-like search finding it from "fonetik". Drawn
+  by main.c, gfx.c and feckless_keyboard.c compiled on a host against stubs
+  for the panel, touch and storage, with scripted taps, from a small
+  dictionary written for it; not photographed from a board.
 
 ### u-spurious-0007 -- feckless-libs followed at main
 

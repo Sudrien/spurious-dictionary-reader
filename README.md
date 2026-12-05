@@ -5,6 +5,8 @@ StarDict dictionaries from the microSD card or a USB drive, with a
 sounds-like search for words you can't spell. The dictionary it was built
 for is Wiktionary, converted from a Kiwix ZIM dump.
 
+![Searching by prefix, a definition, and a sounds-like search](docs/screenshot.png)
+
 ## What is here
 
 - **`m5tab5/`** -- the Tab5 firmware. Search by prefix on an on-screen
