@@ -1,0 +1,61 @@
+# es -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+es:
+  singular:
+    # main.c
+    "Back": "Atrás"
+    # main.c
+    "Cannot open it": "No se puede abrir"
+    # main.c
+    "Choose a dictionary": "Elige un diccionario"
+    # main.c
+    "Dictionaries": "Diccionarios"
+    # main.c
+    "Down": "Bajar"
+    # main.c
+    "Exit to launcher": "Al lanzador"
+    # main.c
+    "Language": "Idioma"
+    # main.c
+    "Libraries": "Bibliotecas"
+    # main.c
+    "Looking for dictionaries": "Buscando diccionarios"
+    # main.c
+    "No dictionary": "No hay diccionario"
+    # main.c
+    "None found on the card or the drive.": "No hay ninguno en la tarjeta ni en la unidad."
+    # main.c
+    "Not enough memory": "Memoria insuficiente"
+    # main.c
+    "Nothing sounds like that.": "Nada suena así."
+    # main.c
+    "Opening": "Abriendo"
+    # main.c
+    "Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\ntools/zim2stardict.py makes one from a Kiwix Wiktionary dump.": "Pon un diccionario StarDict (su .ifo, .idx y .dict o .dict.dz) en una carpeta llamada dict de la tarjeta microSD o de una unidad USB, o en una carpeta dentro de ella.\n\ntools/zim2stardict.py crea uno a partir de un volcado de Wiktionary de Kiwix."
+    # main.c
+    "Settings": "Ajustes"
+    # main.c
+    "Sounds like": "Suena como"
+    # main.c
+    "There is not enough memory for the sounds-like keys of a dictionary this size.": "No hay memoria suficiente para las claves de sonido de un diccionario de este tamaño."
+    # main.c
+    "This definition could not be read.": "No se pudo leer esta definición."
+    # main.c
+    "Up": "Subir"
+    # main.c
+    "Words that sound like what you type, for one you can say but not spell.": "Palabras que suenan como lo que escribes, para una que sabes decir pero no escribir."
+    # main.c
+    "Working out how words sound": "Calculando cómo suenan las palabras"
+    # main.c
+    "clear": "borra"
+    # main.c
+    "off": "no"
+    # main.c
+    "on": "sí"
+    # main.c
+    "space": "espacio"
+  plural:

@@ -23,7 +23,8 @@ page it, *Back* to return. Pulling the card closes the dictionary and
 goes back to looking.
 
 The gear at the top right opens the settings: the *Sounds like* switch,
-every dictionary on the card and the drive (tap one to open it), and the
+the language (English, 简体中文, 日本語, Español, Português, Français or
+Italiano, kept across a power-off), every dictionary on the card and the drive (tap one to open it), and the
 libraries the firmware was built from with their versions and licences.
 Under a launcher, *Exit to launcher* is at the foot beside *Back*.
 

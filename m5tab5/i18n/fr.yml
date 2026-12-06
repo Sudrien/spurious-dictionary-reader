@@ -1,0 +1,61 @@
+# fr -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+fr:
+  singular:
+    # main.c
+    "Back": "Retour"
+    # main.c
+    "Cannot open it": "Impossible de l'ouvrir"
+    # main.c
+    "Choose a dictionary": "Choisissez un dictionnaire"
+    # main.c
+    "Dictionaries": "Dictionnaires"
+    # main.c
+    "Down": "Bas"
+    # main.c
+    "Exit to launcher": "Au lanceur"
+    # main.c
+    "Language": "Langue"
+    # main.c
+    "Libraries": "Bibliothèques"
+    # main.c
+    "Looking for dictionaries": "Recherche de dictionnaires"
+    # main.c
+    "No dictionary": "Aucun dictionnaire"
+    # main.c
+    "None found on the card or the drive.": "Aucun sur la carte ni sur la clé."
+    # main.c
+    "Not enough memory": "Mémoire insuffisante"
+    # main.c
+    "Nothing sounds like that.": "Rien ne sonne ainsi."
+    # main.c
+    "Opening": "Ouverture"
+    # main.c
+    "Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\ntools/zim2stardict.py makes one from a Kiwix Wiktionary dump.": "Mettez un dictionnaire StarDict (son .ifo, son .idx et son .dict ou .dict.dz) dans un dossier nommé dict sur la carte microSD ou une clé USB, ou dans un dossier à l'intérieur.\n\ntools/zim2stardict.py en fabrique un à partir d'un export Wiktionary de Kiwix."
+    # main.c
+    "Settings": "Réglages"
+    # main.c
+    "Sounds like": "Sonne comme"
+    # main.c
+    "There is not enough memory for the sounds-like keys of a dictionary this size.": "Pas assez de mémoire pour les clés de son d'un dictionnaire de cette taille."
+    # main.c
+    "This definition could not be read.": "Impossible de lire cette définition."
+    # main.c
+    "Up": "Haut"
+    # main.c
+    "Words that sound like what you type, for one you can say but not spell.": "Les mots qui sonnent comme ce que vous tapez, pour celui qu'on sait dire sans savoir l'écrire."
+    # main.c
+    "Working out how words sound": "Calcul du son des mots"
+    # main.c
+    "clear": "vider"
+    # main.c
+    "off": "non"
+    # main.c
+    "on": "oui"
+    # main.c
+    "space": "espace"
+  plural:

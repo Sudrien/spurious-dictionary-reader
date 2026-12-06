@@ -33,6 +33,7 @@
 #include "esp_timer.h"
 #include "feckless_abi.h"            /* 0018 */
 #include "feckless_abi_storage.h"
+#include "feckless_abi_nvs.h"        /* 0031: the language, kept */
 #include "feckless_box.h"            /* u-spurious-0001 */
 #include "feckless_launcher.h"       /* 0028 */
 #include "freertos/FreeRTOS.h"
@@ -47,6 +48,8 @@
 #include "tab5io.h"
 #include "touch.h"
 
+#include "i18n.h"                 /* 0031: the screen's languages */
+#include "nvs_handler.h"          /* 0031 */
 #include "stardict.h"
 #include "libversions.h"         /* 0024: generated, feckless_libversions() in elf/ */
 
@@ -126,7 +129,7 @@ static void header(const char *small, const char *big)
 static void message(const char *title, const char *body, uint16_t c)
 {
     gfx_fill_rect(0, 0, W, H, C_BG);
-    header("Spurious", title);
+    header(same("Spurious"), title);
     gfx_draw_para(PAD, HEAD_H + 40, body, DSCALE, W - 2 * PAD, DLINE, 40, c);
     show();
 }
@@ -310,16 +313,16 @@ static const char *pick(void)
         scan();
         if (ndicts == 1) return dicts[0];
         if (ndicts == 0) {
-            message("No dictionary",
-                    "Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- "
-                    "in a folder called dict on the microSD card or a USB drive, "
-                    "or in a folder inside it.\n\n"
-                    "tools/zim2stardict.py makes one from a Kiwix Wiktionary dump.", C_TEXT);
+            message(_("No dictionary"),
+                    _("Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- "
+                      "in a folder called dict on the microSD card or a USB drive, "
+                      "or in a folder inside it.\n\n"
+                      "tools/zim2stardict.py makes one from a Kiwix Wiktionary dump."), C_TEXT);
             while (storage_generation() == gen) vTaskDelay(pdMS_TO_TICKS(250));
             continue;
         }
         gfx_fill_rect(0, 0, W, H, C_BG);
-        header("Spurious", "Choose a dictionary");
+        header(same("Spurious"), _("Choose a dictionary"));
         for (int i = 0; i < ndicts; i++) {
             int y = HEAD_H + i * ROW_H;
             gfx_draw_text(PAD, y + (ROW_H - TEXT_H) / 2, base(dicts[i]), SCALE, W - 2 * PAD, C_TEXT);
@@ -346,7 +349,7 @@ static bool define(sd_dict_t *d, uint32_t i, storage_id_t vol)
 {
     char *text = sd_define(d, i);
     if (!text) {
-        message(sd_word(d, i), "This definition could not be read.", C_BAD);
+        message(sd_word(d, i), _("This definition could not be read."), C_BAD);
         vTaskDelay(pdMS_TO_TICKS(1500));
         return storage_present(vol);
     }
@@ -395,9 +398,9 @@ static bool define(sd_dict_t *d, uint32_t i, storage_id_t vol)
         header(sub, sd_word(d, i));
         sbar_t sb = { vy, vh, ch, vh };     /* 0020; 0026: in pixels */
         sbar_draw(&sb, top, s_drag);
-        key(0, fy, bw, FOOT_H, "Back", C_KEY);
-        key(bw, fy, bw, FOOT_H, "Up", top > 0 ? C_KEY : C_RULE);
-        key(2 * bw, fy, W - 2 * bw, FOOT_H, "Down", top < max ? C_KEY : C_RULE);
+        key(0, fy, bw, FOOT_H, _("Back"), C_KEY);
+        key(bw, fy, bw, FOOT_H, _("Up"), top > 0 ? C_KEY : C_RULE);
+        key(2 * bw, fy, W - 2 * bw, FOOT_H, _("Down"), top < max ? C_KEY : C_RULE);
         show();
         int x, y;
         touch_ev_t ev;
@@ -465,10 +468,10 @@ static void draw_keyboard(void)
 {
     kbd_draw(&KBD);
     int y = KB_Y + kbd_h(&KBD);
-    key(kb_x(0), y, kb_x(2) - kb_x(0), KEY_H, "Up", C_KEY);
-    key(kb_x(2), y, kb_x(4) - kb_x(2), KEY_H, "Down", C_KEY);
-    key(kb_x(4), y, kb_x(9) - kb_x(4), KEY_H, "space", C_KEY);
-    key(kb_x(9), y, kb_x(11) - kb_x(9), KEY_H, "clear", C_KEY);
+    key(kb_x(0), y, kb_x(2) - kb_x(0), KEY_H, _("Up"), C_KEY);
+    key(kb_x(2), y, kb_x(4) - kb_x(2), KEY_H, _("Down"), C_KEY);
+    key(kb_x(4), y, kb_x(9) - kb_x(4), KEY_H, _("space"), C_KEY);
+    key(kb_x(9), y, kb_x(11) - kb_x(9), KEY_H, _("clear"), C_KEY);
 }
 
 /* ---- the gear and its settings (0021) ----------------------------------- */
@@ -551,8 +554,15 @@ static int lib_lines(int i)
 }
 
 /* Where each part starts, down the settings from their top (0), and how
- * tall they are. */
-static int set_dicts_y(void) { return SET_ROW + SET_NOTE + SET_TITLE; }
+ * tall they are. 0031: the language between the switch and the
+ * dictionaries, two columns of four rows, each language in its own
+ * name, in i18n_lang_t's order. */
+#define LANG_COLS   2
+#define LANG_ROWS   ((I18N_LANG_COUNT + LANG_COLS - 1) / LANG_COLS)
+static int set_lang_y(void)  { return SET_ROW + SET_NOTE; }                 /* its rule and title */
+static int set_lang_end(void) { return set_lang_y() + SET_TITLE + LANG_ROWS * ROW_H; }
+static int lang_col_w(void)  { return (SET_RIGHT - SET_LEFT) / LANG_COLS; }
+static int set_dicts_y(void) { return set_lang_end() + SET_TITLE; }
 static int set_libs_y(void)  { return set_dicts_y() + (ndicts ? ndicts : 1) * ROW_H; }  /* one for "None found" */
 
 static int set_h(void)
@@ -569,18 +579,29 @@ static void draw_settings(int oy, bool sounds)
 {
     const int sx = SET_RIGHT - SWITCH_W;
     int ty = oy + (SET_ROW - TEXT_H) / 2;
-    gfx_draw_text(SET_LEFT, ty, "Sounds like", SCALE, sx - SET_LEFT - PAD, C_TEXT);
+    gfx_draw_text(SET_LEFT, ty, _("Sounds like"), SCALE, sx - SET_LEFT - PAD, C_TEXT);
     gfx_fill_rect(sx, oy + 14, SWITCH_W, SET_ROW - 28, sounds ? C_HIT_KEY : C_KEY);
-    const char *v = sounds ? "on" : "off";
+    const char *v = sounds ? _("on") : _("off");
     gfx_draw_text(sx + (SWITCH_W - gfx_text_w(v, SCALE)) / 2, ty, v, SCALE, SWITCH_W, C_TEXT);
     gfx_draw_para(SET_LEFT, oy + SET_ROW + 8,
-                  "Words that sound like what you type, for one you can say "
-                  "but not spell.",
+                  _("Words that sound like what you type, for one you can say "
+                    "but not spell."),
                   DSCALE, SET_RIGHT - SET_LEFT, DLINE, 2, C_DIM);
 
-    int y = oy + SET_ROW + SET_NOTE;
+    /* 0031: the language, the one in use lit */
+    int y = oy + set_lang_y();
     gfx_fill_rect(0, y, W - SCROLL_W, 2, C_RULE);
-    gfx_draw_text(SET_LEFT, y + 16, "Dictionaries", DSCALE, SET_RIGHT - SET_LEFT, C_DIM);
+    gfx_draw_text(SET_LEFT, y + 16, _("Language"), DSCALE, SET_RIGHT - SET_LEFT, C_DIM);
+    for (int i = 0; i < I18N_LANG_COUNT; i++) {
+        const int lx = SET_LEFT + (i % LANG_COLS) * lang_col_w();
+        const int ly = oy + set_lang_y() + SET_TITLE + (i / LANG_COLS) * ROW_H;
+        key(lx - 2, ly, lang_col_w(), ROW_H, i18n_lang_name((i18n_lang_t)i),
+            (int)i18n_lang() == i ? C_HIT_KEY : C_KEY);
+    }
+
+    y = oy + set_lang_end();
+    gfx_fill_rect(0, y, W - SCROLL_W, 2, C_RULE);
+    gfx_draw_text(SET_LEFT, y + 16, _("Dictionaries"), DSCALE, SET_RIGHT - SET_LEFT, C_DIM);
     for (int i = 0; i < ndicts; i++) {
         int ry = oy + set_dicts_y() + i * ROW_H;
         if (!strcmp(dicts[i], s_open_path)) gfx_fill_rect(0, ry, W - SCROLL_W, ROW_H - 2, C_HIT_KEY);
@@ -590,12 +611,12 @@ static void draw_settings(int oy, bool sounds)
     }
     if (!ndicts)
         gfx_draw_text(SET_LEFT, oy + set_dicts_y() + (ROW_H - DTEXT_H) / 2,
-                      "None found on the card or the drive.", DSCALE, SET_RIGHT - SET_LEFT, C_DIM);
+                      _("None found on the card or the drive."), DSCALE, SET_RIGHT - SET_LEFT, C_DIM);
 
     lib_columns();
     y = oy + set_libs_y();
     gfx_fill_rect(0, y, W - SCROLL_W, 2, C_RULE);
-    gfx_draw_text(SET_LEFT, y + 16, "Libraries", DSCALE, SET_RIGHT - SET_LEFT, C_DIM);
+    gfx_draw_text(SET_LEFT, y + 16, _("Libraries"), DSCALE, SET_RIGHT - SET_LEFT, C_DIM);
     y += SET_TITLE;
     for (int i = 0; i < LIBVERSIONS_COUNT; i++) {
         const libv_t *e = &k_libversions[i];
@@ -610,6 +631,20 @@ static void draw_settings(int oy, bool sounds)
         gfx_draw_text(s_lib_x2, y, e->licence, DSCALE, SET_RIGHT - s_lib_x2, C_DIM);
         y += LIB_ROW;
     }
+}
+
+/* 0031: the language, kept in the NVS namespace a launcher gives the
+ * reader -- Avoidant's: the file's name to its first '_', "spurious";
+ * standalone.c names the same -- and the only thing the reader keeps
+ * there. */
+#define LANG_NS     "spurious"
+#define LANG_KEY    "lang"
+
+static void lang_set(i18n_lang_t l)
+{
+    i18n_set_lang(l);
+    const esp_err_t e = nvsh_set_u8(LANG_NS, LANG_KEY, (uint8_t)i18n_lang());
+    ESP_LOGI(TAG, "language: %d%s", (int)i18n_lang(), e == ESP_OK ? "" : " (not kept)");
 }
 
 enum { SET_CLOSED, SET_CHOSEN, SET_GONE };
@@ -629,7 +664,7 @@ static int settings(sd_dict_t *d, storage_id_t vol, bool *sounds)
         gfx_fill_rect(0, 0, W, H, C_BG);
         draw_settings(vy - top, *sounds);
         gfx_fill_rect(0, 0, W, vy, C_BG);
-        header_w(sd_name(d), "Settings", W - PAD - GEAR_W);
+        header_w(sd_name(d), _("Settings"), W - PAD - GEAR_W);
         draw_gear(W - GEAR_W / 2, HEAD_H / 2, 32, C_HIT, C_HEAD);
         sbar_t sb = { vy, vh, set_h(), vh };   /* in pixels */
         sbar_draw(&sb, top, s_drag);
@@ -637,8 +672,8 @@ static int settings(sd_dict_t *d, storage_id_t vol, bool *sounds)
          * beside Back */
         const bool ex = feckless_launcher_present();
         const int bw = ex ? W / 2 : W;
-        key(0, fy, bw, FOOT_H, "Back", C_KEY);
-        if (ex) key(bw, fy, W - bw, FOOT_H, "Exit to launcher", C_KEY);
+        key(0, fy, bw, FOOT_H, _("Back"), C_KEY);
+        if (ex) key(bw, fy, W - bw, FOOT_H, _("Exit to launcher"), C_KEY);
         show();
 
         int x, y;
@@ -661,6 +696,12 @@ static int settings(sd_dict_t *d, storage_id_t vol, bool *sounds)
         if (cy < SET_ROW) {
             *sounds = !*sounds;
             ESP_LOGI(TAG, "sounds like: %s", *sounds ? "on" : "off");
+        } else if (cy >= set_lang_y() + SET_TITLE && cy < set_lang_end()) {
+            /* 0031: a language, at once, and kept */
+            const int col = x >= SET_LEFT ? (x - SET_LEFT) / lang_col_w() : 0;
+            const int i = ((cy - set_lang_y() - SET_TITLE) / ROW_H) * LANG_COLS +
+                          (col < LANG_COLS ? col : LANG_COLS - 1);
+            if (i < I18N_LANG_COUNT) lang_set((i18n_lang_t)i);
         } else if (cy >= set_dicts_y() && cy < set_libs_y()) {
             int i = (cy - set_dicts_y()) / ROW_H;
             if (i < ndicts && strcmp(dicts[i], s_open_path)) {
@@ -693,7 +734,7 @@ static const char *pick_or_chosen(void)
 static void keys_progress(uint32_t done, uint32_t total)
 {
     gfx_fill_rect(0, HEAD_H, W, KB_Y - HEAD_H, C_BG);
-    gfx_draw_text(PAD, HEAD_H + 40, "Working out how words sound", DSCALE, W - 2 * PAD, C_DIM);
+    gfx_draw_text(PAD, HEAD_H + 40, _("Working out how words sound"), DSCALE, W - 2 * PAD, C_DIM);
     gfx_fill_rect(PAD, HEAD_H + 100, W - 2 * PAD, 30, C_KEY);
     gfx_fill_rect(PAD, HEAD_H + 100, (int)((int64_t)(W - 2 * PAD) * done / (total ? total : 1)), 30, C_HIT);
     gfx_blit(HEAD_H, KB_Y);
@@ -722,8 +763,8 @@ static void search(sd_dict_t *d, storage_id_t vol)
             if (stale) {
                 nhits = q[0] ? sd_sounds_like(d, q, hits, MAX_HITS, keys_progress) : 0;
                 if (nhits < 0) {
-                    message("Not enough memory", "There is not enough memory for the sounds-like keys "
-                            "of a dictionary this size.", C_BAD);
+                    message(_("Not enough memory"), _("There is not enough memory for the sounds-like keys "
+                                                      "of a dictionary this size."), C_BAD);
                     vTaskDelay(pdMS_TO_TICKS(3000));
                     sounds = false;
                     nhits = 0;
@@ -739,7 +780,7 @@ static void search(sd_dict_t *d, storage_id_t vol)
             sb.count = nhits;
             sbar_draw(&sb, scroll, s_drag);
             if (q[0] && !nhits)
-                gfx_draw_text(PAD, HEAD_H + 30, "Nothing sounds like that.", DSCALE, W - 2 * PAD, C_DIM);
+                gfx_draw_text(PAD, HEAD_H + 30, _("Nothing sounds like that."), DSCALE, W - 2 * PAD, C_DIM);
         } else {
             snprintf(big, sizeof big, "%s_", q);
             header_w(sd_name(d), big, W - PAD - GEAR_W);
@@ -837,6 +878,7 @@ void app_main(void)
      * refuses it by this name; Avoidant's umode branch and this firmware's
      * standalone.c run it in one. */
     feckless_abi_require_box();
+    feckless_abi_require_nvs();         /* 0031: the language, kept */
 
     /* Which build this is: the version is the tag or ref CI wrote to
      * version.txt, else git describe. */
@@ -844,6 +886,11 @@ void app_main(void)
     /* 0025: a warning, so the banner stands out in the log (yellow). */
     ESP_LOGW(TAG, "=== Spurious %s, built %s %s, ESP-IDF %s ===",
              app->version, app->date, app->time, app->idf_ver);
+
+    /* 0031: the language, before anything is drawn */
+    i18n_init();
+    uint8_t lang = 0;
+    if (nvsh_get_u8(LANG_NS, LANG_KEY, &lang) == ESP_OK) i18n_set_lang((i18n_lang_t)lang);
 
     ESP_ERROR_CHECK(tab5io_init());     /* bus, expanders, LCD_RST/TP_RST released */
     esp_lcd_panel_handle_t panel;
@@ -858,19 +905,19 @@ void app_main(void)
     /* 0018: the USB host and storage are the launcher's, already up --
      * standalone.c's when this is the .bin. */
 
-    message("Looking for dictionaries", "", C_DIM);
+    message(_("Looking for dictionaries"), "", C_DIM);
     vTaskDelay(pdMS_TO_TICKS(1500));    /* the card mounts on storage's poll task */
 
     for (;;) {
         /* 0021: a dictionary chosen from the gear's panel, else the chooser. */
         const char *ifo = pick_or_chosen();
-        message("Opening", base(ifo), C_DIM);
+        message(_("Opening"), base(ifo), C_DIM);
         char err[200];
         int64_t t0 = esp_timer_get_time();
         sd_dict_t *d = sd_open(ifo, err, sizeof err);
         if (!d) {
             ESP_LOGE(TAG, "%s: %s", ifo, err);
-            message("Cannot open it", err, C_BAD);
+            message(_("Cannot open it"), err, C_BAD);       /* err: stardict.c's, English, as the log's */
             vTaskDelay(pdMS_TO_TICKS(3000));
             continue;
         }

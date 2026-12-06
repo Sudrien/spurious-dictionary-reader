@@ -1,0 +1,61 @@
+# ja -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+ja:
+  singular:
+    # main.c
+    "Back": "戻る"
+    # main.c
+    "Cannot open it": "開けません"
+    # main.c
+    "Choose a dictionary": "辞書を選ぶ"
+    # main.c
+    "Dictionaries": "辞書"
+    # main.c
+    "Down": "下へ"
+    # main.c
+    "Exit to launcher": "ランチャーに戻る"
+    # main.c
+    "Language": "言語"
+    # main.c
+    "Libraries": "ライブラリ"
+    # main.c
+    "Looking for dictionaries": "辞書を探しています"
+    # main.c
+    "No dictionary": "辞書がありません"
+    # main.c
+    "None found on the card or the drive.": "カードにもドライブにもありません。"
+    # main.c
+    "Not enough memory": "メモリが足りません"
+    # main.c
+    "Nothing sounds like that.": "似た発音の語はありません。"
+    # main.c
+    "Opening": "開いています"
+    # main.c
+    "Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\ntools/zim2stardict.py makes one from a Kiwix Wiktionary dump.": "StarDict の辞書（.ifo、.idx と .dict または .dict.dz）を、microSD カードか USB ドライブの dict というフォルダか、その中のフォルダに入れてください。\n\ntools/zim2stardict.py で Kiwix の Wiktionary ダンプから作れます。"
+    # main.c
+    "Settings": "設定"
+    # main.c
+    "Sounds like": "似た発音"
+    # main.c
+    "There is not enough memory for the sounds-like keys of a dictionary this size.": "この大きさの辞書の発音キーを作るにはメモリが足りません。"
+    # main.c
+    "This definition could not be read.": "この定義は読めませんでした。"
+    # main.c
+    "Up": "上へ"
+    # main.c
+    "Words that sound like what you type, for one you can say but not spell.": "入力したものと発音が似た語。言えるけれど綴れない語のために。"
+    # main.c
+    "Working out how words sound": "発音を計算しています"
+    # main.c
+    "clear": "消去"
+    # main.c
+    "off": "オフ"
+    # main.c
+    "on": "オン"
+    # main.c
+    "space": "スペース"
+  plural:

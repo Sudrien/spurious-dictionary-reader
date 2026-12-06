@@ -1,0 +1,61 @@
+# zh-CN -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+zh-CN:
+  singular:
+    # main.c
+    "Back": "返回"
+    # main.c
+    "Cannot open it": "无法打开"
+    # main.c
+    "Choose a dictionary": "选择词典"
+    # main.c
+    "Dictionaries": "词典"
+    # main.c
+    "Down": "下"
+    # main.c
+    "Exit to launcher": "返回启动器"
+    # main.c
+    "Language": "语言"
+    # main.c
+    "Libraries": "库"
+    # main.c
+    "Looking for dictionaries": "正在查找词典"
+    # main.c
+    "No dictionary": "没有词典"
+    # main.c
+    "None found on the card or the drive.": "存储卡和 U 盘上都没有找到。"
+    # main.c
+    "Not enough memory": "内存不足"
+    # main.c
+    "Nothing sounds like that.": "没有读音相近的词。"
+    # main.c
+    "Opening": "正在打开"
+    # main.c
+    "Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\ntools/zim2stardict.py makes one from a Kiwix Wiktionary dump.": "把 StarDict 词典（它的 .ifo、.idx 和 .dict 或 .dict.dz）放进 microSD 卡或 U 盘上名为 dict 的文件夹，或其中的子文件夹。\n\ntools/zim2stardict.py 可以从 Kiwix 的 Wiktionary 转储生成一本。"
+    # main.c
+    "Settings": "设置"
+    # main.c
+    "Sounds like": "读音相近"
+    # main.c
+    "There is not enough memory for the sounds-like keys of a dictionary this size.": "内存不足，无法为这么大的词典计算读音键。"
+    # main.c
+    "This definition could not be read.": "无法读取这条释义。"
+    # main.c
+    "Up": "上"
+    # main.c
+    "Words that sound like what you type, for one you can say but not spell.": "列出与输入读音相近的词，用于会说却不会拼的词。"
+    # main.c
+    "Working out how words sound": "正在计算词的读音"
+    # main.c
+    "clear": "清除"
+    # main.c
+    "off": "关"
+    # main.c
+    "on": "开"
+    # main.c
+    "space": "空格"
+  plural:

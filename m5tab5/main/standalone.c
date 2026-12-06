@@ -40,6 +40,7 @@
 #include "gfx.h"
 #include "lcd.h"
 #include "nvs_flash.h"
+#include "nvs_handler.h"            /* 0031 */
 #include "storage.h"
 #include "storage_io.h"
 #include "tab5io.h"
@@ -51,11 +52,14 @@ extern const uint8_t elf_end[]   asm("_binary_spurious_reader_app_elf_end");
 
 void app_main(void)
 {
-    esp_err_t e = nvs_flash_init();
-    if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        nvs_flash_erase();
-        nvs_flash_init();
-    }
+    /* 0031: through feckless_nvs_handler, which erases and retries as this
+     * did, and names the one namespace the box answers NVS in --
+     * "spurious", as Avoidant names it from the ELF's file name -- for the
+     * language. */
+    esp_err_t e = nvsh_init();
+    if (e != ESP_OK) ESP_LOGE("standalone", "no NVS: the language will not be kept");
+    static const char *const ns[] = { "spurious" };
+    if (!feckless_box_calls_nvs(ns, 1)) ESP_LOGE("standalone", "no NVS namespace for the box");
 
     ESP_ERROR_CHECK(tab5io_init());
     ESP_ERROR_CHECK(usbhost_init(tab5io_exp2()));

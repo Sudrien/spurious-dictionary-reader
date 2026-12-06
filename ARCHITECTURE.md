@@ -620,6 +620,38 @@ blue screen during a long dictionary open.
   by main.c, gfx.c and feckless_keyboard.c compiled on a host against stubs
   for the panel, touch and storage, with scripted taps, from a small
   dictionary written for it; not photographed from a board.
+- **0031 The screen in seven languages.** A Language section in the
+  settings, between the switch and the dictionaries: English, 简体中文,
+  日本語, Español, Português, Français and Italiano, two columns of four
+  rows, each in its own name, the one in use lit. A tap switches at once;
+  the choice is kept in NVS (`spurious`, `lang`), the only thing the
+  reader keeps, and read before anything is drawn. Defeatist's machinery,
+  as Errant Moving Map, Jinxed Writer and Lothesome have it:
+  `main/i18n.h` (`_()`, `N_()`, `same()`), `main/i18n.c`, `tools/i18n.py`
+  turning `i18n/*.yml` into `main/i18n_tab.c`, inflated at start by
+  `main/inflate.c` (Errant's; a box cannot reach the ROM's tinfl). All 26
+  strings translated; the name "Spurious", a dictionary's name and
+  everything in it, and stardict.c's reasons a dictionary would not open
+  (the log's too) stay as they are. The keys under the keyboard are 130
+  px, so some words are short ones (Subir, borra, vider). The ELF
+  requires the ABI's nvs section; standalone.c brings NVS up through
+  feckless_nvs_handler (which erases and retries as it did) and names
+  `spurious` for the box, as Avoidant names it from the file's name.
+  `test/i18n` runs `tools/i18n.py check` and Lothesome's i18ntest over this
+  table.
+  *The fonts are left as they are:* this .bin keeps the full Ark12, which
+  has every character of the translations (checked against its runs) and
+  draws CJK, Cyrillic and Greek in a definition with no card; this reader
+  has no network to fetch the card's fonts with, so taking the full Ark12
+  out (CONFIG_FECKLESS_GFX_FONT_FILES) would only lose those. Under a
+  launcher built that way (Avoidant), the launcher's built-in glyphs and
+  fonts draw the reader: its words go into Avoidant's i18n/apps.txt there.
+  **A manifest change** (`feckless_abi_nvs` added): the next build
+  re-resolves `dependencies.lock`.
+  *Checked:* `test/i18n`, `test/scrollbar`; every label measured with
+  gfx_text_w() against its key; main.c, i18n.c, i18n_tab.c and inflate.c
+  compiled for the ELF with ESP-IDF 6.1.1. *Not checked:* standalone.c's
+  build, a board, the language kept across a power-off.
 
 ### u-spurious-0007 -- feckless-libs followed at main
 
