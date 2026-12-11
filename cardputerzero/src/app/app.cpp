@@ -171,8 +171,8 @@ private:
         }
 
         if (key == LV_KEY_ESC) {
-            // Let go: back a page, or clear the query. Held on the search
-            // page with nothing typed: exit, as the template's home page.
+            // Let go: back a page, or clear the query. Held 3 s on the
+            // search page with nothing typed: exit.
             if (long_pressed) {
                 if (exit_armed_) {
                     toast_->hide();
@@ -281,25 +281,41 @@ int Application::run() {
     }
 
     viewmodel::BaseViewModel view_model;
-    const std::string user_config_path = writable_config_path();
-    std::string loaded_config_path = APP_CONFIG_FILE;
-    if (user_config_path != APP_CONFIG_FILE) {
-        std::error_code filesystem_error;
-        if (std::filesystem::is_regular_file(user_config_path, filesystem_error)) {
-            loaded_config_path = user_config_path;
-        }
+    // The installed file first, then the user's over it: the user's holds
+    // only what was changed on the device, and read instead of /etc it
+    // would lose anything else /etc says (Errant Moving Map's 0073).
+    std::string base_config_path = APP_CONFIG_FILE;
+    std::string user_config_path = writable_config_path();
+#if USE_DESKTOP
+    // SPURIOUS_CONFIG (simulator only): this file instead of the
+    // repository's, read and written, so a scripted run leaves config/ as
+    // it is.
+    if (const char* override_path = std::getenv("SPURIOUS_CONFIG")) {
+        base_config_path = user_config_path = override_path;
     }
+#endif
 
     ApplicationConfig config;
     std::string config_error;
-    if (load_application_config(loaded_config_path, config, config_error)) {
-        view_model.set_dark_mode(config.dark_mode);
-        LOG_INFO("loaded config: {} (dark_mode={})",
-                 loaded_config_path,
-                 config.dark_mode ? "yes" : "no");
-    } else {
-        LOG_WARN("failed to load config {}: {}; using defaults", loaded_config_path, config_error);
+    if (load_application_config(base_config_path, config, config_error)) {
+        LOG_INFO("loaded config: {}", base_config_path);
     }
+    else {
+        LOG_WARN("failed to load config {}: {}; using defaults", base_config_path, config_error);
+    }
+    if (user_config_path != base_config_path) {
+        std::error_code filesystem_error;
+        if (std::filesystem::is_regular_file(user_config_path, filesystem_error)) {
+            if (load_application_config(user_config_path, config, config_error)) {
+                LOG_INFO("loaded config: {} over it", user_config_path);
+            }
+            else {
+                LOG_WARN("failed to load config {}: {}", user_config_path, config_error);
+            }
+        }
+    }
+    view_model.set_dark_mode(config.dark_mode);
+    LOG_INFO("dark_mode={}", config.dark_mode ? "yes" : "no");
 
 #if USE_DESKTOP
     DesktopSimulatorFrame simulator_frame(assets);

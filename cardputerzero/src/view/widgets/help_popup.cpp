@@ -26,18 +26,17 @@ constexpr std::array<HelpRow, 5> kSearchRows = {{
     {"UP / DOWN", "Pick (hold: 5 at a time)"},
     {"ENTER", "Read its definition"},
     {"TAB", "Spelled / sounds like"},
-    {"HOME / HOLD ESC", "Dictionaries / exit"},
+    {"HOME / ESC 3 s", "Dictionaries / exit"},
 }};
 
-constexpr std::array<HelpRow, 4> kDefinitionRows = {{
-    {"UP / DOWN", "Scroll a line"},
-    {"LEFT / RIGHT", "Scroll a page"},
-    {"SPACE", "Next page"},
+constexpr std::array<HelpRow, 3> kDefinitionRows = {{
+    {"F / X", "Scroll a line"},
+    {"Z / C, SPACE", "Scroll a page"},
     {"ESC / ENTER", "Back to the list"},
 }};
 
 constexpr std::array<HelpRow, 5> kDictionaryRows = {{
-    {"UP / DOWN", "Pick a dictionary"},
+    {"F / X", "Pick a dictionary"},
     {"ENTER", "Open it"},
     {"R", "Look for dictionaries again"},
     {"T", "Light / dark"},

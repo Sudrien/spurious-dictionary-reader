@@ -44,11 +44,11 @@ The first, by name, opens; the others are behind HOME.
 | | ENTER | Read the definition |
 | | TAB | Spelled / sounds like (Double Metaphone: "fonetik" finds phonetic) |
 | | HOME | The dictionaries |
-| | ESC | Clear what is typed; held with nothing typed, exit |
-| Definition | UP / DOWN | Scroll a line (hold: a page) |
-| | LEFT / RIGHT, TAB, SPACE | Scroll a page |
+| | ESC | Clear what is typed; held 3 s with nothing typed, exit |
+| Definition | F / X, UP / DOWN | Scroll a line (hold: a page) |
+| | Z / C, LEFT / RIGHT, TAB, SPACE | Scroll a page |
 | | ESC, ENTER, BACKSPACE | Back to the list |
-| Dictionaries | UP / DOWN, ENTER | Pick one and open it |
+| Dictionaries | F / X, UP / DOWN, ENTER | Pick one and open it |
 | | R | Look for dictionaries again (a drive put in since) |
 | | T | Light / dark, kept as the template keeps it |
 | | ESC, HOME | Back to the list |
@@ -57,7 +57,8 @@ The first, by name, opens; the others are behind HOME.
 
 The arrows, HOME and the rest are the keyboard's Fn layer, as the simulator's
 virtual keypad has them (Fn+F up, Fn+X down, Fn+Z left, Fn+C right, Fn+K
-home). On the device the keys are read from evdev with a US layout, Shift and
+home). Where nothing is typed -- a definition, the dictionaries -- F X Z C
+are the arrows without Fn, as in Errant Moving Map. On the device the keys are read from evdev with a US layout, Shift and
 Caps Lock (`src/platform/linux_input.cpp`).
 
 ## Building
@@ -80,22 +81,30 @@ sysroot is downloaded into `.cache/` on the first configure):
 ```shell
 cmake --preset cp0-cross
 cmake --build --preset cp0-cross-rel
-(cd build/cp0-cross && cpack -C Release)   # dist/Spurious_0.1.0_rev1_arm64.deb
+(cd build/cp0-cross && cpack -C Release)   # dist/spurious_0.1.0_arm64.deb
 ```
 
 or `cmake --workflow --preset cp0-cross-package`, which `deploy.sh` runs before
 copying the package to a device (`REMOTE_USER=pi REMOTE_HOST=... ./deploy.sh`).
-On the device: `sudo apt install ./Spurious_0.1.0_rev1_arm64.deb`.
+On the device: `sudo apt install ./spurious_0.1.0_arm64.deb`.
 
 CI (`../.github/workflows/cardputerzero.yml`) builds the simulator and the
-package, and attaches the package to a release for a tag.
+package. On a tag the package takes the tag's version -- v0.2.0 makes
+`spurious_0.2.0_arm64.deb`, v0.2.0-pre1 `spurious_0.2.0_pre1_arm64.deb`
+(Debian version 0.2.0-pre1) -- is added to the tag's release beside the
+Tab5 firmware, and a plain vX.Y.Z on main is written back into main's
+`CMakeLists.txt` and `app-builder.json`.
+
+In the simulator, `SPURIOUS_CONFIG=<file>` reads and writes that file in
+place of `config/spurious.conf`, so a scripted run leaves the repository
+alone.
 
 ## Installed
 
 | Path | What |
 | --- | --- |
 | `/usr/bin/spurious` | The reader |
-| `/etc/spurious.conf` | Defaults (the theme); a change is kept in `~/.config/spurious/spurious.conf` |
+| `/etc/spurious.conf` | Defaults (the theme); a change is kept in `~/.config/spurious/spurious.conf`, read over it |
 | `/usr/share/spurious/` | Fonts and images |
 | `/usr/share/APPLaunch/applications/spurious.desktop` | The launcher's entry |
 | `/usr/share/APPLaunch/share/images/spurious*.png` | Its icons |
@@ -105,10 +114,10 @@ an app started from the launcher.
 
 ## Before publishing to the store
 
-`app-builder.json` still has the template's `TODO`s where only the author can
-fill them in -- the categories, the author's display name and the share code --
-and `APP_MAINTAINER` in `cmake/cm0-package.cmake` is the template's
-placeholder. The store rejects all of them unedited.
+`app-builder.json` still has two of the template's `TODO`s: the store
+categories and the share code, a 4-character code unique in the store. The
+maintainer and the author are Errant Moving Map's. The store rejects the
+`TODO`s unedited.
 
 ## Licences
 

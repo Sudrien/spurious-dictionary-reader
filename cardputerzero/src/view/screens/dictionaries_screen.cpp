@@ -56,7 +56,7 @@ void DictionariesScreen::build_content(lv_obj_t* content) {
     lv_obj_set_style_text_font(count_, font(10), 0);
     lv_obj_align(count_, LV_ALIGN_TOP_RIGHT, -kPad, 7);
 
-    set_hint(LV_SYMBOL_UP LV_SYMBOL_DOWN " pick   ENTER open   R rescan   T theme   ESC back");
+    set_hint("F X pick   ENTER open   R rescan   T theme   ESC back");
 }
 
 void DictionariesScreen::refresh() {

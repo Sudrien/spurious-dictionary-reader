@@ -32,6 +32,28 @@ void pop_utf8(std::string& text) {
 
 constexpr std::size_t kMaxQuery = 48;
 
+// F X Z C are the arrows without Fn -- up, down, left, right -- on the
+// pages where nothing is typed, as Errant Moving Map has them on the
+// CardputerZero (its 4cc5fa9). Fn's arrows work everywhere.
+uint32_t letter_arrow(uint32_t key) {
+    switch (key) {
+    case 'f':
+    case 'F':
+        return LV_KEY_UP;
+    case 'x':
+    case 'X':
+        return LV_KEY_DOWN;
+    case 'z':
+    case 'Z':
+        return LV_KEY_LEFT;
+    case 'c':
+    case 'C':
+        return LV_KEY_RIGHT;
+    default:
+        return key;
+    }
+}
+
 } // namespace
 
 std::string key_text(uint32_t key) {
@@ -312,7 +334,7 @@ bool BaseViewModel::search_key(uint32_t key, bool long_pressed) {
 }
 
 bool BaseViewModel::definition_key(uint32_t key, bool long_pressed) {
-    switch (key) {
+    switch (letter_arrow(key)) {
     case LV_KEY_UP:
         scroll(long_pressed ? -kPageLines : -1);
         return true;
@@ -345,6 +367,7 @@ bool BaseViewModel::definition_key(uint32_t key, bool long_pressed) {
 
 bool BaseViewModel::dictionaries_key(uint32_t key, bool long_pressed) {
     const auto count = model_.reader().dictionaries().size();
+    key = letter_arrow(key);
     if (long_pressed) {
         return key == LV_KEY_UP || key == LV_KEY_DOWN;
     }

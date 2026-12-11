@@ -44,7 +44,7 @@ void DefinitionScreen::build_content(lv_obj_t* content) {
     line_height_ = lv_font_get_line_height(body_font) + 1;
     lv_obj_set_style_text_line_space(text_, 1, 0);
 
-    set_hint(LV_SYMBOL_UP LV_SYMBOL_DOWN " scroll   " LV_SYMBOL_LEFT LV_SYMBOL_RIGHT " page   ESC back");
+    set_hint("F X scroll   Z C page   ESC back");
     lv_subject_add_observer_obj(view_model().scroll_subject(), scroll_cb, body_, this);
 }
 

@@ -696,6 +696,38 @@ blue screen during a long dictionary open.
   dictionary through this build (m5tab5/test/stardict covers stardict.c);
   the workflow on GitHub.
 
+- **0033 What Errant Moving Map's CardputerZero app had learned.** Its
+  history to a32efed (v0.3.3), applied to 0032:
+  the package is `spurious_<version>_arm64.deb`, as the store takes it
+  (Errant's 0083; `Spurious_0.1.0_rev1_arm64.deb` was the refused shape),
+  with no revision unless a tag has a suffix, and Errant's
+  validate_app_builder.cmake and release contract, which allow that name;
+  the maintainer and the store author are Errant's. The workflow versions
+  the package by the tag (Errant's 0070): v0.2.0 stamps 0.2.0 into its
+  checkout's `project()` and `app-builder.json`, v0.2.0-pre1 makes Debian
+  revision pre1, any other tag fails; checks the `.deb` itself with the
+  validator, attests it, releases on a manual run only to a tag, and writes
+  a plain vX.Y.Z on main back into main's files (a github-actions commit).
+  ESC is held 3 s to exit, the other holds still 0.7 s (Errant's 0074). F X
+  Z C are the arrows without Fn on the definition and dictionaries pages,
+  where nothing is typed (Errant's 4cc5fa9); hints and help say so. The
+  config is `/etc/spurious.conf` with the user's file read over it, not in
+  its place (Errant's 0073), and `SPURIOUS_CONFIG` stands in for both in the
+  simulator. A screenshot has the top layer -- help, toasts -- over the
+  screen (Errant's 7756836). Not taken: Errant's seven languages on the
+  CardputerZero (this reader's Tab5 table could feed it), its carets in the
+  title bar, and its scripted-screenshot tooling.
+  *Checked:* simulator and cp0-cross built; under Xvfb, ESC held 1.2 s
+  stays and 3.5 s exits, x x c scrolls a definition, x picks a dictionary,
+  the theme written only to SPURIOUS_CONFIG (`config/` unchanged), a toast
+  in the capture; `cp0-cross-package` makes `spurious_0.1.0_arm64.deb`
+  (Version 0.1.0) and, configured with `-DAPP_DEBIAN_REVISION=pre1`,
+  `spurious_0.1.0_pre1_arm64.deb` (0.1.0-pre1), both passing the
+  validator, which refuses a file whose version is not the manifest's;
+  the tag step's script, taken out of the YAML, for v0.2.0, v0.2.0-pre1,
+  v0.2 (fails) and a branch; actionlint. *Not checked:* a CardputerZero;
+  the workflow on GitHub.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

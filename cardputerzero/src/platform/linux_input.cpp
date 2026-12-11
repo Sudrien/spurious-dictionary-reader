@@ -37,6 +37,13 @@ GlobalKeyListener global_key_listener = nullptr;
 void* global_key_listener_user_data = nullptr;
 
 constexpr uint32_t kLongPressMs = 700;
+// ESC is held 3 s to exit, the usual convention (Errant Moving Map's
+// 0074); 0.7 s was easy to reach going back a page.
+constexpr uint32_t kExitHoldMs = 3000;
+
+uint32_t long_press_ms(uint32_t key) {
+    return key == LV_KEY_ESC ? kExitHoldMs : kLongPressMs;
+}
 
 #if !USE_DESKTOP
 struct EvdevKeypad {
@@ -110,7 +117,7 @@ bool emit_global_key(uint32_t key, bool long_pressed) {
 }
 
 void long_press_timer_cb(lv_timer_t*) {
-    if (!pressed_key || long_press_sent || lv_tick_elaps(press_started_at) < kLongPressMs) {
+    if (!pressed_key || long_press_sent || lv_tick_elaps(press_started_at) < long_press_ms(pressed_key)) {
         return;
     }
 

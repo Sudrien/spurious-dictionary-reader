@@ -132,8 +132,12 @@ toolchain file downloads into `cardputerzero/.cache/`.
   `gcc-aarch64-linux-gnu`, the BSP coming from the GitHub release it names.
   The simulator runs under Xvfb, driven with xdotool; PrintScreen saves the
   320x170 screen to `~/Pictures/Screenshots`. A patch says which it ran.
-- **The desktop build writes the theme into `cardputerzero/config/spurious.conf`**
-  (the template's behaviour): put it back to `dark_mode=no` before a patch.
+- **The simulator writes the theme into `cardputerzero/config/spurious.conf`**
+  (the template's behaviour) unless run with `SPURIOUS_CONFIG=<scratch file>`;
+  scripted runs set it.
+- **Errant Moving Map's `cardputerzero/` is the same template, further on**,
+  and has met the store and the keyboard first: look at its recent history
+  before changing packaging, the workflow or keys here.
 
 ### Learned on hardware
 
