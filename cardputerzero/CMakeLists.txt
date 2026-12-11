@@ -441,13 +441,61 @@ add_library(${PROJECT_NAME}_dict STATIC
     "${SPURIOUS_TAB5_DIR}/main/dmeta.c"
     "${SPURIOUS_TAB5_DIR}/components/tinfl/miniz_tinfl.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/dict/sd_io_posix.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/dict/zim.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/dict/zim_text.c"
 )
 target_include_directories(${PROJECT_NAME}_dict
     PUBLIC
         "${SPURIOUS_TAB5_DIR}/main"
         "${SPURIOUS_TAB5_DIR}/components/tinfl"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/dict"
 )
+# A ZIM's clusters: zstd and xz, from the system on a PC and the BSP for
+# the CardputerZero (libzstd 1.5.7, liblzma 5.8.1 in v0.0.4); libcurl for
+# Kiwix downloads (src/net).
+if(USE_DESKTOP)
+    find_library(ZSTD_LIBRARY zstd REQUIRED)
+    find_path(ZSTD_INCLUDE_DIR zstd.h REQUIRED)
+    find_package(LibLZMA REQUIRED)
+    find_package(CURL REQUIRED)
+    target_include_directories(${PROJECT_NAME}_dict PRIVATE "${ZSTD_INCLUDE_DIR}")
+    target_link_libraries(${PROJECT_NAME}_dict PUBLIC "${ZSTD_LIBRARY}" LibLZMA::LibLZMA)
+    set(SPURIOUS_CURL_TARGET CURL::libcurl)
+else()
+    cm0_find_header(ZSTD_INCLUDE_DIR zstd.h "${CM0_SYSROOT}/usr/include")
+    cm0_find_library(ZSTD_LIBRARY zstd)
+    cm0_find_header(LZMA_INCLUDE_DIR lzma.h "${CM0_SYSROOT}/usr/include")
+    cm0_find_library(LZMA_LIBRARY lzma)
+    cm0_find_header(CURL_INCLUDE_DIR curl/curl.h
+        "${CM0_SYSROOT}/usr/include/${CM0_MULTIARCH}"
+        "${CM0_SYSROOT}/usr/include"
+    )
+    cm0_find_library(CURL_LIBRARY curl)
+    if(NOT ZSTD_INCLUDE_DIR OR NOT ZSTD_LIBRARY OR NOT LZMA_INCLUDE_DIR OR NOT LZMA_LIBRARY
+       OR NOT CURL_INCLUDE_DIR OR NOT CURL_LIBRARY)
+        message(FATAL_ERROR "Missing libzstd, liblzma or libcurl in the BSP sysroot: ${CM0_SYSROOT}")
+    endif()
+    cm0_add_imported_library(CM0::ZSTD "${ZSTD_LIBRARY}" "${ZSTD_INCLUDE_DIR}")
+    cm0_add_imported_library(CM0::LZMA "${LZMA_LIBRARY}" "${LZMA_INCLUDE_DIR}")
+    cm0_add_imported_library(CM0::CURL "${CURL_LIBRARY}" "${CURL_INCLUDE_DIR}")
+    target_link_libraries(${PROJECT_NAME}_dict PUBLIC CM0::ZSTD CM0::LZMA)
+    set(SPURIOUS_CURL_TARGET CM0::CURL)
+endif()
 set_target_properties(${PROJECT_NAME}_dict PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
+
+# ====================================================
+# Network: Kiwix's catalog and ZIM downloads, over libcurl
+# ====================================================
+add_library(${PROJECT_NAME}_net STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/net/kiwix_catalog.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/net/downloader.cpp"
+)
+target_include_directories(${PROJECT_NAME}_net PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/net")
+find_package(Threads REQUIRED)
+target_link_libraries(${PROJECT_NAME}_net PUBLIC ${SPURIOUS_CURL_TARGET} Threads::Threads)
+if(NOT USE_DESKTOP)
+    target_include_directories(${PROJECT_NAME}_net SYSTEM BEFORE PRIVATE ${CM0_MULTIARCH_INCLUDE_DIRS})
+endif()
 
 # ====================================================
 # Model sources
@@ -523,6 +571,7 @@ target_include_directories(${PROJECT_NAME}_view
 target_link_libraries(${PROJECT_NAME}_view
     PUBLIC
         lvgl
+        ${PROJECT_NAME}_net
         ${PROJECT_NAME}_reactive
         ${PROJECT_NAME}_platform
 )
@@ -553,6 +602,7 @@ target_link_libraries(${PROJECT_NAME}_viewmodel
         ${PROJECT_NAME}_reactive
         ${PROJECT_NAME}_model
         ${PROJECT_NAME}_platform
+        ${PROJECT_NAME}_net
 )
 
 
@@ -620,6 +670,7 @@ target_compile_definitions(${PROJECT_NAME}_core
 target_link_libraries(${PROJECT_NAME}_core
     PUBLIC
         lvgl
+        ${PROJECT_NAME}_net
         logger
         ${PROJECT_NAME}_view
         ${PROJECT_NAME}_viewmodel

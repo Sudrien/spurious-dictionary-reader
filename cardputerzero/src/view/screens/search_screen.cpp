@@ -50,12 +50,14 @@ void SearchScreen::build_content(lv_obj_t* content) {
         lv_label_set_long_mode(row.word, LV_LABEL_LONG_DOT);
         lv_obj_set_width(row.word, 170);
         lv_obj_set_style_text_font(row.word, font(14), 0);
+        one_line(row.word);
         lv_obj_align(row.word, LV_ALIGN_LEFT_MID, 2, 0);
 
         row.note = lv_label_create(row.box);
         lv_label_set_long_mode(row.note, LV_LABEL_LONG_DOT);
         lv_obj_set_width(row.note, 128);
         lv_obj_set_style_text_font(row.note, font(12), 0);
+        one_line(row.note);
         lv_obj_set_style_text_align(row.note, LV_TEXT_ALIGN_RIGHT, 0);
         lv_obj_align(row.note, LV_ALIGN_RIGHT_MID, -2, 0);
     }
@@ -77,6 +79,12 @@ void SearchScreen::refresh() {
 
     lv_label_set_text_fmt(query_, "%s_", reader.query().c_str());
     lv_obj_set_style_text_color(query_, colors.text, 0);
+
+    // A ZIM has no sounds-like search (yet): its hint says so.
+    set_hint(reader.is_open() && !reader.can_sound_like()
+                 ? LV_SYMBOL_UP LV_SYMBOL_DOWN " pick   ENTER read   HOME dictionaries"
+                 : "TAB sounds like   " LV_SYMBOL_UP LV_SYMBOL_DOWN " pick   ENTER read   "
+                   "HOME dictionaries");
 
     const bool sounds = reader.sounds_like();
     lv_label_set_text(mode_, sounds ? "SOUNDS LIKE" : "SPELLED");
@@ -123,9 +131,9 @@ void SearchScreen::refresh() {
         }
         lv_obj_remove_flag(row.box, LV_OBJ_FLAG_HIDDEN);
 
-        lv_label_set_text(row.word, reader.result_word(index));
+        lv_label_set_text(row.word, reader.result_word(index).c_str());
         if (reader.result_is_synonym(index)) {
-            lv_label_set_text_fmt(row.note, LV_SYMBOL_RIGHT " %s", reader.result_headword(index));
+            lv_label_set_text_fmt(row.note, LV_SYMBOL_RIGHT " %s", reader.result_headword(index).c_str());
         }
         else {
             lv_label_set_text(row.note, "");

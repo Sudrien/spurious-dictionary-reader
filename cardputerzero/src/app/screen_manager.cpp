@@ -8,6 +8,7 @@
 
 #include "definition_screen.h"
 #include "dictionaries_screen.h"
+#include "download_screen.h"
 #include "search_screen.h"
 
 namespace app {
@@ -64,6 +65,9 @@ void ScreenManager::show_page(model::AppPage page) {
         break;
     case model::AppPage::Search:
         load_screen(std::make_unique<screen::SearchScreen>(view_model_, assets_));
+        break;
+    case model::AppPage::Download:
+        load_screen(std::make_unique<screen::DownloadScreen>(view_model_, assets_));
         break;
     }
     loaded_page_ = page;

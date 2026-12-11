@@ -2,10 +2,10 @@
   "app_name": "Spurious",
   "package_name": "spurious",
   "version": "0.1.0",
-  "description": "Offline StarDict dictionary reader with a sounds-like search",
+  "description": "Offline dictionary reader: Kiwix ZIM files (Wiktionary, Wikipedia) and StarDict, with a sounds-like search",
   "store": {
-    "summary": "Offline StarDict dictionaries, with a search for words you cannot spell",
-    "description": "Spurious reads StarDict dictionaries (.ifo, .idx, .dict or .dict.dz, and .syn) from ~/dict, a dict folder on a USB drive or card, or Debian's stardict packages. Type a word and the list follows it through the dictionary; Tab switches to a Double Metaphone sounds-like search, so \"fonetik\" finds phonetic. tools/zim2stardict.py in the repository converts a Kiwix Wiktionary ZIM.",
+    "summary": "Wiktionary and Wikipedia offline: Kiwix ZIM files and StarDict dictionaries",
+    "description": "Spurious reads Kiwix ZIM files -- Wiktionary, Wikipedia, any openZIM file -- directly, and StarDict dictionaries (.ifo, .idx, .dict or .dict.dz, .syn). It downloads ZIM files itself from Kiwix's library: filter by name, pick Wiktionary or Wikipedia, and it resumes a stopped download where it left off. Type a word and the list follows it through the titles; redirects show where they lead; an article is shown as text, sized for the screen. For StarDict dictionaries, Tab switches to a Double Metaphone sounds-like search, so \"fonetik\" finds phonetic. Files are found in ~/dict and a dict folder on a card or USB drive.",
     "categories": [
       "TODO: pick 1-2 real categories from docs/APP_BUILDER_JSON.md"
     ],
@@ -26,7 +26,7 @@
       "camera": false,
       "microphone": false,
       "imu": false,
-      "network": false,
+      "network": true,
       "additional_hardware": false,
       "background_service": false,
       "external_display": false

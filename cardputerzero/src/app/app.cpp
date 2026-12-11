@@ -370,12 +370,17 @@ int Application::run() {
 
     LOG_INFO("LVGL app started at {}x{}", lv_display_get_horizontal_resolution(display),
              lv_display_get_vertical_resolution(display));
+    uint32_t last_tick = lv_tick_get();
     while (running
 #if USE_DESKTOP
            && simulator_frame.process_events()
 #endif
     ) {
         lv_timer_handler();
+        if (lv_tick_elaps(last_tick) >= 250) {
+            last_tick = lv_tick_get();
+            view_model.tick(); // a download's progress, and its end
+        }
         lv_delay_ms(5);
     }
 

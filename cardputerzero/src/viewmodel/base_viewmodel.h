@@ -8,11 +8,14 @@
 
 #include "subjects.h"
 #include "base_model.h"
+#include "downloader.h"
 
 #include "lvgl.h"
 
 #include <cstdint>
+#include <memory>
 #include <string>
+#include <vector>
 
 namespace viewmodel {
 
@@ -64,6 +67,19 @@ public:
 
     void show_search_page();
     void show_dictionaries_page();
+    void show_download_page();
+
+    // The Download page: Kiwix's catalog, filtered by what is typed and
+    // by category (TAB), the selection, and the download running.
+    const std::string& download_filter() const;
+    bool download_wikipedia() const; // else Wiktionary
+    const std::vector<net::CatalogEntry>& download_list() const;
+    std::size_t download_cursor() const;
+    bool download_catalog_empty() const;
+    net::Downloader::State download_state() const;
+    // Called every quarter second: a download's progress redraws, and
+    // one that has finished is found and opened.
+    void tick();
     void open_selected();
     void choose_dictionary(std::size_t index);
     void toggle_sounds_like();
@@ -73,6 +89,8 @@ private:
     bool search_key(uint32_t key, bool long_pressed);
     bool definition_key(uint32_t key, bool long_pressed);
     bool dictionaries_key(uint32_t key, bool long_pressed);
+    bool download_key(uint32_t key, bool long_pressed);
+    void refilter();
     void scroll(int lines);
     void set_page(model::AppPage page);
     void changed();
@@ -82,6 +100,13 @@ private:
     std::string status_;
     std::size_t dictionary_cursor_ = 0;
     int pending_scroll_ = 0;
+    std::unique_ptr<net::Downloader> downloader_;
+    uint64_t downloader_revision_ = 0;
+    net::Downloader::Phase downloader_phase_ = net::Downloader::Phase::Idle;
+    std::string download_filter_;
+    bool download_wikipedia_ = false;
+    std::vector<net::CatalogEntry> download_list_;
+    std::size_t download_cursor_ = 0;
     reactive::StringSubject<64> title_subject_;
     reactive::BoolSubject dark_mode_subject_;
     reactive::IntSubject current_page_subject_;

@@ -38,6 +38,7 @@ void DictionariesScreen::build_content(lv_obj_t* content) {
         lv_label_set_long_mode(row.name, LV_LABEL_LONG_DOT);
         lv_obj_set_width(row.name, 230);
         lv_obj_set_style_text_font(row.name, font(14), 0);
+        one_line(row.name);
         lv_obj_align(row.name, LV_ALIGN_LEFT_MID, 2, 0);
 
         row.note = lv_label_create(row.box);
@@ -56,7 +57,7 @@ void DictionariesScreen::build_content(lv_obj_t* content) {
     lv_obj_set_style_text_font(count_, font(10), 0);
     lv_obj_align(count_, LV_ALIGN_TOP_RIGHT, -kPad, 7);
 
-    set_hint("F X pick   ENTER open   R rescan   T theme   ESC back");
+    set_hint("F X pick   ENTER open   D download   R rescan   T theme");
 }
 
 void DictionariesScreen::refresh() {
@@ -94,7 +95,10 @@ void DictionariesScreen::refresh() {
 
     // The open one's size beside the heading; a dictionary that would not
     // open says why at the bottom, over the list.
-    if (reader.is_open()) {
+    if (reader.is_open() && found[reader.open_index()].zim) {
+        lv_label_set_text_fmt(count_, "%u articles", static_cast<unsigned>(reader.word_count()));
+    }
+    else if (reader.is_open()) {
         lv_label_set_text_fmt(count_,
                               "%u words, %u synonyms",
                               static_cast<unsigned>(reader.word_count()),
@@ -105,6 +109,12 @@ void DictionariesScreen::refresh() {
     }
     lv_obj_set_style_text_color(count_, colors.text_disabled, 0);
 
+    // A download running shows here too, so it is not forgotten.
+    const auto dl = vm.download_state();
+    if (dl.phase == net::Downloader::Phase::Downloading && dl.total) {
+        lv_label_set_text_fmt(
+            count_, LV_SYMBOL_DOWNLOAD " %u%%", static_cast<unsigned>(dl.done * 100 / dl.total));
+    }
     lv_label_set_text(message_, vm.status().c_str());
     lv_obj_set_style_text_color(message_, colors.error, 0);
     lv_obj_set_style_bg_color(message_, colors.surface, 0);

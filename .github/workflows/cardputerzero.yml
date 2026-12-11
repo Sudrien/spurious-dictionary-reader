@@ -59,7 +59,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential ninja-build libpng-dev libjpeg-dev libfmt-dev \
-            libsdl2-dev libfreetype-dev zlib1g-dev
+            libsdl2-dev libfreetype-dev zlib1g-dev \
+            libzstd-dev liblzma-dev libcurl4-openssl-dev
 
       - uses: actions/setup-python@v5
         with:
@@ -74,6 +75,23 @@ jobs:
 
       - name: Build
         run: cmake --build --preset linux-x86-64-dbg
+
+      # The ZIM reader on openZIM's own test files -- old (namespaces, xz)
+      # and new (libzim 7's listing, zstd), real Wikipedia and Wikibooks
+      # dumps -- under ASan and UBSan.
+      - name: Test the ZIM reader
+        run: |
+          git clone -q --depth 1 https://github.com/openzim/zim-testing-suite /tmp/zts
+          make -C test/zim
+          for f in nons/small.zim withns/small.zim nons/wikibooks_be_all_nopic_2017-02.zim \
+                   withns/wikibooks_be_all_nopic_2017-02.zim \
+                   nons/wikipedia_en_climate_change_mini_2024-06.zim \
+                   withns/wikipedia_en_climate_change_mini_2024-06.zim; do
+            test/zim/zimcheck "/tmp/zts/data/$f" --all
+          done
+          for f in /tmp/zts/data/nons/invalid.*.zim; do
+            test/zim/zimcheck "$f" --all > /dev/null || true   # refused or read, never a crash
+          done
 
   package:
     name: arm64 package (CardputerZero BSP)

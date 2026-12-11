@@ -43,6 +43,9 @@ protected:
     virtual void refresh() {
     }
     void set_hint(const char* text);
+    // One line high at its font, so LV_LABEL_LONG_DOT ends a long title
+    // with "..." rather than wrapping it ("wiktionary_en-simple_all_...").
+    static void one_line(lv_obj_t* label);
 
     viewmodel::BaseViewModel& view_model();
     app::AssetManager& assets();

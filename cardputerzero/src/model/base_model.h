@@ -14,6 +14,7 @@ enum class AppPage {
     Search = 0,
     Definition = 1,
     Dictionaries = 2,
+    Download = 3,
 };
 
 class BaseModel {

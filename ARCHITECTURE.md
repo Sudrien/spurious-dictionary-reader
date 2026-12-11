@@ -728,6 +728,50 @@ blue screen during a long dictionary open.
   v0.2 (fails) and a branch; actionlint. *Not checked:* a CardputerZero;
   the workflow on GitHub.
 
+- **0034 ZIM files read directly, and downloaded from Kiwix, on the
+  CardputerZero.** `cardputerzero/src/dict/zim.c` reads openZIM 5 and 6
+  in plain C over `sd_io.h`: the header, the URL pointer list, directory
+  entries, clusters inflated whole with libzstd or liblzma (one kept), the
+  front articles from `X/listing/titleOrdered/v1` or, in an older file, the
+  title pointer list's namespace 'A'; redirects followed; metadata by name.
+  `zim_text.c` reduces a Kiwix page to text: from `mw-parser-output` to
+  the category links, without scripts, styles, audio tables, references,
+  navboxes and the like, lists numbered, cells side by side, entities
+  decoded, the licence line kept. `src/model/dictionary_source.*` puts
+  StarDict and ZIM behind one interface, so ReaderModel and the screens
+  take either; `.zim` files are found where `.ifo` files are. A ZIM's
+  search tries the query's first letter in the other case when the query
+  as typed starts nothing; it has no sounds-like search, and the hint
+  says so. `src/net/` is Kiwix's OPDS catalog (Wiktionary and Wikipedia,
+  `/catalog/v2/entries?category=...&count=-1`, the `.zim.meta4` link less
+  `.meta4`) and a resumable download over libcurl on a thread: `.part`,
+  Range, five retries, a free-space check, the file renamed when whole and
+  opened if none is. A Download page (HOME, D) filters the list as typed,
+  TAB between the two, ENTER, DEL to stop. DejaVu Sans joins the fonts, for
+  IPA; long titles end in "..." rather than wrapping. The package depends
+  on libzstd1, liblzma5 and libcurl, recommends fonts-dejavu-core;
+  `app-builder.json` declares the network. `tools/kiwix_stub.py` stands in
+  for Kiwix; `test/zim` is a host check, run by CI on openZIM's test files.
+  *Checked:* `zimcheck --all` under ASan and UBSan on
+  `wiktionary_en-simple_all_nopic_2026-10.zim` (54,668 rows, 476
+  redirects, opened in 50 ms; every page read and reduced, 493 MB of HTML
+  to 23 MB of text, rows in order) and on zim-testing-suite's six good
+  files (namespaced with xz, and libzim 7's with zstd), and all 65 of its
+  invalid ones refused or read with no sanitizer report. The simulator,
+  under Xvfb: the Simple English Wiktionary and the climate-change
+  Wikipedia open, search, redirects, definitions with IPA; through the
+  stub, the catalog, a filter, a download cut off at 9 MB and resumed
+  (HTTP 206), byte-identical to the original, opened by itself; DEL
+  stopping one at 12 MB and ENTER carrying on; a 404; a 115 GB file refused
+  for space; the real library.kiwix.org unreachable from the session,
+  shown as such. cp0-cross built (the binary needs libzstd.so.1,
+  liblzma.so.5, libcurl.so.4 from the BSP) and `cp0-cross-package` makes
+  `spurious_0.1.0_arm64.deb`, passing the validator.
+  *Not checked:* a CardputerZero; Kiwix's real catalog and mirrors (the
+  feed's shape is libkiwix's template); a full English Wiktionary (about
+  8 GB: its listing is held in memory, 4 bytes a row); the workflow's new
+  step on GitHub.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

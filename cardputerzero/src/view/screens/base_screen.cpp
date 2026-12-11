@@ -79,6 +79,10 @@ void BaseScreen::set_hint(const char* text) {
     }
 }
 
+void BaseScreen::one_line(lv_obj_t* label) {
+    lv_obj_set_height(label, lv_font_get_line_height(lv_obj_get_style_text_font(label, LV_PART_MAIN)));
+}
+
 lv_obj_t* BaseScreen::root() const {
     return root_;
 }

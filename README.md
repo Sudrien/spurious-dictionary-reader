@@ -22,7 +22,9 @@ for is Wiktionary, converted from a Kiwix ZIM dump.
   [m5tab5/README.md](m5tab5/README.md) for using and building it.
 - **`cardputerzero/`** -- the same reader for the CardputerZero, an APPLaunch
   app on its 320x170 screen and keyboard: type, pick, read, Tab for
-  sounds-like, Home for the dictionaries. Built on the CardputerZero
+  sounds-like, Home for the dictionaries. It also reads Kiwix's ZIM files
+  (Wiktionary, Wikipedia) directly, and downloads them from Kiwix's library
+  on the device, resuming where a download stopped. Built on the CardputerZero
   application template (LVGL, CMake presets, the BSP cross toolchain, a
   Debian package, a desktop simulator); the StarDict and Double Metaphone
   code is m5tab5/'s, compiled from there. See
@@ -48,7 +50,8 @@ patches are made.
 
 ## Planned
 
-- Reading ZIM files directly, without converting them.
+- Reading ZIM files directly on the Tab5 too: `cardputerzero/src/dict/zim.c`
+  is plain C over `sd_io.h` for it, but wants zstd and xz on the P4.
 - Listings in the Avoidant flasher and the M5Stack burner.
 
 MIT License; see [LICENSE](LICENSE).

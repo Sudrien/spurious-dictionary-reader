@@ -30,6 +30,12 @@
 namespace app {
 namespace {
 
+// DejaVu Sans (fonts-dejavu-core): IPA, Cyrillic, Greek and the rest of
+// what a Wiktionary page holds, behind Noto CJK on the device and in
+// front of Montserrat in the simulator, when it is installed.
+constexpr const char* kDejaVuSans = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+constexpr const char* kDejaVuSansBold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+
 #if !USE_DESKTOP
 constexpr const char* kNotoSansCjkRegular =
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc";
@@ -48,7 +54,6 @@ std::filesystem::path weakly_canonical_path(const std::filesystem::path& path) {
     return ec ? path.lexically_normal() : canonical;
 }
 
-#if !USE_DESKTOP
 const lv_font_t* fallback_font(uint32_t size) {
     if (size <= 10) {
         return &lv_font_montserrat_10;
@@ -73,7 +78,7 @@ const lv_font_t* fallback_font(uint32_t size) {
     }
     return &lv_font_montserrat_28;
 }
-#endif
+// (fallback_font: the simulator uses it too, behind DejaVu)
 
 } // namespace
 
@@ -168,19 +173,23 @@ lv_font_t* AssetManager::load_font(const std::filesystem::path& file_name, uint3
 }
 
 lv_font_t* AssetManager::load_standard_font(uint32_t size, StandardFontWeight weight) {
-#if USE_DESKTOP
-    LV_UNUSED(size);
-    LV_UNUSED(weight);
-    return nullptr;
-#else
-    const char* path = weight == StandardFontWeight::Regular
-                           ? kNotoSansCjkRegular
-                           : kNotoSansCjkBold;
-    auto* font = load_font(path, size);
-    if (font) {
-        font->fallback = fallback_font(size);
+    const bool regular = weight == StandardFontWeight::Regular;
+    lv_font_t* dejavu = nullptr;
+    if (const char* path = regular ? kDejaVuSans : kDejaVuSansBold; path_exists(path)) {
+        dejavu = load_font(path, size);
+        if (dejavu) {
+            dejavu->fallback = fallback_font(size);
+        }
     }
-    return font;
+#if USE_DESKTOP
+    return dejavu;
+#else
+    auto* font = load_font(regular ? kNotoSansCjkRegular : kNotoSansCjkBold, size);
+    if (font) {
+        font->fallback = dejavu ? dejavu : fallback_font(size);
+        return font;
+    }
+    return dejavu;
 #endif
 }
 

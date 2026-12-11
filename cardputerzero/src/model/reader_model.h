@@ -8,18 +8,20 @@
 
 #pragma once
 
+#include "dictionary_source.h"
+
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
-
-struct sd_dict;
 
 namespace model {
 
 struct DictionaryInfo {
-    std::string ifo_path; // the .ifo; the .idx and .dict[.dz] are beside it
+    std::string ifo_path; // the .ifo (its .idx and .dict[.dz] beside it), or the .zim
     std::string label;    // the .ifo's bookname, else the file's stem
+    bool zim = false;
 };
 
 class ReaderModel {
@@ -40,18 +42,20 @@ public:
     // /usr/share/stardict/dic (Debian's stardict packages).
     static std::vector<std::string> default_roots();
 
-    // Every .ifo in each root and one level of folders below it, as
-    // tools/zim2stardict.py writes them and m5tab5/ finds them. Sorted by
-    // name, duplicates (the same file by two roots) once.
+    // Every .ifo and .zim in each root and one level of folders below
+    // it, as tools/zim2stardict.py writes them and m5tab5/ finds them, and
+    // as this app downloads them. Sorted by name, duplicates (the same
+    // file by two roots) once; a download's .part is not one.
     void discover(const std::vector<std::string>& roots);
     const std::vector<DictionaryInfo>& dictionaries() const;
 
     // Open dictionaries()[index], closing the one open. On failure the old
-    // one stays closed and error says why (stardict.c's reason).
+    // one stays closed and error says why (stardict.c's or zim.c's reason).
     bool open(std::size_t index, std::string& error);
     bool is_open() const;
     std::size_t open_index() const; // dictionaries().size() if none
     const char* dictionary_name() const;
+    bool can_sound_like() const;
     uint32_t word_count() const;
     uint32_t synonym_count() const;
 
@@ -68,10 +72,10 @@ public:
 
     // The list: its length, and row i's word (a synonym's own spelling).
     uint32_t result_count() const;
-    const char* result_word(uint32_t i) const;
+    std::string result_word(uint32_t i) const;
     bool result_is_synonym(uint32_t i) const;
     // A synonym's headword, for the list to show where it leads.
-    const char* result_headword(uint32_t i) const;
+    std::string result_headword(uint32_t i) const;
     // Whether row i begins with the query (prefix mode); a row past the
     // matches is shown dimmer.
     bool result_matches(uint32_t i) const;
@@ -91,7 +95,8 @@ private:
     uint32_t row_of(uint32_t i) const;
 
     std::vector<DictionaryInfo> dictionaries_;
-    sd_dict* dict_ = nullptr;
+    std::unique_ptr<DictionarySource> dict_;
+    std::string name_;
     std::size_t open_index_ = 0;
     std::string query_;
     bool sounds_like_ = false;

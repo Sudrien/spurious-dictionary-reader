@@ -9,6 +9,8 @@
 #include "lvgl.h"
 
 #include <algorithm>
+#include <cctype>
+#include <cstdlib>
 #include <utility>
 
 namespace viewmodel {
@@ -31,6 +33,24 @@ void pop_utf8(std::string& text) {
 }
 
 constexpr std::size_t kMaxQuery = 48;
+constexpr std::size_t kMaxFilter = 32;
+
+std::string lower(std::string s) {
+    for (auto& c : s) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return s;
+}
+
+// The language LANG names ("en_GB.UTF-8": "en"), as Kiwix's file names
+// spell it ("wiktionary_en_all_nopic"), so its files sort first.
+std::string lang_code() {
+    const char* lang = std::getenv("LANG");
+    std::string code = lang ? lang : "";
+    const auto cut = code.find_first_of("_.@");
+    code = lower(code.substr(0, cut));
+    return code.empty() || code == "c" || code == "posix" ? "en" : code;
+}
 
 // F X Z C are the arrows without Fn -- up, down, left, right -- on the
 // pages where nothing is typed, as Errant Moving Map has them on the
@@ -146,8 +166,8 @@ void BaseViewModel::start(const std::string& preferred) {
     const auto& found = reader.dictionaries();
     status_.clear();
     if (found.empty()) {
-        status_ = "No dictionaries found. Put StarDict files (.ifo, .idx, .dict.dz) "
-                  "in ~/dict or a dict folder on a USB drive.";
+        status_ = "No dictionaries found. HOME, then D, downloads one from Kiwix; or put a "
+                  ".zim or StarDict files in ~/dict.";
         publish_all();
         changed();
         return;
@@ -165,6 +185,9 @@ void BaseViewModel::start(const std::string& preferred) {
 void BaseViewModel::rescan() {
     auto& reader = model_.reader();
     reader.discover(model::ReaderModel::default_roots());
+    if (!reader.dictionaries().empty() && !reader.is_open()) {
+        status_.clear(); // "no dictionaries found" no longer
+    }
     dictionary_cursor_ = std::min(reader.open_index(), reader.dictionaries().size());
     if (dictionary_cursor_ >= reader.dictionaries().size()) {
         dictionary_cursor_ = 0;
@@ -232,6 +255,9 @@ void BaseViewModel::escape() {
         set_page(model::AppPage::Search);
         changed();
         return;
+    case model::AppPage::Download:
+        show_dictionaries_page();
+        return;
     case model::AppPage::Search:
         if (!model_.reader().query().empty()) {
             model_.reader().set_query({});
@@ -249,6 +275,8 @@ bool BaseViewModel::handle_key(uint32_t key, bool long_pressed) {
         return definition_key(key, long_pressed);
     case model::AppPage::Dictionaries:
         return dictionaries_key(key, long_pressed);
+    case model::AppPage::Download:
+        return download_key(key, long_pressed);
     }
     return false;
 }
@@ -401,9 +429,193 @@ bool BaseViewModel::dictionaries_key(uint32_t key, bool long_pressed) {
     case 'T':
         toggle_dark_mode();
         return true;
+    case 'd':
+    case 'D':
+        show_download_page();
+        return true;
     default:
         return false;
     }
+}
+
+void BaseViewModel::show_download_page() {
+    if (!downloader_) {
+        downloader_ = std::make_unique<net::Downloader>(net::Downloader::default_library(),
+                                                        net::Downloader::default_dir());
+    }
+    if (downloader_->catalog().empty() && !downloader_->busy()) {
+        downloader_->fetch_catalog();
+    }
+    refilter();
+    set_page(model::AppPage::Download);
+    changed();
+}
+
+const std::string& BaseViewModel::download_filter() const {
+    return download_filter_;
+}
+
+bool BaseViewModel::download_wikipedia() const {
+    return download_wikipedia_;
+}
+
+const std::vector<net::CatalogEntry>& BaseViewModel::download_list() const {
+    return download_list_;
+}
+
+std::size_t BaseViewModel::download_cursor() const {
+    return download_cursor_;
+}
+
+bool BaseViewModel::download_catalog_empty() const {
+    return !downloader_ || downloader_->catalog().empty();
+}
+
+net::Downloader::State BaseViewModel::download_state() const {
+    return downloader_ ? downloader_->state() : net::Downloader::State{};
+}
+
+void BaseViewModel::refilter() {
+    download_list_.clear();
+    if (!downloader_) {
+        return;
+    }
+    const std::string category = download_wikipedia_ ? "wikipedia" : "wiktionary";
+    const std::string filter = lower(download_filter_);
+    for (auto& e : downloader_->catalog()) {
+        if (e.category.find(category) == std::string::npos) {
+            continue;
+        }
+        const std::string haystack = lower(e.file() + " " + e.title + " " + e.language);
+        if (!filter.empty() && haystack.find(filter) == std::string::npos) {
+            continue;
+        }
+        download_list_.push_back(e);
+    }
+    // LANG's language first ("_en_" and "_en-simple_" in Kiwix's names),
+    // then by name.
+    const std::string code = "_" + lang_code();
+    const auto mine = [&](const net::CatalogEntry& e) {
+        const auto file = e.file();
+        return file.find(code + "_") != std::string::npos || file.find(code + "-") != std::string::npos;
+    };
+    std::stable_sort(download_list_.begin(), download_list_.end(), [&](const auto& a, const auto& b) {
+        const bool am = mine(a);
+        const bool bm = mine(b);
+        if (am != bm) {
+            return am;
+        }
+        return a.file() < b.file();
+    });
+    if (download_cursor_ >= download_list_.size()) {
+        download_cursor_ = download_list_.empty() ? 0 : download_list_.size() - 1;
+    }
+}
+
+bool BaseViewModel::download_key(uint32_t key, bool long_pressed) {
+    if (long_pressed) {
+        return key == LV_KEY_UP || key == LV_KEY_DOWN;
+    }
+    const auto state = download_state();
+    switch (key) {
+    case LV_KEY_UP:
+        if (download_cursor_ > 0) {
+            --download_cursor_;
+            changed();
+        }
+        return true;
+    case LV_KEY_DOWN:
+        if (download_cursor_ + 1 < download_list_.size()) {
+            ++download_cursor_;
+            changed();
+        }
+        return true;
+    case LV_KEY_LEFT:
+        download_cursor_ =
+            download_cursor_ > static_cast<std::size_t>(kListRows) ? download_cursor_ - kListRows : 0;
+        changed();
+        return true;
+    case LV_KEY_RIGHT:
+        if (!download_list_.empty()) {
+            download_cursor_ = std::min(download_cursor_ + kListRows, download_list_.size() - 1);
+            changed();
+        }
+        return true;
+    case LV_KEY_NEXT:
+    case LV_KEY_PREV:
+        download_wikipedia_ = !download_wikipedia_;
+        download_cursor_ = 0;
+        refilter();
+        changed();
+        return true;
+    case LV_KEY_ENTER:
+        if (state.phase == net::Downloader::Phase::Failed && downloader_->catalog().empty()) {
+            downloader_->fetch_catalog(); // the catalog failed: again
+        }
+        else if (download_cursor_ < download_list_.size() && !downloader_->busy()) {
+            downloader_->start(download_list_[download_cursor_]);
+        }
+        changed();
+        return true;
+    case LV_KEY_DEL:
+        if (downloader_) {
+            downloader_->cancel();
+        }
+        return true;
+    case LV_KEY_BACKSPACE:
+        if (!download_filter_.empty()) {
+            download_filter_.pop_back();
+            download_cursor_ = 0;
+            refilter();
+            changed();
+        }
+        return true;
+    default:
+        break;
+    }
+    const auto text = key_text(key);
+    if (text.size() == 1 && download_filter_.size() < kMaxFilter &&
+        (std::isalnum(static_cast<unsigned char>(text[0])) || text[0] == '_' || text[0] == '-')) {
+        download_filter_ += text;
+        download_cursor_ = 0;
+        refilter();
+        changed();
+    }
+    return !text.empty();
+}
+
+void BaseViewModel::tick() {
+    if (!downloader_ || downloader_->revision() == downloader_revision_) {
+        return;
+    }
+    downloader_revision_ = downloader_->revision();
+    const auto state = downloader_->state();
+    if (state.phase != downloader_phase_) {
+        if (state.phase == net::Downloader::Phase::Ready) {
+            refilter();
+        }
+        if (state.phase == net::Downloader::Phase::Done) {
+            // The new file among the dictionaries, the open one kept; with
+            // none open, the new one opened.
+            rescan();
+            auto& reader = model_.reader();
+            if (!reader.is_open()) {
+                const auto& found = reader.dictionaries();
+                for (std::size_t i = 0; i < found.size(); ++i) {
+                    if (found[i].ifo_path.size() >= state.file.size() &&
+                        found[i].ifo_path.compare(found[i].ifo_path.size() - state.file.size(),
+                                                  state.file.size(),
+                                                  state.file) == 0) {
+                        choose_dictionary(i);
+                        set_page(model::AppPage::Download);
+                        break;
+                    }
+                }
+            }
+        }
+        downloader_phase_ = state.phase;
+    }
+    changed();
 }
 
 void BaseViewModel::scroll(int lines) {

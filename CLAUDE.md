@@ -124,6 +124,14 @@ toolchain file downloads into `cardputerzero/.cache/`.
   where they are, with `src/dict/sd_io_posix.c` for `sd_io.h`. A change to
   them is a change to both boards: run `m5tab5/test/stardict` and build the
   simulator.
+- **`src/dict/zim.c` and `zim_text.c` are plain C over `sd_io.h`**, as
+  stardict.c is, so the Tab5 can take them: no C++ and no POSIX past
+  sd_io_posix.c in them. `test/zim` builds them on a host; CI runs it on
+  openZIM's zim-testing-suite. A change to them runs there first, and on a
+  real Kiwix file with `--all`.
+- **Kiwix is not reachable from a session** (library.kiwix.org and
+  download.kiwix.org refuse it): `tools/kiwix_stub.py` stands in, with
+  `SPURIOUS_KIWIX_LIBRARY`. A patch says it was tested that way.
 - **Formatting is the template's `.clang-format`** (clang-format 22.1.8, as
   its CI pinned it) for `cardputerzero/src`; the files above under m5tab5/
   keep their own style.

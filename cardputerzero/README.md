@@ -1,8 +1,10 @@
 # Spurious on the CardputerZero
 
 The dictionary reader for the [CardputerZero](https://github.com/CardputerZero):
-the same StarDict reader and sounds-like search as the Tab5 firmware, on the
-CardputerZero's 320x170 screen and keyboard, as an APPLaunch app.
+Kiwix's ZIM files (Wiktionary, Wikipedia) read directly and downloaded on the
+device, and the same StarDict reader and sounds-like search as the Tab5
+firmware, on the CardputerZero's 320x170 screen and keyboard, as an APPLaunch
+app.
 
 ![A prefix search, a definition, and a sounds-like search](screenshot/search.png)
 ![](screenshot/definition.png)
@@ -17,10 +19,23 @@ are, with `src/dict/sd_io_posix.c` for reading the `.dict` or `.dict.dz`.
 
 ## Dictionaries
 
-StarDict dictionaries -- an `.ifo` with its `.idx` and `.dict` or dictzip'd
-`.dict.dz`, and a `.syn` if there is one -- as `../tools/zim2stardict.py`
-writes them. They are looked for, each folder and one level of folders below
-it, in:
+Two kinds, side by side:
+
+- **ZIM files**, openZIM's format, as [Kiwix](https://library.kiwix.org)
+  publishes Wiktionary, Wikipedia and the rest: read directly, no
+  conversion. The list is the file's articles in title order, a redirect
+  shown with where it leads; an article is its page reduced to text (the
+  article's body, without the skin, scripts, audio tables, references or
+  category links, the licence line kept). Old files (namespaces, xz) and new
+  (libzim 7's title listing, zstd) both read (`src/dict/zim.c`, plain C).
+  Titles are case-sensitive, as the file sorts them: when what is typed
+  starts nothing, its first letter in the other case is tried, so
+  "greenh" finds Wikipedia's "Greenhouse ...". No sounds-like search yet.
+- **StarDict dictionaries** -- an `.ifo` with its `.idx` and `.dict` or
+  dictzip'd `.dict.dz`, and a `.syn` if there is one -- as
+  `../tools/zim2stardict.py` writes them, with the sounds-like search.
+
+They are looked for, each folder and one level of folders below it, in:
 
 1. `$SPURIOUS_DICT_PATH`, colon separated;
 2. `$XDG_DATA_HOME/spurious/dict`, else `~/.local/share/spurious/dict`;
@@ -33,6 +48,31 @@ it, in:
 
 The first, by name, opens; the others are behind HOME.
 
+## Downloading from Kiwix
+
+HOME, then D: Kiwix's library (library.kiwix.org's OPDS catalog), Wiktionary
+and Wikipedia in every language, with each file's size; the language LANG
+names comes first. Type to filter (`simple`, `en_all`, `nopic`), TAB
+switches between Wiktionary and Wikipedia, ENTER downloads the one picked
+into `~/dict`. It needs the network Raspberry Pi OS has set up (Wi-Fi or
+Ethernet); the app sets up none.
+
+- A download goes to `<file>.zim.part`, renamed when whole, and opens by
+  itself if no dictionary is open. ESC leaves it running; the dictionaries
+  page shows its progress.
+- DEL stops it. Stopped, cut off or the app closed, ENTER on the same file
+  later carries on from the `.part`'s size (an HTTP Range); a dropped
+  connection is retried five times, from where it was.
+- A file larger than the card's free space (less 64 MB) is refused before
+  anything is fetched: Wikipedia in English with pictures is over 100 GB.
+  `wiktionary_en-simple_all_nopic` is 31 MB; English Wiktionary without
+  pictures about 8 GB.
+
+`tools/kiwix_stub.py <folder of .zim>` stands in for Kiwix's library on a
+PC: `SPURIOUS_KIWIX_LIBRARY=http://127.0.0.1:8099` points the app at it.
+`--rate` throttles a download, `--drop-after` cuts the first one short, to
+see resuming.
+
 ## Keys
 
 | Page | Key | Does |
@@ -42,16 +82,23 @@ The first, by name, opens; the others are behind HOME.
 | | UP / DOWN (hold: 5 rows) | Pick a word |
 | | LEFT / RIGHT | Five rows up or down |
 | | ENTER | Read the definition |
-| | TAB | Spelled / sounds like (Double Metaphone: "fonetik" finds phonetic) |
+| | TAB | Spelled / sounds like (Double Metaphone: "fonetik" finds phonetic; StarDict only) |
 | | HOME | The dictionaries |
 | | ESC | Clear what is typed; held 3 s with nothing typed, exit |
 | Definition | F / X, UP / DOWN | Scroll a line (hold: a page) |
 | | Z / C, LEFT / RIGHT, TAB, SPACE | Scroll a page |
 | | ESC, ENTER, BACKSPACE | Back to the list |
 | Dictionaries | F / X, UP / DOWN, ENTER | Pick one and open it |
+| | D | Download from Kiwix |
 | | R | Look for dictionaries again (a drive put in since) |
 | | T | Light / dark, kept as the template keeps it |
 | | ESC, HOME | Back to the list |
+| Download | letters, digits, `_ -` | Filter the list |
+| | Fn+UP / DOWN, LEFT / RIGHT | Pick; five at a time |
+| | TAB | Wiktionary / Wikipedia |
+| | ENTER | Download (or carry on with) the one picked |
+| | DEL | Stop the download; it resumes later |
+| | ESC | Back to the dictionaries; the download goes on |
 | Any | HELP | These keys, for the page showing |
 | | PRINT SCREEN | A screenshot, to `~/Pictures/Screenshots` |
 
@@ -68,12 +115,16 @@ Debian or Ubuntu, with CMake 3.31 or later:
 
 ```shell
 sudo apt install build-essential cmake ninja-build libpng-dev libjpeg-dev \
-  libfmt-dev libsdl2-dev libfreetype-dev zlib1g-dev
+  libfmt-dev libsdl2-dev libfreetype-dev zlib1g-dev \
+  libzstd-dev liblzma-dev libcurl4-openssl-dev
 cd cardputerzero
 cmake --preset linux-x86-64
 cmake --build --preset linux-x86-64-dbg
 SPURIOUS_DICT_PATH=../out ./build/linux-x86-64/Debug/spurious
 ```
+
+`make -C test/zim` builds `zimcheck`, the ZIM reader on a PC under ASan
+(`zimcheck <file.zim> [word] [--all]`); CI runs it on openZIM's test files.
 
 For the device, with `aarch64-linux-gnu-gcc` and `g++` installed (the BSP
 sysroot is downloaded into `.cache/` on the first configure):
@@ -119,7 +170,14 @@ categories and the share code, a 4-character code unique in the store. The
 maintainer and the author are Errant Moving Map's. The store rejects the
 `TODO`s unedited.
 
+Text is drawn in Noto Sans CJK (the BSP's), then DejaVu Sans
+(`fonts-dejavu-core`, recommended by the package: IPA and the rest of a
+Wiktionary page), then LVGL's Montserrat.
+
 ## Licences
 
-MIT. The template's code and assets are M5Stack's, MIT; the icon fonts' and
+MIT. The app links libzstd (BSD), liblzma (0BSD) and libcurl (curl
+licence), the system's. What a ZIM holds is under its own licence --
+Wikimedia's are CC BY-SA, which is why an article's licence line is kept.
+The template's code and assets are M5Stack's, MIT; the icon fonts' and
 keyboard fonts' licences are in `assets/fonts/LICENSE.txt`.

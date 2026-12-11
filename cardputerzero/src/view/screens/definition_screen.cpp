@@ -24,6 +24,7 @@ void DefinitionScreen::build_content(lv_obj_t* content) {
     lv_label_set_long_mode(word_, LV_LABEL_LONG_DOT);
     lv_obj_set_width(word_, view::kScreenWidth - 2 * kPad);
     lv_obj_set_style_text_font(word_, font(16, true), 0);
+    one_line(word_);
     lv_obj_align(word_, LV_ALIGN_TOP_LEFT, kPad, 3);
 
     body_ = lv_obj_create(content);

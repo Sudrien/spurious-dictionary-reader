@@ -38,9 +38,17 @@ constexpr std::array<HelpRow, 3> kDefinitionRows = {{
 constexpr std::array<HelpRow, 5> kDictionaryRows = {{
     {"F / X", "Pick a dictionary"},
     {"ENTER", "Open it"},
-    {"R", "Look for dictionaries again"},
+    {"D / R", "Download one / look again"},
     {"T", "Light / dark"},
     {"ESC", "Back to the list"},
+}};
+
+constexpr std::array<HelpRow, 5> kDownloadRows = {{
+    {"a-z", "Filter: en, simple, nopic"},
+    {"TAB", "Wiktionary / Wikipedia"},
+    {"ENTER", "Download (or carry on)"},
+    {"DEL", "Stop; it resumes later"},
+    {"ESC", "Back; downloads go on"},
 }};
 
 struct HelpPage {
@@ -55,6 +63,8 @@ HelpPage help_page(model::AppPage page) {
         return {"DEFINITION", kDefinitionRows.data(), kDefinitionRows.size()};
     case model::AppPage::Dictionaries:
         return {"DICTIONARIES", kDictionaryRows.data(), kDictionaryRows.size()};
+    case model::AppPage::Download:
+        return {"KIWIX", kDownloadRows.data(), kDownloadRows.size()};
     case model::AppPage::Search:
         break;
     }

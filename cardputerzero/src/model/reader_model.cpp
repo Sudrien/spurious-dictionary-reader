@@ -7,7 +7,7 @@
 #include "reader_model.h"
 
 extern "C" {
-#include "stardict.h"
+#include "stardict.h" // sd_has_prefix()
 }
 
 #include <algorithm>
@@ -54,10 +54,16 @@ void add_ifos_in(const fs::path& dir, std::vector<DictionaryInfo>& found) {
             continue;
         }
         const auto name = it->path().filename().string();
-        if (name.empty() || name[0] == '.' || !has_suffix(name, ".ifo")) {
+        if (name.empty() || name[0] == '.') {
             continue;
         }
-        found.push_back({it->path().string(), bookname_of(it->path())});
+        if (has_suffix(name, ".ifo")) {
+            found.push_back({it->path().string(), bookname_of(it->path()), false});
+        }
+        else if (has_suffix(name, ".zim")) {
+            // Its M/Title is read when it opens; the name until then.
+            found.push_back({it->path().string(), it->path().stem().string(), true});
+        }
     }
 }
 
@@ -89,9 +95,7 @@ void add_children(const fs::path& dir, const char* leaf, std::vector<std::string
 
 } // namespace
 
-ReaderModel::~ReaderModel() {
-    close();
-}
+ReaderModel::~ReaderModel() = default;
 
 std::vector<std::string> ReaderModel::default_roots() {
     std::vector<std::string> roots;
@@ -184,15 +188,14 @@ bool ReaderModel::open(std::size_t index, std::string& error) {
     }
     close();
 
-    char reason[160] = "";
-    dict_ = sd_open(dictionaries_[index].ifo_path.c_str(), reason, sizeof reason);
+    dict_ = open_source(dictionaries_[index].ifo_path, error);
     if (!dict_) {
-        error = reason[0] ? reason : "could not open";
         return false;
     }
     open_index_ = index;
-    if (const char* name = sd_name(dict_); name && name[0]) {
-        dictionaries_[index].label = name;
+    name_ = dict_->name();
+    if (!name_.empty()) {
+        dictionaries_[index].label = name_;
     }
     query_.clear();
     sounds_like_ = false;
@@ -202,10 +205,8 @@ bool ReaderModel::open(std::size_t index, std::string& error) {
 }
 
 void ReaderModel::close() {
-    if (dict_) {
-        sd_close(dict_);
-        dict_ = nullptr;
-    }
+    dict_.reset();
+    name_.clear();
     open_index_ = dictionaries_.size();
     base_row_ = 0;
     selected_ = 0;
@@ -223,15 +224,19 @@ std::size_t ReaderModel::open_index() const {
 }
 
 const char* ReaderModel::dictionary_name() const {
-    return dict_ ? sd_name(dict_) : nullptr;
+    return dict_ ? name_.c_str() : nullptr;
+}
+
+bool ReaderModel::can_sound_like() const {
+    return dict_ && dict_->can_sound_like();
 }
 
 uint32_t ReaderModel::word_count() const {
-    return dict_ ? sd_count(dict_) : 0;
+    return dict_ ? dict_->words() : 0;
 }
 
 uint32_t ReaderModel::synonym_count() const {
-    return dict_ ? sd_syn_count(dict_) : 0;
+    return dict_ ? dict_->synonyms() : 0;
 }
 
 const std::string& ReaderModel::query() const {
@@ -248,12 +253,12 @@ bool ReaderModel::sounds_like() const {
 }
 
 void ReaderModel::set_sounds_like(bool enabled, void (*progress)(uint32_t, uint32_t)) {
-    sounds_like_ = enabled;
-    if (enabled && dict_ && !query_.empty()) {
+    sounds_like_ = enabled && can_sound_like();
+    if (sounds_like_ && !query_.empty()) {
         // The first call keys every row; do it here, where the caller
         // expects the wait, rather than on the next keystroke.
         uint32_t scratch[1];
-        sd_sounds_like(dict_, query_.c_str(), scratch, 1, progress);
+        dict_->sounds_like(query_, scratch, 1, progress);
     }
     refresh_results();
 }
@@ -266,14 +271,14 @@ void ReaderModel::refresh_results() {
         return;
     }
     if (!sounds_like_) {
-        base_row_ = sd_lower_bound(dict_, query_.c_str());
+        base_row_ = dict_->lower_bound(query_);
         return;
     }
     if (query_.empty()) {
         return;
     }
     sounds_rows_.resize(kMaxSoundsLike);
-    const int n = sd_sounds_like(dict_, query_.c_str(), sounds_rows_.data(), kMaxSoundsLike, nullptr);
+    const int n = dict_->sounds_like(query_, sounds_rows_.data(), kMaxSoundsLike, nullptr);
     sounds_rows_.resize(n > 0 ? static_cast<std::size_t>(n) : 0);
 }
 
@@ -284,36 +289,30 @@ uint32_t ReaderModel::result_count() const {
     if (sounds_like_) {
         return static_cast<uint32_t>(sounds_rows_.size());
     }
-    return sd_rows(dict_) - base_row_;
+    return dict_->rows() - base_row_;
 }
 
 uint32_t ReaderModel::row_of(uint32_t i) const {
     return sounds_like_ ? sounds_rows_[i] : base_row_ + i;
 }
 
-const char* ReaderModel::result_word(uint32_t i) const {
-    if (i >= result_count()) {
-        return "";
-    }
-    return sd_row_word(dict_, row_of(i));
+std::string ReaderModel::result_word(uint32_t i) const {
+    return i < result_count() ? dict_->row_word(row_of(i)) : std::string();
 }
 
 bool ReaderModel::result_is_synonym(uint32_t i) const {
-    return i < result_count() && sd_row_is_syn(dict_, row_of(i));
+    return i < result_count() && dict_->row_is_synonym(row_of(i));
 }
 
-const char* ReaderModel::result_headword(uint32_t i) const {
-    if (i >= result_count()) {
-        return "";
-    }
-    return sd_word(dict_, sd_row_entry(dict_, row_of(i)));
+std::string ReaderModel::result_headword(uint32_t i) const {
+    return i < result_count() ? dict_->row_headword(row_of(i)) : std::string();
 }
 
 bool ReaderModel::result_matches(uint32_t i) const {
     if (i >= result_count()) {
         return false;
     }
-    return sounds_like_ || sd_has_prefix(result_word(i), query_.c_str());
+    return sounds_like_ || sd_has_prefix(result_word(i).c_str(), query_.c_str());
 }
 
 uint32_t ReaderModel::selected() const {
@@ -341,15 +340,10 @@ bool ReaderModel::define_selected() {
     if (selected_ >= result_count()) {
         return false;
     }
-    const uint32_t entry = sd_row_entry(dict_, row_of(selected_));
-    definition_word_ = sd_word(dict_, entry);
-    char* text = sd_define(dict_, entry);
-    if (!text) {
+    if (!dict_->define(row_of(selected_), definition_word_, definition_)) {
         definition_ = "(This entry could not be read.)";
         return false;
     }
-    definition_ = text;
-    std::free(text);
     return true;
 }
 
