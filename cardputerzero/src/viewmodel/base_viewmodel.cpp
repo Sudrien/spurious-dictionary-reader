@@ -1,0 +1,406 @@
+/*
+ * SPDX-FileCopyrightText: 2026 M5Stack Technology CO LTD
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include "base_viewmodel.h"
+
+#include "lvgl.h"
+
+#include <algorithm>
+#include <utility>
+
+namespace viewmodel {
+namespace {
+
+int page_to_int(model::AppPage page) {
+    return static_cast<int>(page);
+}
+
+// One character back from the end of a UTF-8 string.
+void pop_utf8(std::string& text) {
+    if (text.empty()) {
+        return;
+    }
+    auto end = text.size() - 1;
+    while (end > 0 && (static_cast<unsigned char>(text[end]) & 0xC0U) == 0x80U) {
+        --end;
+    }
+    text.erase(end);
+}
+
+constexpr std::size_t kMaxQuery = 48;
+
+} // namespace
+
+std::string key_text(uint32_t key) {
+    if (key < 0x20U || key == 0x7FU) {
+        return {}; // LV_KEY_UP, _ENTER, _BACKSPACE, _ESC, _DEL ...
+    }
+    if (key < 0x80U) {
+        return std::string(1, static_cast<char>(key));
+    }
+    std::string text;
+    for (int i = 0; i < 4 && (key & 0xFFU) != 0; ++i, key >>= 8) {
+        text.push_back(static_cast<char>(key & 0xFFU));
+    }
+    const auto lead = static_cast<unsigned char>(text[0]);
+    if (lead < 0xC2U || lead > 0xF4U) {
+        return {}; // not UTF-8 text: one of the platform's own key codes
+    }
+    return text;
+}
+
+BaseViewModel::BaseViewModel()
+    : title_subject_(model_.app_title()), dark_mode_subject_(model_.dark_mode()),
+      current_page_subject_(page_to_int(model_.current_page())), revision_subject_(0), scroll_subject_(0),
+      quit_requested_subject_(false) {
+}
+
+BaseViewModel::~BaseViewModel() = default;
+
+lv_subject_t* BaseViewModel::title_subject() {
+    return title_subject_.native();
+}
+
+lv_subject_t* BaseViewModel::dark_mode_subject() {
+    return dark_mode_subject_.native();
+}
+
+lv_subject_t* BaseViewModel::current_page_subject() {
+    return current_page_subject_.native();
+}
+
+lv_subject_t* BaseViewModel::revision_subject() {
+    return revision_subject_.native();
+}
+
+lv_subject_t* BaseViewModel::scroll_subject() {
+    return scroll_subject_.native();
+}
+
+lv_subject_t* BaseViewModel::quit_requested_subject() {
+    return quit_requested_subject_.native();
+}
+
+int BaseViewModel::take_scroll() {
+    return std::exchange(pending_scroll_, 0);
+}
+
+bool BaseViewModel::is_dark_mode() const {
+    return model_.dark_mode();
+}
+
+void BaseViewModel::set_dark_mode(bool enabled) {
+    model_.set_dark_mode(enabled);
+    publish_all();
+}
+
+void BaseViewModel::toggle_dark_mode() {
+    model_.toggle_dark_mode();
+    publish_all();
+}
+
+model::AppPage BaseViewModel::current_page() const {
+    return model_.current_page();
+}
+
+const model::ReaderModel& BaseViewModel::reader() const {
+    return model_.reader();
+}
+
+const std::string& BaseViewModel::status() const {
+    return status_;
+}
+
+std::size_t BaseViewModel::dictionary_cursor() const {
+    return dictionary_cursor_;
+}
+
+void BaseViewModel::start(const std::string& preferred) {
+    auto& reader = model_.reader();
+    reader.discover(model::ReaderModel::default_roots());
+    const auto& found = reader.dictionaries();
+    status_.clear();
+    if (found.empty()) {
+        status_ = "No dictionaries found. Put StarDict files (.ifo, .idx, .dict.dz) "
+                  "in ~/dict or a dict folder on a USB drive.";
+        publish_all();
+        changed();
+        return;
+    }
+
+    std::size_t first = 0;
+    for (std::size_t i = 0; i < found.size(); ++i) {
+        if (found[i].ifo_path == preferred) {
+            first = i;
+        }
+    }
+    choose_dictionary(first);
+}
+
+void BaseViewModel::rescan() {
+    auto& reader = model_.reader();
+    reader.discover(model::ReaderModel::default_roots());
+    dictionary_cursor_ = std::min(reader.open_index(), reader.dictionaries().size());
+    if (dictionary_cursor_ >= reader.dictionaries().size()) {
+        dictionary_cursor_ = 0;
+    }
+    publish_all();
+    changed();
+}
+
+void BaseViewModel::choose_dictionary(std::size_t index) {
+    auto& reader = model_.reader();
+    std::string error;
+    if (reader.open(index, error)) {
+        status_.clear();
+        dictionary_cursor_ = index;
+        set_page(model::AppPage::Search);
+    }
+    else {
+        const auto& found = reader.dictionaries();
+        status_ =
+            (index < found.size() ? found[index].label : std::string("?")) + " would not open: " + error;
+    }
+    publish_all();
+    changed();
+}
+
+void BaseViewModel::show_search_page() {
+    set_page(model::AppPage::Search);
+}
+
+void BaseViewModel::show_dictionaries_page() {
+    const auto& reader = model_.reader();
+    dictionary_cursor_ = reader.open_index() < reader.dictionaries().size() ? reader.open_index() : 0;
+    set_page(model::AppPage::Dictionaries);
+    changed();
+}
+
+void BaseViewModel::open_selected() {
+    auto& reader = model_.reader();
+    if (!reader.is_open() || reader.result_count() == 0) {
+        return;
+    }
+    reader.define_selected();
+    pending_scroll_ = 0;
+    set_page(model::AppPage::Definition);
+    changed();
+}
+
+void BaseViewModel::toggle_sounds_like() {
+    auto& reader = model_.reader();
+    if (!reader.is_open()) {
+        return;
+    }
+    reader.set_sounds_like(!reader.sounds_like());
+    changed();
+}
+
+void BaseViewModel::request_quit() {
+    quit_requested_subject_.set(true);
+}
+
+void BaseViewModel::escape() {
+    switch (model_.current_page()) {
+    case model::AppPage::Definition:
+    case model::AppPage::Dictionaries:
+        set_page(model::AppPage::Search);
+        changed();
+        return;
+    case model::AppPage::Search:
+        if (!model_.reader().query().empty()) {
+            model_.reader().set_query({});
+            changed();
+        }
+        return;
+    }
+}
+
+bool BaseViewModel::handle_key(uint32_t key, bool long_pressed) {
+    switch (model_.current_page()) {
+    case model::AppPage::Search:
+        return search_key(key, long_pressed);
+    case model::AppPage::Definition:
+        return definition_key(key, long_pressed);
+    case model::AppPage::Dictionaries:
+        return dictionaries_key(key, long_pressed);
+    }
+    return false;
+}
+
+bool BaseViewModel::search_key(uint32_t key, bool long_pressed) {
+    auto& reader = model_.reader();
+    if (key == LV_KEY_HOME) {
+        if (!long_pressed) {
+            show_dictionaries_page();
+        }
+        return true;
+    }
+    if (!reader.is_open()) {
+        return false;
+    }
+
+    switch (key) {
+    case LV_KEY_UP:
+        reader.move_selection(long_pressed ? -kListRows : -1);
+        changed();
+        return true;
+    case LV_KEY_DOWN:
+        reader.move_selection(long_pressed ? kListRows : 1);
+        changed();
+        return true;
+    case LV_KEY_LEFT:
+        if (!long_pressed) {
+            reader.move_selection(-kListRows);
+            changed();
+        }
+        return true;
+    case LV_KEY_RIGHT:
+        if (!long_pressed) {
+            reader.move_selection(kListRows);
+            changed();
+        }
+        return true;
+    case LV_KEY_ENTER:
+        if (!long_pressed) {
+            open_selected();
+        }
+        return true;
+    case LV_KEY_NEXT:
+    case LV_KEY_PREV:
+        if (!long_pressed) {
+            toggle_sounds_like();
+        }
+        return true;
+    case LV_KEY_BACKSPACE: {
+        if (long_pressed) {
+            reader.set_query({});
+        }
+        else {
+            auto query = reader.query();
+            pop_utf8(query);
+            reader.set_query(std::move(query));
+        }
+        changed();
+        return true;
+    }
+    case LV_KEY_DEL:
+        if (!long_pressed) {
+            reader.set_query({});
+            changed();
+        }
+        return true;
+    default:
+        break;
+    }
+
+    if (long_pressed) {
+        return false;
+    }
+    const auto text = key_text(key);
+    if (text.empty()) {
+        return false;
+    }
+    if (reader.query().size() + text.size() <= kMaxQuery) {
+        reader.set_query(reader.query() + text);
+        changed();
+    }
+    return true;
+}
+
+bool BaseViewModel::definition_key(uint32_t key, bool long_pressed) {
+    switch (key) {
+    case LV_KEY_UP:
+        scroll(long_pressed ? -kPageLines : -1);
+        return true;
+    case LV_KEY_DOWN:
+        scroll(long_pressed ? kPageLines : 1);
+        return true;
+    case LV_KEY_LEFT:
+    case LV_KEY_PREV:
+        if (!long_pressed) {
+            scroll(-kPageLines);
+        }
+        return true;
+    case LV_KEY_RIGHT:
+    case LV_KEY_NEXT:
+    case ' ':
+        if (!long_pressed) {
+            scroll(kPageLines);
+        }
+        return true;
+    case LV_KEY_ENTER:
+    case LV_KEY_BACKSPACE:
+        if (!long_pressed) {
+            show_search_page();
+        }
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool BaseViewModel::dictionaries_key(uint32_t key, bool long_pressed) {
+    const auto count = model_.reader().dictionaries().size();
+    if (long_pressed) {
+        return key == LV_KEY_UP || key == LV_KEY_DOWN;
+    }
+    switch (key) {
+    case LV_KEY_UP:
+        if (dictionary_cursor_ > 0) {
+            --dictionary_cursor_;
+            changed();
+        }
+        return true;
+    case LV_KEY_DOWN:
+        if (dictionary_cursor_ + 1 < count) {
+            ++dictionary_cursor_;
+            changed();
+        }
+        return true;
+    case LV_KEY_ENTER:
+        if (dictionary_cursor_ < count) {
+            choose_dictionary(dictionary_cursor_);
+        }
+        return true;
+    case LV_KEY_HOME:
+    case LV_KEY_BACKSPACE:
+        show_search_page();
+        return true;
+    case 'r':
+    case 'R':
+        rescan();
+        return true;
+    case 't':
+    case 'T':
+        toggle_dark_mode();
+        return true;
+    default:
+        return false;
+    }
+}
+
+void BaseViewModel::scroll(int lines) {
+    pending_scroll_ += lines;
+    scroll_subject_.set(scroll_subject_.value() + 1);
+}
+
+void BaseViewModel::set_page(model::AppPage page) {
+    model_.set_current_page(page);
+    publish_all();
+}
+
+void BaseViewModel::changed() {
+    revision_subject_.set(revision_subject_.value() + 1);
+}
+
+void BaseViewModel::publish_all() {
+    title_subject_.set(model_.app_title());
+    dark_mode_subject_.set(model_.dark_mode());
+    current_page_subject_.set(page_to_int(model_.current_page()));
+}
+
+} // namespace viewmodel

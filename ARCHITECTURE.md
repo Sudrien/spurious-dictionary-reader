@@ -653,6 +653,49 @@ blue screen during a long dictionary open.
   compiled for the ELF with ESP-IDF 6.1.1. *Not checked:* standalone.c's
   build, a board, the language kept across a power-off.
 
+- **0032 A CardputerZero version.** `cardputerzero/` is the CardputerZero
+  application template (CardputerZero/template at 8974ae3, MIT, M5Stack's)
+  made into the reader: `spurious` 0.1.0, display name Spurious, config
+  `/etc/spurious.conf` and `~/.config/spurious/`, a new icon, no systemd
+  service. The demo's two pages, nav bar and icon buttons are gone; in their
+  place three screens on the template's MVVM -- Search (what is typed, five
+  rows of the list from `sd_lower_bound()` on, or sounds-like), Definition
+  (scrolling) and Dictionaries -- with a line of key hints where the nav bar
+  was, and the help popup's rows per page. `src/model/reader_model.*` finds
+  dictionaries in `$SPURIOUS_DICT_PATH`, `~/.local/share/spurious/dict`,
+  `~/dict`, `/media/*/dict`, `/media/*/*/dict`, `/mnt/*/dict`,
+  `/usr/share/spurious/dict` and `/usr/share/stardict/dic`, one level of
+  folders deep, named by the `.ifo`'s bookname; it drives m5tab5/'s
+  `stardict.c`, `dmeta.c` and tinfl, compiled from m5tab5/ unchanged, with
+  `src/dict/sd_io_posix.c` (pread, 64-bit off_t). The view model takes the
+  keys: type, BACKSPACE, UP/DOWN (held, five), LEFT/RIGHT, ENTER, TAB for
+  sounds-like, HOME for the dictionaries; ESC goes back or clears, and held
+  on an empty search exits, as the template's home page did. The device's
+  evdev mapping knew only the template's nav keys; it now has a US layout
+  with Shift and Caps Lock, editing keys, Tab, Home and Page Up/Down, and a
+  key lets go as what it pressed as. `.github/workflows/cardputerzero.yml`
+  builds the simulator and the arm64 `.deb` (attached to a tag's release).
+  The template's `TODO`s that only the author can fill in stay: the store
+  categories, the author's display name, the share code, `APP_MAINTAINER`.
+  The patch carries the template's fonts, images and screenshots as binary
+  diffs (`git format-patch --binary`).
+  *Checked:* the simulator built (Ubuntu 24.04, GCC 13, CMake 3.31) and run
+  under Xvfb with xdotool on a 22-word dictionary written for it, with a
+  `.syn`: a prefix search for "phon", the selection moving, ENTER to
+  *phonetic*, ESC back, "fonetik" with TAB finding *phonetic*, a synonym
+  shown with its headword, a long definition scrolled by line and page, the
+  dictionaries page switching between two, T for dark, nothing found
+  (the message shown), ESC held with something typed clearing it and held
+  on nothing exiting. `cp0-cross` built with aarch64-linux-gnu-gcc 13 against
+  BSP v0.0.4, and `cmake --workflow --preset cp0-cross-package` made
+  `Spurious_0.1.0_rev1_arm64.deb`; `validate_app_builder.cmake` passes.
+  The screenshots in `cardputerzero/screenshot/` are the simulator's own.
+  *Not checked:* a CardputerZero -- its keyboard's evdev codes (the Fn
+  layer is assumed to send KEY_UP, KEY_HOME and the rest, as the simulator
+  does), the framebuffer, a dictionary on a USB drive; a `.dict.dz` or a big
+  dictionary through this build (m5tab5/test/stardict covers stardict.c);
+  the workflow on GitHub.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

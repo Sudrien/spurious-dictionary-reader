@@ -1,0 +1,35 @@
+{
+  "app_name": "Spurious",
+  "package_name": "spurious",
+  "version": "0.1.0",
+  "description": "Offline StarDict dictionary reader with a sounds-like search",
+  "store": {
+    "summary": "Offline StarDict dictionaries, with a search for words you cannot spell",
+    "description": "Spurious reads StarDict dictionaries (.ifo, .idx, .dict or .dict.dz, and .syn) from ~/dict, a dict folder on a USB drive or card, or Debian's stardict packages. Type a word and the list follows it through the dictionary; Tab switches to a Double Metaphone sounds-like search, so \"fonetik\" finds phonetic. tools/zim2stardict.py in the repository converts a Kiwix Wiktionary ZIM.",
+    "categories": [
+      "TODO: pick 1-2 real categories from docs/APP_BUILDER_JSON.md"
+    ],
+    "screenshots": [
+      "screenshot/search.png",
+      "screenshot/definition.png",
+      "screenshot/sounds-like.png"
+    ],
+    "icon": "assets/images/spurious.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/Sudrien/spurious-dictionary-reader",
+    "author": {
+      "github": "Sudrien",
+      "display_name": "TODO: Your Name"
+    },
+    "share_code": "TODO",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}

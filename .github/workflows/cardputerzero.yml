@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: MIT
+name: Build the CardputerZero app
+
+# The CardputerZero template's ci.yml, for cardputerzero/: the desktop
+# simulator on Ubuntu (it is what runs the code that is not the device's
+# display and keyboard), and the arm64 Debian package cross-built against
+# the CardputerZero BSP. A tag builds and releases the package; a pull
+# request or a manual run builds and keeps it as an artifact.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+    paths:
+      - 'cardputerzero/**'
+      - 'm5tab5/main/stardict.*'
+      - 'm5tab5/main/dmeta.*'
+      - 'm5tab5/main/sd_io.h'
+      - 'm5tab5/components/tinfl/**'
+      - '.github/workflows/cardputerzero.yml'
+  workflow_dispatch:
+    inputs:
+      git_ref:
+        description: 'Git tag, branch, or commit to build (e.g. v0.1.0)'
+        required: true
+        default: 'main'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    name: simulator (Ubuntu)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cardputerzero
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.git_ref || github.ref }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ninja-build libpng-dev libjpeg-dev libfmt-dev \
+            libsdl2-dev libfreetype-dev zlib1g-dev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CMake 3.31
+        # The runner's CMake is older than the template's minimum.
+        run: pip install "cmake~=3.31"
+
+      - name: Configure
+        run: cmake --preset linux-x86-64
+
+      - name: Build
+        run: cmake --build --preset linux-x86-64-dbg
+
+  device:
+    name: arm64 package (CardputerZero BSP)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cardputerzero
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.git_ref || github.ref }}
+
+      - name: Install the cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CMake 3.31
+        run: pip install "cmake~=3.31"
+
+      - name: Check app-builder.json
+        run: cmake -P .agents/skills/cardputerzero-package-release/scripts/validate_app_builder.cmake
+
+      # Configure (downloading the BSP into .cache/), build Release, cpack.
+      - name: Build the package
+        run: cmake --workflow --preset cp0-cross-package
+
+      - name: Keep the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: spurious-cardputerzero-deb
+          path: cardputerzero/dist/*.deb
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: cardputerzero/dist/*.deb

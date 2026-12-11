@@ -111,6 +111,30 @@ section's; keep those two lines, and run it after changing the section.
 - **Any change to `sdkconfig.defaults` needs `rm sdkconfig`** before the
   next build. Say so in the commit message.
 
+## cardputerzero/
+
+The CardputerZero app (0032): the CardputerZero template
+(github.com/CardputerZero/template at 8974ae3) with its demo pages replaced by
+the reader. LVGL 9.5 and C++17 on Linux; `USE_DESKTOP` builds an SDL
+simulator, `cp0-cross` the device binary against the BSP sysroot, which the
+toolchain file downloads into `cardputerzero/.cache/`.
+
+- **The dictionary code is m5tab5/'s, not a copy.** CMake compiles
+  `m5tab5/main/stardict.c`, `dmeta.c` and `components/tinfl/miniz_tinfl.c`
+  where they are, with `src/dict/sd_io_posix.c` for `sd_io.h`. A change to
+  them is a change to both boards: run `m5tab5/test/stardict` and build the
+  simulator.
+- **Formatting is the template's `.clang-format`** (clang-format 22.1.8, as
+  its CI pinned it) for `cardputerzero/src`; the files above under m5tab5/
+  keep their own style.
+- **A session can build both:** the simulator with the apt packages in
+  cardputerzero/README.md and CMake 3.31 from pip, and `cp0-cross` with
+  `gcc-aarch64-linux-gnu`, the BSP coming from the GitHub release it names.
+  The simulator runs under Xvfb, driven with xdotool; PrintScreen saves the
+  320x170 screen to `~/Pictures/Screenshots`. A patch says which it ran.
+- **The desktop build writes the theme into `cardputerzero/config/spurious.conf`**
+  (the template's behaviour): put it back to `dark_mode=no` before a patch.
+
 ### Learned on hardware
 
 Nothing yet. Add findings here only once a Tab5 has shown them with this
