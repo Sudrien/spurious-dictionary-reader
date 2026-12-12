@@ -772,6 +772,42 @@ blue screen during a long dictionary open.
   8 GB: its listing is held in memory, 4 bytes a row); the workflow's new
   step on GitHub.
 
+- **0035 zim.c within the Tab5's limits.** The first step toward ZIM on
+  the P4, made on the CardputerZero's copy. The stack: the directory-entry
+  read buffer (1,200 bytes) and the entries a call needs (1 KB each) move
+  from the stack into `zim_t` -- a probe for binary searches, the entry
+  asked for, its redirect's target -- so no call nests them; by GCC's
+  `-fstack-usage` on x86-64, `zim_open` 2,288 bytes to 256, `zim_row`
+  2,160 to 80, `dirent_at` 1,280 to 80, and the deepest chain (open, title
+  metadata, a binary search, an entry) from about 4.7 KB, more than half
+  the Tab5's 8 KB main task that 0010 overflowed, to under 1 KB beside
+  zstd's own. The rows: the title listing is read from the file 4 bytes a
+  row when its cluster is stored uncompressed, as Kiwix stores it (2 MB
+  for Simple English Wiktionary, some 70 MB for English Wikipedia), and an
+  old file's title pointer list likewise; only a compressed listing is
+  held. zstd: libzim records neither a frame's size nor a small window (8
+  MB in that file), and the streaming decoder allocated the window besides
+  the cluster; now ZSTD_decompressDCtx decodes in one call into a buffer
+  that is its own window -- the largest cluster's so far, 4 MB at first,
+  doubled on "too small", trimmed after -- with zstd's stable API only.
+  Opening no longer reads every row to count redirects (thousands of card
+  reads on the P4); M/Counter was weighed and is off by one (54,193 HTML
+  entries for 54,192 articles), so a ZIM's count is "entries", articles and
+  redirects together. `zim_redirect_rows()` is gone; `zimcheck --all`
+  counts them itself and prints a digest of every row's title, redirect
+  target and page text.
+  *Checked:* the digest and redirect count the same before and after on
+  all eight files (zim-testing-suite's seven good ones, old and new, and
+  `wiktionary_en-simple_all_nopic_2026-10.zim`); peak heap for a lookup in
+  that file 11.0 MB before, 4.2 MB after (an LD_PRELOAD counter of live
+  bytes); one-call decoding confirmed in gdb; under ASan and UBSan every page of
+  all eight read with the same digests and no report, and the 65 invalid
+  files with none -- opening that file now takes 3 ms (50 before), and
+  reading all of it 146 s rather than some 8 minutes; the simulator
+  (both ZIMs open, search, a definition, "20387 entries") and cp0-cross
+  built. *Not checked:* frames on RISC-V (no P4 compiler in the session);
+  zstd's own stack; the Tab5, which does not have zim.c yet.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

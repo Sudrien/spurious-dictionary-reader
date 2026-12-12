@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zstd.h>
+#include <zstd_errors.h>
 
 #define ZIM_MAGIC 0x044D495Au
 #define NO_POS UINT64_MAX
@@ -39,6 +40,11 @@
  * (2,097,130 the largest in wiktionary_en-simple_all_nopic_2026-10);
  * a cluster claiming far more than this is a damaged file. */
 #define MAX_CLUSTER (256u << 20)
+
+/* src: chosen. A directory entry is read this many bytes at a time:
+ * 16 of header, then the url and the title, each NUL terminated. Kiwix's
+ * titles are short; a longer one is cut. */
+#define DIRENT_READ 1200
 
 typedef struct {
     uint16_t mime;
@@ -50,19 +56,32 @@ typedef struct {
     char title[512]; /* the url when the entry has none */
 } dirent_t;
 
+/* Nothing large is on the stack: the Tab5 runs this on its main task,
+ * 8 KB, which 0010 found the hard way. The read buffer and the entries
+ * a call needs are here instead -- one call at a time, as stardict.c. */
 struct zim {
     sd_file_t* f;
     uint64_t size;
     uint32_t entries, clusters;
     uint64_t url_ptr, title_ptr, cluster_ptr, checksum;
     char name[128];
-    uint32_t* rows; /* URL-list indices, in title order */
-    uint32_t nrows, nredirects;
+    /* The rows, URL-list indices in title order: read from the file
+     * (4 bytes each at rows_at) when the listing is stored uncompressed,
+     * as Kiwix stores it, or an old file's title list; else held. */
+    uint64_t rows_at;
+    uint32_t* rows;
+    uint32_t nrows;
     /* The last cluster inflated: consecutive reads share one. */
     uint32_t cached;
     uint8_t* cdata;
     size_t clen;
     bool extended;
+    ZSTD_DCtx* zstd;
+    size_t zstd_cap; /* the largest buffer a cluster has needed */
+    uint8_t raw[DIRENT_READ];
+    dirent_t probe;  /* a binary search's */
+    dirent_t entry;  /* the entry asked for */
+    dirent_t target; /* where it redirects */
 };
 
 static uint16_t le16(const uint8_t* p) {
@@ -124,8 +143,8 @@ static bool dirent_at(zim_t* z, uint32_t i, dirent_t* d) {
     uint64_t at;
     if (!url_ptr(z, i, &at))
         return false;
-    uint8_t b[1200];
-    size_t want = sizeof b;
+    uint8_t* b = z->raw;
+    size_t want = sizeof z->raw;
     if (at + want > z->size)
         want = (size_t)(z->size - at);
     if (want < 12 || sd_file_read(z->f, at, want, b) != want)
@@ -160,39 +179,36 @@ static bool dirent_at(zim_t* z, uint32_t i, dirent_t* d) {
 
 /* ---- clusters ----------------------------------------------------------- */
 
-static uint8_t* inflate_zstd(const uint8_t* in, size_t n, size_t* out_len) {
-    ZSTD_DStream* s = ZSTD_createDStream();
-    if (!s)
+/* A cluster decodes in one call, ZSTD_decompressDCtx straight into a
+ * buffer big enough for it, which zstd then uses as its window: no window
+ * buffer besides. libzim records neither a frame's size nor a small window
+ * (wiktionary_en-simple_all_nopic_2026-10: size unknown, window 8 MB), so
+ * zstd's streaming decoder would allocate 8 MB of window besides the
+ * cluster -- too much beside the Tab5's box. Instead the buffer starts at
+ * the largest cluster seen so far, 4 MB at first (Kiwix's are about 2 MB
+ * decoded), and doubles when zstd says it is too small; the result is
+ * trimmed to its size. */
+static uint8_t* inflate_zstd(zim_t* z, const uint8_t* in, size_t n, size_t* out_len) {
+    if (!z->zstd && !(z->zstd = ZSTD_createDCtx()))
         return NULL;
-    size_t cap = 1 << 21, len = 0;
-    uint8_t* out = malloc(cap);
-    ZSTD_inBuffer ib = {in, n, 0};
-    while (out) {
-        if (len == cap) {
-            if (cap >= MAX_CLUSTER)
-                break;
-            uint8_t* t = realloc(out, cap * 2);
-            if (!t)
-                break;
-            out = t;
-            cap *= 2;
+    size_t cap = z->zstd_cap ? z->zstd_cap : (size_t)4 << 20;
+    for (;;) {
+        uint8_t* out = malloc(cap);
+        if (!out)
+            return NULL;
+        const size_t r = ZSTD_decompressDCtx(z->zstd, out, cap, in, n);
+        if (!ZSTD_isError(r)) {
+            if (cap > z->zstd_cap)
+                z->zstd_cap = cap;
+            uint8_t* fit = realloc(out, r ? r : 1);
+            *out_len = r;
+            return fit ? fit : out;
         }
-        ZSTD_outBuffer ob = {out + len, cap - len, 0};
-        size_t r = ZSTD_decompressStream(s, &ob, &ib);
-        len += ob.pos;
-        if (ZSTD_isError(r))
-            break;
-        if (r == 0) { /* a frame ends: the cluster is one */
-            ZSTD_freeDStream(s);
-            *out_len = len;
-            return out;
-        }
-        if (ib.pos == ib.size && ob.pos < ob.size)
-            break; /* truncated */
+        free(out);
+        if (ZSTD_getErrorCode(r) != ZSTD_error_dstSize_tooSmall || cap >= MAX_CLUSTER)
+            return NULL;
+        cap *= 2;
     }
-    ZSTD_freeDStream(s);
-    free(out);
-    return NULL;
 }
 
 static uint8_t* inflate_xz(const uint8_t* in, size_t n, size_t* out_len) {
@@ -258,7 +274,7 @@ static bool load_cluster(zim_t* z, uint32_t c) {
         data = inflate_xz(raw + 1, n - 1, &len);
         break;
     case 5:
-        data = inflate_zstd(raw + 1, n - 1, &len);
+        data = inflate_zstd(z, raw + 1, n - 1, &len);
         break;
     default:
         break; /* 2 zlib, 3 bzip2: before 2012, never in Kiwix's */
@@ -301,14 +317,14 @@ static const uint8_t* blob(zim_t* z, uint32_t c, uint32_t b, size_t* len) {
 /* The URL-list index of (ns, url), or UINT32_MAX. */
 static uint32_t find_url(zim_t* z, char ns, const char* url) {
     uint32_t lo = 0, hi = z->entries;
-    dirent_t d;
+    dirent_t* d = &z->probe;
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2;
-        if (!dirent_at(z, mid, &d))
+        if (!dirent_at(z, mid, d))
             return UINT32_MAX;
-        int c = (unsigned char)d.ns - (unsigned char)ns;
+        int c = (unsigned char)d->ns - (unsigned char)ns;
         if (!c)
-            c = strcmp(d.url, url);
+            c = strcmp(d->url, url);
         if (!c)
             return mid;
         if (c < 0)
@@ -319,8 +335,10 @@ static uint32_t find_url(zim_t* z, char ns, const char* url) {
     return UINT32_MAX;
 }
 
-/* An entry's data, following redirects; malloc'd, NUL terminated. */
-static char* entry_data(zim_t* z, uint32_t i, size_t* len, dirent_t* d) {
+/* An entry's data, following redirects, its last entry left in
+ * z->entry; malloc'd, NUL terminated. */
+static char* entry_data(zim_t* z, uint32_t i, size_t* len) {
+    dirent_t* d = &z->entry;
     for (int hop = 0; hop < MAX_HOPS; hop++) {
         if (!dirent_at(z, i, d))
             return NULL;
@@ -345,18 +363,69 @@ static char* entry_data(zim_t* z, uint32_t i, size_t* len, dirent_t* d) {
 
 char* zim_metadata(zim_t* z, const char* name) {
     const uint32_t i = find_url(z, 'M', name);
-    dirent_t d;
-    return i == UINT32_MAX ? NULL : entry_data(z, i, NULL, &d);
+    return i == UINT32_MAX ? NULL : entry_data(z, i, NULL);
 }
 
-/* The rows from X/listing/titleOrdered/v1; false if there is none. */
+/* Row r's URL-list index; false on a read error. */
+static bool row_index(zim_t* z, uint32_t r, uint32_t* out) {
+    if (r >= z->nrows)
+        return false;
+    if (z->rows) {
+        *out = z->rows[r];
+        return true;
+    }
+    uint8_t b[4];
+    if (!read_at(z, z->rows_at + (uint64_t)r * 4, b, 4))
+        return false;
+    *out = le32(b);
+    return *out < z->entries;
+}
+
+/* Where blob b of an uncompressed cluster c lies in the file, read from
+ * its offsets there; false if the cluster is compressed (or damaged). */
+static bool stored_blob(zim_t* z, uint32_t c, uint32_t b, uint64_t* at, uint64_t* len) {
+    uint64_t start, end;
+    uint8_t info;
+    if (!cluster_span(z, c, &start, &end) || !read_at(z, start, &info, 1))
+        return false;
+    if ((info & 0x0f) > 1)
+        return false;
+    const uint64_t w = info & 0x10 ? 8 : 4;
+    const uint64_t body = start + 1, body_len = end - start - 1;
+    uint8_t o[16];
+    if ((uint64_t)b * w + 2 * w > body_len || !read_at(z, body + (uint64_t)b * w, o, (size_t)(2 * w)))
+        return false;
+    const uint64_t s = w == 8 ? le64(o) : le32(o);
+    const uint64_t e = w == 8 ? le64(o + 8) : le32(o + 4);
+    if (s > e || e > body_len)
+        return false;
+    *at = body + s;
+    *len = e - s;
+    return true;
+}
+
+/* The rows from X/listing/titleOrdered/v1, read in place if it is stored
+ * uncompressed (as Kiwix stores it: 2 MB for Simple English Wiktionary,
+ * tens of MB for Wikipedia), held if not; false if there is none. */
 static bool rows_from_listing(zim_t* z) {
-    const uint32_t i = find_url(z, 'X', "listing/titleOrdered/v1");
+    uint32_t i = find_url(z, 'X', "listing/titleOrdered/v1");
     if (i == UINT32_MAX)
         return false;
-    dirent_t d;
+    for (int hop = 0; hop < MAX_HOPS && z->probe.mime == REDIRECT; hop++) {
+        i = z->probe.target;
+        if (!dirent_at(z, i, &z->probe))
+            return false;
+    }
+    if (z->probe.mime == REDIRECT)
+        return false;
+    uint64_t at, len;
+    if (stored_blob(z, z->probe.cluster, z->probe.blob, &at, &len)) {
+        z->rows_at = at;
+        z->nrows = (uint32_t)(len / 4);
+        return true;
+    }
     size_t n;
-    char* data = entry_data(z, i, &n, &d);
+    char* data = entry_data(z, i, &n);
     if (!data)
         return false;
     z->nrows = (uint32_t)(n / 4);
@@ -371,29 +440,19 @@ static bool rows_from_listing(zim_t* z) {
     return true;
 }
 
-/* An older file: the title pointer list's run of namespace 'A' (found
- * by binary search, as the list is in namespace order). */
+/* An older file: the title pointer list's run of namespace 'A', found by
+ * binary search (the list is in namespace order) and read in place. */
 static bool rows_from_title_list(zim_t* z) {
     if (z->title_ptr == NO_POS || z->title_ptr + (uint64_t)z->entries * 4 > z->size)
         return false;
-    uint32_t* all = malloc(z->entries ? z->entries * sizeof *all : 1);
-    uint8_t* raw = malloc(z->entries ? z->entries * 4u : 1);
-    if (!all || !raw || !read_at(z, z->title_ptr, raw, (size_t)z->entries * 4)) {
-        free(all);
-        free(raw);
-        return false;
-    }
-    for (uint32_t i = 0; i < z->entries; i++)
-        all[i] = le32(raw + i * 4);
-    free(raw);
-
-    dirent_t d;
-    uint32_t lo = 0, hi = z->entries; /* first with ns >= 'A' */
+    z->rows_at = z->title_ptr;
+    z->nrows = z->entries;
+    uint32_t lo = 0, hi = z->entries, e; /* first with ns >= 'A' */
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2;
-        if (!dirent_at(z, all[mid], &d))
-            break;
-        if ((unsigned char)d.ns < 'A')
+        if (!row_index(z, mid, &e) || !dirent_at(z, e, &z->probe))
+            return false;
+        if ((unsigned char)z->probe.ns < 'A')
             lo = mid + 1;
         else
             hi = mid;
@@ -402,16 +461,15 @@ static bool rows_from_title_list(zim_t* z) {
     hi = z->entries; /* first with ns > 'A' */
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2;
-        if (!dirent_at(z, all[mid], &d))
-            break;
-        if ((unsigned char)d.ns <= 'A')
+        if (!row_index(z, mid, &e) || !dirent_at(z, e, &z->probe))
+            return false;
+        if ((unsigned char)z->probe.ns <= 'A')
             lo = mid + 1;
         else
             hi = mid;
     }
+    z->rows_at = z->title_ptr + (uint64_t)first * 4;
     z->nrows = lo - first;
-    memmove(all, all + first, z->nrows * sizeof *all);
-    z->rows = all;
     return true;
 }
 
@@ -457,11 +515,6 @@ zim_t* zim_open(const char* path, char* err, size_t err_len) {
         fail(err, err_len, "no title index");
         goto bad;
     }
-    dirent_t d;
-    for (uint32_t r = 0; r < z->nrows; r++)
-        if (z->nrows < 200000 && dirent_at(z, z->rows[r], &d) && d.mime == REDIRECT)
-            z->nredirects++;
-
     char* title = zim_metadata(z, "Title");
     if (title && title[0]) {
         snprintf(z->name, sizeof z->name, "%s", title);
@@ -487,6 +540,7 @@ void zim_close(zim_t* z) {
     sd_file_close(z->f);
     free(z->rows);
     free(z->cdata);
+    ZSTD_freeDCtx(z->zstd);
     free(z);
 }
 
@@ -496,36 +550,30 @@ const char* zim_name(const zim_t* z) {
 uint32_t zim_rows(const zim_t* z) {
     return z->nrows;
 }
-uint32_t zim_redirect_rows(const zim_t* z) {
-    return z->nredirects;
-}
 
 int zim_row(zim_t* z, uint32_t r, char* buf, size_t len, int* is_redirect, char* to, size_t to_len) {
-    dirent_t d;
-    if (r >= z->nrows || !dirent_at(z, z->rows[r], &d))
+    uint32_t i;
+    dirent_t* d = &z->entry;
+    if (!row_index(z, r, &i) || !dirent_at(z, i, d))
         return -1;
-    snprintf(buf, len, "%s", d.title);
+    snprintf(buf, len, "%s", d->title);
     if (is_redirect)
-        *is_redirect = d.mime == REDIRECT;
+        *is_redirect = d->mime == REDIRECT;
     if (to && to_len) {
         to[0] = 0;
-        if (d.mime == REDIRECT) {
-            dirent_t t;
-            if (dirent_at(z, d.target, &t))
-                snprintf(to, to_len, "%s", t.title);
-        }
+        if (d->mime == REDIRECT && dirent_at(z, d->target, &z->target))
+            snprintf(to, to_len, "%s", z->target.title);
     }
     return 0;
 }
 
 uint32_t zim_lower_bound(zim_t* z, const char* key) {
-    uint32_t lo = 0, hi = z->nrows;
-    dirent_t d;
+    uint32_t lo = 0, hi = z->nrows, i;
     while (lo < hi) {
         uint32_t mid = lo + (hi - lo) / 2;
-        if (!dirent_at(z, z->rows[mid], &d))
+        if (!row_index(z, mid, &i) || !dirent_at(z, i, &z->probe))
             return z->nrows;
-        if (strcmp(d.title, key) < 0)
+        if (strcmp(z->probe.title, key) < 0)
             lo = mid + 1;
         else
             hi = mid;
@@ -534,11 +582,11 @@ uint32_t zim_lower_bound(zim_t* z, const char* key) {
 }
 
 char* zim_row_page(zim_t* z, uint32_t r, size_t* len, char* title, size_t title_len) {
-    dirent_t d;
-    if (r >= z->nrows)
+    uint32_t i;
+    if (!row_index(z, r, &i))
         return NULL;
-    char* page = entry_data(z, z->rows[r], len, &d);
+    char* page = entry_data(z, i, len);
     if (page && title && title_len)
-        snprintf(title, title_len, "%s", d.title);
+        snprintf(title, title_len, "%s", z->entry.title);
     return page;
 }

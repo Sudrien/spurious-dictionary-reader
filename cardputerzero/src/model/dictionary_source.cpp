@@ -95,10 +95,10 @@ public:
         return zim_rows(z_);
     }
     uint32_t words() const override {
-        return zim_rows(z_) - zim_redirect_rows(z_);
+        return zim_rows(z_); // articles and redirects: telling them apart is a read a row
     }
     uint32_t synonyms() const override {
-        return zim_redirect_rows(z_);
+        return 0;
     }
     std::string row_word(uint32_t r) override {
         return row(r).word;

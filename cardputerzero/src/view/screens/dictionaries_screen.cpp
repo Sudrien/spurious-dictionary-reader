@@ -96,7 +96,7 @@ void DictionariesScreen::refresh() {
     // The open one's size beside the heading; a dictionary that would not
     // open says why at the bottom, over the list.
     if (reader.is_open() && found[reader.open_index()].zim) {
-        lv_label_set_text_fmt(count_, "%u articles", static_cast<unsigned>(reader.word_count()));
+        lv_label_set_text_fmt(count_, "%u entries", static_cast<unsigned>(reader.word_count()));
     }
     else if (reader.is_open()) {
         lv_label_set_text_fmt(count_,

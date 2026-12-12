@@ -128,7 +128,13 @@ toolchain file downloads into `cardputerzero/.cache/`.
   stardict.c is, so the Tab5 can take them: no C++ and no POSIX past
   sd_io_posix.c in them. `test/zim` builds them on a host; CI runs it on
   openZIM's zim-testing-suite. A change to them runs there first, and on a
-  real Kiwix file with `--all`.
+  real Kiwix file with `--all`; its digest (every title, redirect and page
+  text) is compared with the build before, when nothing should change.
+- **zim.c is written for the Tab5's limits (0035):** nothing large on the
+  stack (the read buffer and entries live in `zim_t`; `-fstack-usage` frames
+  stay in the hundreds of bytes), rows read from the file rather than held,
+  zstd decoded in one call (no 8 MB window). Measure heap with an
+  LD_PRELOAD counter and stack with `-fstack-usage` when it changes.
 - **Kiwix is not reachable from a session** (library.kiwix.org and
   download.kiwix.org refuse it): `tools/kiwix_stub.py` stands in, with
   `SPURIOUS_KIWIX_LIBRARY`. A patch says it was tested that way.

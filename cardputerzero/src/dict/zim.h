@@ -10,6 +10,11 @@
  * X/listing/titleOrdered/v1 listing that every libzim 7 file has (the
  * articles and their redirects, not the scripts, styles and images), or
  * for an older file, the title pointer list's article namespace ('A').
+ * Both are read from the file a row at a time where they are stored
+ * uncompressed, as Kiwix stores them: opening reads no more than the
+ * header, a few directory entries and the title.
+ *
+ * Not reentrant: one call at a time on a zim_t, as stardict.c.
  *
  * The format: https://wiki.openzim.org/wiki/ZIM_file_format
  *
@@ -32,8 +37,7 @@ void zim_close(zim_t* z);
 
 /* M/Title, else the file's stem. */
 const char* zim_name(const zim_t* z);
-uint32_t zim_rows(const zim_t* z);
-uint32_t zim_redirect_rows(const zim_t* z); /* how many rows are redirects */
+uint32_t zim_rows(const zim_t* z); /* articles and redirects, together */
 
 /* Row r's title into buf (cut to fit, NUL terminated); whether it is a
  * redirect, and if so the title it leads to into to (if not NULL).

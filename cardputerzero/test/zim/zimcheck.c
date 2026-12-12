@@ -1,7 +1,8 @@
 /*
  * zimcheck -- src/dict/zim.c and zim_text.c on a host, against a real
  * file: its name and rows, a prefix search, one page as text, and
- * (with --all) every row's page read and reduced, for ASan to watch.
+ * (with --all) every row's page read and reduced, for ASan to watch,
+ * and a digest of every title, redirect and text, to compare two builds.
  *
  *   zimcheck <file.zim> [word] [--all]
  *
@@ -13,6 +14,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+/* FNV-1a, 64 bits: a digest of what the reader gives, to compare runs. */
+static uint64_t fnv(uint64_t h, const void* p, size_t n) {
+    const unsigned char* b = p;
+    for (size_t i = 0; i < n; i++)
+        h = (h ^ b[i]) * 0x100000001b3ull;
+    return h;
+}
 
 static double now(void) {
     struct timespec t;
@@ -34,11 +43,7 @@ int main(int argc, char** argv) {
         printf("refused: %s\n", err);
         return 1;
     }
-    printf("%s: %u rows, %u redirects, opened in %.0f ms\n",
-           zim_name(z),
-           zim_rows(z),
-           zim_redirect_rows(z),
-           (now() - t0) * 1000);
+    printf("%s: %u rows, opened in %.0f ms\n", zim_name(z), zim_rows(z), (now() - t0) * 1000);
     char title[512], to[512];
     int red;
     for (uint32_t r = 1; r < zim_rows(z); r++) { /* rows in byte order */
@@ -76,7 +81,16 @@ int main(int argc, char** argv) {
     if (all) {
         t0 = now();
         size_t html = 0, text = 0;
+        uint64_t digest = 0xcbf29ce484222325ull;
+        uint32_t redirects = 0;
         for (uint32_t r = 0; r < zim_rows(z); r++) {
+            if (zim_row(z, r, title, sizeof title, &red, to, sizeof to)) {
+                printf("row %u: read error\n", r);
+                goto fail;
+            }
+            redirects += red != 0;
+            digest = fnv(digest, title, strlen(title) + 1);
+            digest = fnv(digest, red ? to : "", (red ? strlen(to) : 0) + 1);
             size_t len;
             char* page = zim_row_page(z, r, &len, title, sizeof title);
             if (!page) {
@@ -90,11 +104,14 @@ int main(int argc, char** argv) {
             }
             html += len;
             text += strlen(t);
+            digest = fnv(digest, t, strlen(t) + 1);
             free(page);
             free(t);
         }
         printf(
             "every page read: %zu MB of HTML, %zu MB of text, %.1f s\n", html >> 20, text >> 20, now() - t0);
+        /* zim_rows, zim_row and zim_html_text's output, every row */
+        printf("%u redirects, digest %016llx\n", redirects, (unsigned long long)digest);
     }
     zim_close(z);
     return 0;
