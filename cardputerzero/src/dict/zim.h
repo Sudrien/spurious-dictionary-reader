@@ -16,6 +16,9 @@
  *
  * Not reentrant: one call at a time on a zim_t, as stardict.c.
  *
+ * Built with -DZIM_NO_LZMA (the Tab5's build), xz is left out and a file
+ * that uses it is refused by zim_open(), with the reason.
+ *
  * The format: https://wiki.openzim.org/wiki/ZIM_file_format
  *
  * SPDX-License-Identifier: MIT

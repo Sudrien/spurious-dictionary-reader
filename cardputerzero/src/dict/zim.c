@@ -24,9 +24,10 @@
 
 #include "sd_io.h"
 
+#ifndef ZIM_NO_LZMA
 #include <lzma.h>
+#endif
 #include <stdbool.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <zstd.h>
@@ -94,9 +95,28 @@ static uint64_t le64(const uint8_t* p) {
     return le32(p) | (uint64_t)le32(p + 4) << 32;
 }
 
+/* A string into n bytes, cut short if need be (not mid-character),
+ * always terminated: snprintf's "%s" without its stack, which newlib's
+ * printf has a kilobyte or more of. */
+static void copy_cut(char* dst, size_t n, const char* src, size_t len) {
+    if (!n)
+        return;
+    if (len >= n) {
+        len = n - 1;
+        while (len > 0 && ((unsigned char)src[len] & 0xC0) == 0x80)
+            len--;
+    }
+    memcpy(dst, src, len);
+    dst[len] = 0;
+}
+
+static void copy_str(char* dst, size_t n, const char* src) {
+    copy_cut(dst, n, src, strlen(src));
+}
+
 static void fail(char* err, size_t n, const char* msg) {
     if (err && n)
-        snprintf(err, n, "%s", msg);
+        copy_str(err, n, msg);
 }
 
 static bool read_at(zim_t* z, uint64_t off, void* dst, size_t len) {
@@ -128,15 +148,6 @@ static bool cluster_span(zim_t* z, uint32_t c, uint64_t* start, uint64_t* end) {
         *end = z->checksum ? z->checksum : z->size;
     }
     return *start < *end && *end <= z->size;
-}
-
-static void copy_cut(char* dst, size_t n, const char* src, size_t len) {
-    if (!n)
-        return;
-    if (len >= n)
-        len = n - 1;
-    memcpy(dst, src, len);
-    dst[len] = 0;
 }
 
 static bool dirent_at(zim_t* z, uint32_t i, dirent_t* d) {
@@ -173,7 +184,7 @@ static bool dirent_at(zim_t* z, uint32_t i, dirent_t* d) {
     if (t0 && t0 > t)
         copy_cut(d->title, sizeof d->title, (const char*)t, (size_t)(t0 - t));
     else
-        snprintf(d->title, sizeof d->title, "%s", d->url);
+        copy_str(d->title, sizeof d->title, d->url);
     return true;
 }
 
@@ -211,6 +222,7 @@ static uint8_t* inflate_zstd(zim_t* z, const uint8_t* in, size_t n, size_t* out_
     }
 }
 
+#ifndef ZIM_NO_LZMA
 static uint8_t* inflate_xz(const uint8_t* in, size_t n, size_t* out_len) {
     lzma_stream s = LZMA_STREAM_INIT;
     if (lzma_stream_decoder(&s, UINT64_MAX, 0) != LZMA_OK)
@@ -244,6 +256,7 @@ static uint8_t* inflate_xz(const uint8_t* in, size_t n, size_t* out_len) {
     free(out);
     return NULL;
 }
+#endif
 
 static bool load_cluster(zim_t* z, uint32_t c) {
     if (z->cdata && z->cached == c)
@@ -271,7 +284,9 @@ static bool load_cluster(zim_t* z, uint32_t c) {
             memcpy(data, raw + 1, len);
         break;
     case 4:
+#ifndef ZIM_NO_LZMA
         data = inflate_xz(raw + 1, n - 1, &len);
+#endif
         break;
     case 5:
         data = inflate_zstd(z, raw + 1, n - 1, &len);
@@ -473,6 +488,27 @@ static bool rows_from_title_list(zim_t* z) {
     return true;
 }
 
+#ifdef ZIM_NO_LZMA
+static bool uses_xz(zim_t* z) {
+    uint32_t i;
+    for (uint32_t r = 0; r < z->nrows && r < 8; r++) {
+        if (!row_index(z, r, &i) || !dirent_at(z, i, &z->probe))
+            return false;
+        for (int hop = 0; hop < MAX_HOPS && z->probe.mime == REDIRECT; hop++)
+            if (!dirent_at(z, z->probe.target, &z->probe))
+                return false;
+        if (z->probe.mime == REDIRECT)
+            continue;
+        uint64_t start, end;
+        uint8_t info;
+        if (!cluster_span(z, z->probe.cluster, &start, &end) || !read_at(z, start, &info, 1))
+            return false;
+        return (info & 0x0f) == 4;
+    }
+    return false;
+}
+#endif
+
 zim_t* zim_open(const char* path, char* err, size_t err_len) {
     zim_t* z = calloc(1, sizeof *z);
     if (!z) {
@@ -515,14 +551,25 @@ zim_t* zim_open(const char* path, char* err, size_t err_len) {
         fail(err, err_len, "no title index");
         goto bad;
     }
+#ifdef ZIM_NO_LZMA
+    /* Built without xz (the Tab5): a file that uses it is refused now,
+     * with the reason, rather than failing on every page. Its first
+     * article's cluster says which it is. */
+    if (uses_xz(z)) {
+        fail(err,
+             err_len,
+             "compressed with xz, an older ZIM; this build reads zstd, as Kiwix's files are now");
+        goto bad;
+    }
+#endif
     char* title = zim_metadata(z, "Title");
     if (title && title[0]) {
-        snprintf(z->name, sizeof z->name, "%s", title);
+        copy_str(z->name, sizeof z->name, title);
     }
     else {
         const char* base = strrchr(path, '/');
         base = base ? base + 1 : path;
-        snprintf(z->name, sizeof z->name, "%s", base);
+        copy_str(z->name, sizeof z->name, base);
         char* dot = strrchr(z->name, '.');
         if (dot)
             *dot = 0;
@@ -556,13 +603,13 @@ int zim_row(zim_t* z, uint32_t r, char* buf, size_t len, int* is_redirect, char*
     dirent_t* d = &z->entry;
     if (!row_index(z, r, &i) || !dirent_at(z, i, d))
         return -1;
-    snprintf(buf, len, "%s", d->title);
+    copy_str(buf, len, d->title);
     if (is_redirect)
         *is_redirect = d->mime == REDIRECT;
     if (to && to_len) {
         to[0] = 0;
         if (d->mime == REDIRECT && dirent_at(z, d->target, &z->target))
-            snprintf(to, to_len, "%s", z->target.title);
+            copy_str(to, to_len, z->target.title);
     }
     return 0;
 }
@@ -587,6 +634,6 @@ char* zim_row_page(zim_t* z, uint32_t r, size_t* len, char* title, size_t title_
         return NULL;
     char* page = entry_data(z, i, len);
     if (page && title && title_len)
-        snprintf(title, title_len, "%s", z->entry.title);
+        copy_str(title, title_len, z->entry.title);
     return page;
 }

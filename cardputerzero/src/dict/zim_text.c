@@ -9,12 +9,31 @@
  */
 #include "zim.h"
 
-#include <ctype.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* ASCII classes, as <ctype.h>'s in the C locale, without its _ctype_
+ * table: the Tab5's boxed ELF cannot import it (feckless_box_libc). */
+static bool a_digit(int c) {
+    return c >= '0' && c <= '9';
+}
+static bool a_xdigit(int c) {
+    return a_digit(c) || ((c | 0x20) >= 'a' && (c | 0x20) <= 'f');
+}
+static bool a_alpha(int c) {
+    return (c | 0x20) >= 'a' && (c | 0x20) <= 'z';
+}
+static bool a_alnum(int c) {
+    return a_digit(c) || a_alpha(c);
+}
+static bool a_space(int c) {
+    return c == ' ' || (c >= '\t' && c <= '\r');
+}
+static int a_lower(int c) {
+    return c >= 'A' && c <= 'Z' ? c | 0x20 : c;
+}
 
 typedef struct {
     char* s;
@@ -119,9 +138,9 @@ static size_t entity(out_t* o, const char* s, size_t n) {
         bool hex = s[2] == 'x' || s[2] == 'X';
         for (const char* p = s + (hex ? 3 : 2); p < semi; p++) {
             const int c = (unsigned char)*p;
-            if (hex && isxdigit(c))
-                cp = cp * 16 + (uint32_t)(isdigit(c) ? c - '0' : (c | 0x20) - 'a' + 10);
-            else if (!hex && isdigit(c))
+            if (hex && a_xdigit(c))
+                cp = cp * 16 + (uint32_t)(a_digit(c) ? c - '0' : (c | 0x20) - 'a' + 10);
+            else if (!hex && a_digit(c))
                 cp = cp * 10 + (uint32_t)(c - '0');
             else
                 return 0;
@@ -311,8 +330,8 @@ static size_t scan_tag(const char* s,
     if (*closing)
         p++;
     size_t k = 0;
-    while (p < e && (isalnum((unsigned char)*p) || *p == '-') && k + 1 < tag_len)
-        tag[k++] = (char)tolower((unsigned char)*p++);
+    while (p < e && (a_alnum((unsigned char)*p) || *p == '-') && k + 1 < tag_len)
+        tag[k++] = (char)a_lower((unsigned char)*p++);
     tag[k] = 0;
     *attrs = p;
     *attrs_len = (size_t)(e - p);
@@ -349,7 +368,7 @@ static void walk(state_t* st, const char* s, size_t n) {
                 continue;
             }
             if (!closing && !self && !is_void(tag) && (skipped_tag(tag) || skipped_class(attrs, alen))) {
-                snprintf(skip_tag, sizeof skip_tag, "%s", tag);
+                memcpy(skip_tag, tag, sizeof skip_tag); /* both 16, tag terminated */
                 skip_depth = 1;
                 continue;
             }
@@ -368,13 +387,13 @@ static void walk(state_t* st, const char* s, size_t n) {
             else
                 put(o, s + i++, 1);
         }
-        else if (isspace((unsigned char)s[i])) {
+        else if (a_space((unsigned char)s[i])) {
             space(o);
             i++;
         }
         else {
             size_t j = i;
-            while (j < n && s[j] != '<' && s[j] != '&' && !isspace((unsigned char)s[j]))
+            while (j < n && s[j] != '<' && s[j] != '&' && !a_space((unsigned char)s[j]))
                 j++;
             put(o, s + i, j - i);
             i = j;

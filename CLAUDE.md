@@ -130,6 +130,18 @@ toolchain file downloads into `cardputerzero/.cache/`.
   openZIM's zim-testing-suite. A change to them runs there first, and on a
   real Kiwix file with `--all`; its digest (every title, redirect and page
   text) is compared with the build before, when nothing should change.
+- **zim.c and zim_text.c import only what a boxed ELF may (0036):**
+  allocation, `mem*` and `str*` -- no `snprintf` (a kilobyte of stack in
+  newlib) and no `<ctype.h>` (its `_ctype_` table is not in the feckless
+  ABI). `-DZIM_NO_LZMA` is the Tab5's build: an xz file is refused at
+  open. `make -C cardputerzero/test/zim zimcheck_tab5` builds them as the
+  Tab5 does, with `m5tab5/components/zstd`; check the imports with
+  `riscv64-unknown-elf-nm -u` against feckless_abi's `exports.txt`, and
+  the deepest stack with `-fcallgraph-info=su`.
+- **components/zstd is upstream's, regenerated, never edited:**
+  `update.sh <zstd checkout at a tag>` writes the decoder, the headers and
+  `zstd_prefix.h`; a name zstd itself #defines or #undefs keeps its name
+  (three in 1.5.7), so check those against the P4's ROM scripts.
 - **zim.c is written for the Tab5's limits (0035):** nothing large on the
   stack (the read buffer and entries live in `zim_t`; `-fstack-usage` frames
   stay in the hundreds of bytes), rows read from the file rather than held,

@@ -22,6 +22,7 @@ on:
       - 'm5tab5/main/dmeta.*'
       - 'm5tab5/main/sd_io.h'
       - 'm5tab5/components/tinfl/**'
+      - 'm5tab5/components/zstd/**'
       - '.github/workflows/cardputerzero.yml'
   workflow_dispatch:
     inputs:
@@ -89,8 +90,33 @@ jobs:
                    withns/wikipedia_en_climate_change_mini_2024-06.zim; do
             test/zim/zimcheck "/tmp/zts/data/$f" --all
           done
-          for f in /tmp/zts/data/nons/invalid.*.zim; do
-            test/zim/zimcheck "$f" --all > /dev/null || true   # refused or read, never a crash
+          # Refused or read, never a crash: a sanitizer report fails the step
+          # (zimcheck's own exit status is 1 for a refusal, and so is ASan's).
+          for f in /tmp/zts/data/*/invalid.*.zim; do
+            out=$(test/zim/zimcheck "$f" --all 2>&1) || true
+            if grep -q 'Sanitizer\|runtime error' <<< "$out"; then echo "$f"; echo "$out"; exit 1; fi
+          done
+
+      # The same as the Tab5 builds it (0036): m5tab5/components/zstd,
+      # prefixed, and no xz -- the xz files refused, the rest read alike.
+      - name: Test the ZIM reader as the Tab5 builds it
+        run: |
+          make -C test/zim zimcheck_tab5
+          for f in nons/small.zim nons/wikibooks_be_all_nopic_2017-02.zim \
+                   nons/wikipedia_en_climate_change_mini_2024-06.zim \
+                   withns/wikipedia_en_climate_change_mini_2024-06.zim; do
+            a=$(test/zim/zimcheck "/tmp/zts/data/$f" --all | grep digest)
+            b=$(test/zim/zimcheck_tab5 "/tmp/zts/data/$f" --all | grep digest)
+            echo "$f: $b"
+            test "$a" = "$b"
+          done
+          for f in withns/small.zim withns/wikibooks_be_all_nopic_2017-02.zim; do
+            ! test/zim/zimcheck_tab5 "/tmp/zts/data/$f" > /tmp/out.txt
+            grep -q 'compressed with xz' /tmp/out.txt
+          done
+          for f in /tmp/zts/data/*/invalid.*.zim; do
+            out=$(test/zim/zimcheck_tab5 "$f" --all 2>&1) || true
+            if grep -q 'Sanitizer\|runtime error' <<< "$out"; then echo "$f"; echo "$out"; exit 1; fi
           done
 
   package:

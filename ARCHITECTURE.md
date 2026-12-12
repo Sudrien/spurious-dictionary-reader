@@ -808,6 +808,43 @@ blue screen during a long dictionary open.
   built. *Not checked:* frames on RISC-V (no P4 compiler in the session);
   zstd's own stack; the Tab5, which does not have zim.c yet.
 
+- **0036 zstd's decoder for the Tab5, and zim.c ready to join it.** The
+  second step toward ZIM on the P4. `m5tab5/components/zstd` is zstd
+  1.5.7's single-file decoder (`zstddeclib.c`, from upstream's
+  `create_single_file_decoder.sh`) and public headers, unmodified, BSD-3;
+  `update.sh` regenerates them and `zstd_prefix.h`, which the component
+  forces (`-include`) into itself and every component that uses it, so
+  105 of the decoder's 108 globals are `spurious_`-prefixed -- 0011's
+  lesson, though the P4's ROM scripts (esp-idf at 2ef4b3a) have no zstd,
+  HUF, FSE or xxHash names today. The other three, `ZSTD_isError`,
+  `FSE_isError` and `HUF_isError`, zstd #undefs before defining, which
+  removes any macro: they keep their names, and are not in the ROM
+  scripts either. 68 KB of code on rv32imafc at -O2 (GCC 13); forcing
+  the smaller Huffman and sequence decoders would save 19 KB, at a cost in
+  speed the flash does not need. `main` requires it and `elf/` links it
+  into the ELF beside tinfl, named in the settings' library list; nothing
+  calls it yet. In `zim.c` and `zim_text.c`, for the box: `-DZIM_NO_LZMA`
+  leaves xz out and refuses an xz file at open (its first article's
+  cluster), not page by page; `snprintf` gives way to a bounded copy that
+  does not cut a character in two, and `<ctype.h>` to ASCII helpers, as
+  `_ctype_` is not in the feckless ABI. What they and the decoder import
+  -- allocation, `mem*`, `str*`, `__clzsi2`, `__ctzsi2`, `__udivdi3`,
+  `__umoddi3` -- is all in feckless_abi's `exports.txt`. `test/zim` gains
+  `zimcheck_tab5`, built as the Tab5 builds (the vendored decoder, the
+  prefix, no xz), and CI runs it.
+  *Checked:* `zimcheck_tab5 --all`'s digest the same as the system
+  build's on the six zstd files, the two xz ones refused with the reason;
+  under ASan and UBSan the same, and all 65 invalid files without a
+  report; no libzstd or liblzma linked, and only the three expected
+  unprefixed names. On rv32imafc (GCC 13, `-fcallgraph-info=su`), the
+  deepest stack from zim.h's entry points, through zstd's Huffman table
+  set-up, about 1.3 KB at -Og (the firmware's) and 1.5 KB at -O2,
+  counting FSE_readNCount calling itself once with a padded copy, before
+  malloc and the card's reads; the row and search calls 160 bytes. The
+  CardputerZero's builds. *Not checked:* an ESP-IDF build of the
+  component (none in the session) -- the next run of the firmware's CI is
+  its first; GCC 13 is not IDF's compiler.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

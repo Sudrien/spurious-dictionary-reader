@@ -64,8 +64,9 @@ idf_build_set_property(DEPENDENCIES_LOCK "${_m5}/dependencies.lock")
 project(spurious_reader)
 
 # Into the ELF, not the ABI: miniz's inflater, renamed so the P4 ROM's
-# older miniz cannot bind its symbols (components/tinfl, 0011).
-set(ELF_COMPONENTS tinfl feckless_keyboard
+# older miniz cannot bind its symbols (components/tinfl, 0011), and
+# zstd's decoder, renamed likewise, for ZIM files (components/zstd, 0036).
+set(ELF_COMPONENTS tinfl zstd feckless_keyboard
     feckless_launcher)   # 0028: the settings' way back (feckless 9023)
 # u-spurious-0001: for a box (feckless-libs' umode branch): the pure part of
 # libc linked into the ELF, and a check that it imports none of it.
@@ -73,9 +74,11 @@ feckless_abi_box_elf(spurious_reader)
 
 # 0024: libversions.h, the settings panel's list of libraries, from the
 # lock, the fonts and this repository's commit (feckless-libs'
-# feckless_libversions). tinfl has no manifest for it to read, so it is
-# named here: miniz 3.0.2's, MIT (components/tinfl). Writes
+# feckless_libversions). tinfl and zstd have no manifest for it to read,
+# so they are named here: miniz 3.0.2's, MIT (components/tinfl), and
+# zstd 1.5.7's decoder, BSD-3-Clause (components/zstd). Writes
 # libversions.tsv beside the header, for the README or a release.
 idf_component_get_property(main_lib main COMPONENT_LIB)
 feckless_libversions(${main_lib} NAME "Spurious Dictionary Reader" LICENSE MIT
-                     EXTRA "miniz tinfl (vendored)|3.0.2|MIT")
+                     EXTRA "miniz tinfl (vendored)|3.0.2|MIT"
+                           "zstd decoder (vendored)|1.5.7|BSD-3-Clause")

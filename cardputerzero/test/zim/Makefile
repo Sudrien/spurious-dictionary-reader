@@ -8,6 +8,12 @@ CPPFLAGS += -I../../src/dict -I$(TAB5)/main
 zimcheck: zimcheck.c ../../src/dict/zim.c ../../src/dict/zim_text.c ../../src/dict/sd_io_posix.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $^ -lzstd -llzma
 
+# As the Tab5 builds it: m5tab5/components/zstd (prefixed, forced in as
+# there) instead of the system's libzstd, and no xz.
+ZSTD := $(TAB5)/components/zstd
+zimcheck_tab5: zimcheck.c ../../src/dict/zim.c ../../src/dict/zim_text.c ../../src/dict/sd_io_posix.c $(ZSTD)/zstddeclib.c
+	$(CC) $(CFLAGS) -I$(ZSTD) -include $(ZSTD)/zstd_prefix.h -DZIM_NO_LZMA $(CPPFLAGS) -o $@ $^
+
 clean:
-	rm -f zimcheck
+	rm -f zimcheck zimcheck_tab5
 .PHONY: clean

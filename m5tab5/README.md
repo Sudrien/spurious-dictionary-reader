@@ -81,6 +81,9 @@ Python Metaphone package over every headword (`pip install metaphone`).
   files and change notes inside).
 - `components/tinfl`: the inflater from miniz 3.0.2, MIT (its own
   `LICENSE`). The ESP32-P4's ROM has none.
+- `components/zstd`: zstd 1.5.7's decoder, BSD-3-Clause (its own
+  `LICENSE`), for ZIM files: upstream's single-file `zstddeclib.c`, made
+  and prefixed by `update.sh`. Linked in, not yet called (0036).
 - The exFAT fatfs is IDF's component (Apache-2.0) around ChaN's FatFs.
 - Ark12 in the graphics handler is SIL OFL-1.1.
 
