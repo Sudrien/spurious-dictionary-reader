@@ -124,8 +124,9 @@ toolchain file downloads into `cardputerzero/.cache/`.
   where they are, with `src/dict/sd_io_posix.c` for `sd_io.h`. A change to
   them is a change to both boards: run `m5tab5/test/stardict` and build the
   simulator.
-- **`src/dict/zim.c` and `zim_text.c` are plain C over `sd_io.h`**, as
-  stardict.c is, so the Tab5 can take them: no C++ and no POSIX past
+- **`m5tab5/main/zim.c` and `zim_text.c` are plain C over `sd_io.h`**,
+  beside stardict.c and built from there by both boards (0037 moved them
+  from cardputerzero/src/dict): no C++ and no POSIX past
   sd_io_posix.c in them. `test/zim` builds them on a host; CI runs it on
   openZIM's zim-testing-suite. A change to them runs there first, and on a
   real Kiwix file with `--all`; its digest (every title, redirect and page

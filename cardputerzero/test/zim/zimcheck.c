@@ -1,5 +1,5 @@
 /*
- * zimcheck -- src/dict/zim.c and zim_text.c on a host, against a real
+ * zimcheck -- m5tab5/main/zim.c and zim_text.c on a host, against a real
  * file: its name and rows, a prefix search, one page as text, and
  * (with --all) every row's page read and reduced, for ASan to watch,
  * and a digest of every title, redirect and text, to compare two builds.

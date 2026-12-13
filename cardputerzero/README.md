@@ -27,7 +27,7 @@ Two kinds, side by side:
   shown with where it leads; an article is its page reduced to text (the
   article's body, without the skin, scripts, audio tables, references or
   category links, the licence line kept). Old files (namespaces, xz) and new
-  (libzim 7's title listing, zstd) both read (`src/dict/zim.c`, plain C).
+  (libzim 7's title listing, zstd) both read (`../m5tab5/main/zim.c`, plain C, the Tab5 builds it too).
   Titles are case-sensitive, as the file sorts them: when what is typed
   starts nothing, its first letter in the other case is tried, so
   "greenh" finds Wikipedia's "Greenhouse ...". No sounds-like search yet.

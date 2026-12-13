@@ -19,6 +19,9 @@ on:
     paths:
       - 'cardputerzero/**'
       - 'm5tab5/main/stardict.*'
+      - 'm5tab5/main/zim*'
+      - 'm5tab5/main/dict.*'
+      - 'm5tab5/test/dict/**'
       - 'm5tab5/main/dmeta.*'
       - 'm5tab5/main/sd_io.h'
       - 'm5tab5/components/tinfl/**'
@@ -118,6 +121,16 @@ jobs:
             out=$(test/zim/zimcheck_tab5 "$f" --all 2>&1) || true
             if grep -q 'Sanitizer\|runtime error' <<< "$out"; then echo "$f"; echo "$out"; exit 1; fi
           done
+          # The Tab5's main/dict.c over it (0037), as main.c drives it: a
+          # lowercase search finding Wikipedia's capitalised title, and an
+          # xz file refused at open.
+          make -C ../m5tab5/test/dict
+          out=$(../m5tab5/test/dict/dictcheck /tmp/zts/data/withns/wikipedia_en_climate_change_mini_2024-06.zim greenh 2>&1)
+          echo "$out"
+          grep -q '^  \*Greenhouse' <<< "$out"
+          ! grep -q 'Sanitizer\|runtime error' <<< "$out"
+          ! ../m5tab5/test/dict/dictcheck /tmp/zts/data/withns/small.zim Main > /tmp/out.txt
+          grep -q 'compressed with xz' /tmp/out.txt
 
   package:
     name: arm64 package (CardputerZero BSP)

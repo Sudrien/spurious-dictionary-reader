@@ -10,6 +10,7 @@ if(_spurious_elf)
     idf_component_register(
         SRCS "main.c" "stardict.c" "sd_io_fatfs.c" "dmeta.c"
              "i18n.c" "i18n_tab.c" "inflate.c"   # 0031: the screen's languages (tools/i18n.py)
+             "dict.c" "zim.c" "zim_text.c"       # 0037: Kiwix's ZIM files, beside StarDict
         INCLUDE_DIRS "."
         REQUIRES esp_app_format fatfs vfs esp_lcd esp_timer
                  tinfl                       # linked into the ELF
@@ -22,6 +23,9 @@ if(_spurious_elf)
                  feckless_box_libc           # u-spurious-0001: linked into the ELF
                  feckless_launcher           # 0028: linked into the ELF
     )
+    # 0037: zim.c without xz (no liblzma in the box): an old xz ZIM is
+    # refused at open, with the reason. Kiwix's files are zstd.
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE ZIM_NO_LZMA)
     return()
 endif()
 

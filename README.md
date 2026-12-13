@@ -1,10 +1,10 @@
 # Spurious Dictionary Reader
 
 An offline dictionary reader for the M5Stack Tab5 (ESP32-P4) and the
-CardputerZero. It reads StarDict dictionaries from the microSD card or a USB
-drive, with a
-sounds-like search for words you can't spell. The dictionary it was built
-for is Wiktionary, converted from a Kiwix ZIM dump.
+CardputerZero. It reads Kiwix's ZIM files (Wiktionary, Wikipedia) and
+StarDict dictionaries from the microSD card or a USB drive, with a
+sounds-like search for words you can't spell in a StarDict one. The
+dictionary it was built for is Wiktionary.
 
 ![Searching by prefix, a definition, and a sounds-like search](docs/screenshot.png)
 
@@ -15,7 +15,7 @@ for is Wiktionary, converted from a Kiwix ZIM dump.
   Metaphone sounds-like search ("fonetik" finds phonetic), and a settings
   screen to switch dictionaries and list the libraries it was built from.
   It reads `.dict` and dictzip'd `.dict.dz` files of any size the card's
-  exFAT holds. It builds as an ELF on the feckless ABI, run boxed in RISC-V
+  exFAT holds, and Kiwix's `.zim` files directly (0037). It builds as an ELF on the feckless ABI, run boxed in RISC-V
   user mode by a launcher such as
   [Avoidant](https://github.com/Sudrien/avoidant-launcher-for-m5tab5), and
   as a standalone `.bin` with that ELF inside. See
@@ -50,8 +50,8 @@ patches are made.
 
 ## Planned
 
-- Reading ZIM files directly on the Tab5 too: `cardputerzero/src/dict/zim.c`
-  is plain C over `sd_io.h` for it, but wants zstd and xz on the P4.
+- Old xz-compressed ZIM files on the Tab5 (it reads Kiwix's zstd ones).
+- Sounds like for ZIM files.
 - Listings in the Avoidant flasher and the M5Stack burner.
 
 MIT License; see [LICENSE](LICENSE).

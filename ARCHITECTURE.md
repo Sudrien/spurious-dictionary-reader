@@ -845,6 +845,39 @@ blue screen during a long dictionary open.
   component (none in the session) -- the next run of the firmware's CI is
   its first; GCC 13 is not IDF's compiler.
 
+- **0037 ZIM files on the Tab5.** The third step, and the one that shows:
+  `main.c` finds `.zim` files beside `.ifo` ones under `dict/` and opens
+  them. `main/dict.c` puts StarDict (`stardict.c`) and ZIM (`zim.c`)
+  behind one interface in rows, shaped like what `main.c` called --
+  open, name, rows, a row's word, whether it is a synonym and where it
+  leads, a prefix search, sounds-like, a row's definition as text -- the
+  CardputerZero's `dictionary_source` in C. A ZIM's search tries the
+  query's first letter in the other case when the query as typed starts
+  no title; its strings are copied out of zim.c into the dict, the last
+  row kept so a list row is read once. `main.c`'s `sd_*` calls become
+  `dict_*`; `define()` takes a row rather than an entry; the settings'
+  sounds-like switch stays off for a ZIM. `zim.c`, `zim.h` and
+  `zim_text.c` move from `cardputerzero/src/dict` to `m5tab5/main`,
+  beside `stardict.c`, and the CardputerZero builds them from there, as
+  it does stardict.c. The component builds them with `ZIM_NO_LZMA`. The
+  "No dictionary" text names `.zim` files and says sounds-like needs
+  StarDict, in all seven languages (`i18n.py extract --prune`, the six
+  translations written from each file's own wording, `compile`, `check`).
+  `test/dict`'s `dictcheck` builds `dict.c` over everything beneath it as
+  the Tab5 does (vendored zstd, no xz, stdio for `sd_io`), under ASan;
+  the CardputerZero's CI runs it.
+  *Checked:* `dictcheck` on `wiktionary_en-simple_all_nopic_2026-10.zim`
+  ("phonetic": its rows, its page as text, IPA and all), the
+  climate-change Wikipedia ("greenh" finds "Greenhouse ...", redirects
+  with their targets), an xz file (refused, with the reason) and a
+  StarDict test dictionary (a synonym, "fonetik" sounding like
+  phonetic), with no sanitizer report; on rv32imafc, all that `dict.c`,
+  `zim.c` and `zim_text.c` import is in feckless_abi's `exports.txt`;
+  `i18n.py check`; the CardputerZero's builds and `zimcheck_tab5` from
+  the new place. *Not checked:* `main.c` compiled -- no ESP-IDF in the
+  session, so the firmware's build is the first; a ZIM on a Tab5: speed
+  of a search and a page from the card, and whether Ark12 has IPA.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

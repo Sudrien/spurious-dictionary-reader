@@ -1,6 +1,6 @@
 /*
  * dictionary_source.h -- what ReaderModel reads: a StarDict dictionary
- * (../m5tab5/main/stardict.c) or an openZIM file (src/dict/zim.c), as
+ * (../m5tab5/main/stardict.c) or an openZIM file (../m5tab5/main/zim.c), as
  * rows in order, a prefix search, and a row's entry as text.
  *
  * SPDX-License-Identifier: MIT

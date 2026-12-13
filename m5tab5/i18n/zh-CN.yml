@@ -35,7 +35,7 @@ zh-CN:
     # main.c
     "Opening": "正在打开"
     # main.c
-    "Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\ntools/zim2stardict.py makes one from a Kiwix Wiktionary dump.": "把 StarDict 词典（它的 .ifo、.idx 和 .dict 或 .dict.dz）放进 microSD 卡或 U 盘上名为 dict 的文件夹，或其中的子文件夹。\n\ntools/zim2stardict.py 可以从 Kiwix 的 Wiktionary 转储生成一本。"
+    "Put a Kiwix .zim file, or a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\nSounds like needs a StarDict dictionary: tools/zim2stardict.py makes one from a Kiwix Wiktionary .zim.": "把 Kiwix 的 .zim 文件，或 StarDict 词典（它的 .ifo、.idx 和 .dict 或 .dict.dz），放进 microSD 卡或 U 盘上名为 dict 的文件夹，或其中的子文件夹。\n\n“读音相近”需要 StarDict 词典：tools/zim2stardict.py 可以从 Kiwix 的 Wiktionary .zim 生成一本。"
     # main.c
     "Settings": "设置"
     # main.c

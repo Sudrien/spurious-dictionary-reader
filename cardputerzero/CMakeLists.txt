@@ -430,8 +430,9 @@ target_link_libraries(${PROJECT_NAME}_platform
 
 # ====================================================
 # Dictionary sources
-# - The StarDict reader and Double Metaphone are the Tab5 firmware's own,
-#   plain C, built from ../m5tab5 as they are: one copy for both boards.
+# - The StarDict reader, the ZIM reader and Double Metaphone are the Tab5
+#   firmware's own, plain C, built from ../m5tab5 as they are: one copy
+#   for both boards.
 # - miniz's inflater, vendored there (its exports prefixed spurious_).
 # - sd_io.h on POSIX: pread() with a 64-bit off_t.
 # ====================================================
@@ -441,8 +442,8 @@ add_library(${PROJECT_NAME}_dict STATIC
     "${SPURIOUS_TAB5_DIR}/main/dmeta.c"
     "${SPURIOUS_TAB5_DIR}/components/tinfl/miniz_tinfl.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/dict/sd_io_posix.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/dict/zim.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/dict/zim_text.c"
+    "${SPURIOUS_TAB5_DIR}/main/zim.c"
+    "${SPURIOUS_TAB5_DIR}/main/zim_text.c"
 )
 target_include_directories(${PROJECT_NAME}_dict
     PUBLIC

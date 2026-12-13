@@ -35,7 +35,7 @@ it:
     # main.c
     "Opening": "Apertura"
     # main.c
-    "Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\ntools/zim2stardict.py makes one from a Kiwix Wiktionary dump.": "Metti un dizionario StarDict (il suo .ifo, .idx e .dict o .dict.dz) in una cartella chiamata dict sulla scheda microSD o su un'unità USB, o in una cartella al suo interno.\n\ntools/zim2stardict.py ne crea uno da un dump di Wiktionary di Kiwix."
+    "Put a Kiwix .zim file, or a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\nSounds like needs a StarDict dictionary: tools/zim2stardict.py makes one from a Kiwix Wiktionary .zim.": "Metti un file .zim di Kiwix, o un dizionario StarDict (il suo .ifo, .idx e .dict o .dict.dz), in una cartella chiamata dict sulla scheda microSD o su un'unità USB, o in una cartella al suo interno.\n\nSuona come richiede un dizionario StarDict: tools/zim2stardict.py ne crea uno da un .zim di Wiktionary di Kiwix."
     # main.c
     "Settings": "Impostazioni"
     # main.c

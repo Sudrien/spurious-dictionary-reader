@@ -35,7 +35,7 @@ ja:
     # main.c
     "Opening": "開いています"
     # main.c
-    "Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\ntools/zim2stardict.py makes one from a Kiwix Wiktionary dump.": "StarDict の辞書（.ifo、.idx と .dict または .dict.dz）を、microSD カードか USB ドライブの dict というフォルダか、その中のフォルダに入れてください。\n\ntools/zim2stardict.py で Kiwix の Wiktionary ダンプから作れます。"
+    "Put a Kiwix .zim file, or a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\nSounds like needs a StarDict dictionary: tools/zim2stardict.py makes one from a Kiwix Wiktionary .zim.": "Kiwix の .zim ファイルか、StarDict の辞書（.ifo、.idx と .dict または .dict.dz）を、microSD カードか USB ドライブの dict というフォルダか、その中のフォルダに入れてください。\n\n「似た発音」には StarDict の辞書が必要です。tools/zim2stardict.py で Kiwix の Wiktionary の .zim から作れます。"
     # main.c
     "Settings": "設定"
     # main.c

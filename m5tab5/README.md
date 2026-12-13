@@ -1,13 +1,21 @@
 # Spurious -- the Tab5 firmware
 
 Spurious Dictionary Reader for the M5Stack Tab5 (ESP32-P4): it reads
-StarDict dictionaries.
+Kiwix's ZIM files and StarDict dictionaries.
 
 ## Using it
 
-Put a dictionary -- its `.ifo`, `.idx`, and `.dict` or `.dict.dz` -- in
-a folder called `dict` on the microSD card or a USB drive, or in a folder
-inside that one. `tools/zim2stardict.py` writes them that way:
+Put a Kiwix `.zim` file -- `wiktionary_en-simple_all_nopic_2026-10.zim`,
+say, from [library.kiwix.org](https://library.kiwix.org) -- or a StarDict
+dictionary -- its `.ifo`, `.idx`, and `.dict` or `.dict.dz` -- in a folder
+called `dict` on the microSD card or a USB drive, or in a folder inside
+that one. A ZIM is read as it is: its articles in title order, a redirect
+shown with where it leads, a page as text. ZIM titles are case-sensitive;
+when what is typed starts none, its first letter in the other case is
+tried, so "greenh" finds Wikipedia's "Greenhouse ...". A ZIM has no
+sounds-like search, and an old xz-compressed one is refused with the
+reason (Kiwix's current files are zstd). For sounds-like, convert the
+ZIM to StarDict; `tools/zim2stardict.py` writes them in that shape:
 
     tools/zim2stardict.py --whole-page --text wiktionary_en-simple_all_nopic_2026-10.zim out/
     cp -r out/wiktionary_en-simple_all_nopic_2026-10 /media/card/dict/

@@ -1,10 +1,11 @@
 /*
  * Spurious Dictionary Reader -- the M5Stack Tab5 firmware, for StarDict
- * dictionaries.
+ * dictionaries and Kiwix's ZIM files.
  *
- * Finds dictionaries (.ifo with its .idx and .dict or .dict.dz) under
- * /dict on the microSD card or a USB drive, one level of folders deep,
- * as tools/zim2stardict.py writes them. With one, it opens; with more,
+ * Finds dictionaries (.ifo with its .idx and .dict or .dict.dz, as
+ * tools/zim2stardict.py writes them, or a .zim -- 0037, through dict.c)
+ * under /dict on the microSD card or a USB drive, one level of folders
+ * deep. With one, it opens; with more,
  * a list. Then: type on the keyboard, the list shows the headwords (and
  * the .syn's synonyms) from there on, tap one for its definition. With
  * "Sounds like" on -- behind the gear at the top right since 0021 -- the
@@ -50,7 +51,8 @@
 
 #include "i18n.h"                 /* 0031: the screen's languages */
 #include "nvs_handler.h"          /* 0031 */
-#include "stardict.h"
+#include "dict.h"
+#include "stardict.h"       /* sd_has_prefix() */
 #include "libversions.h"         /* 0024: generated, feckless_libversions() in elf/ */
 
 static const char *TAG = "spurious";
@@ -271,14 +273,15 @@ static void add_ifos(const char *dir)
     while ((e = readdir(d)) && ndicts < MAX_DICTS) {
         if (e->d_name[0] == '.') continue;
         size_t l = strlen(e->d_name);
-        if (l > 4 && !strcasecmp(e->d_name + l - 4, ".ifo") &&
+        if (l > 4 && (!strcasecmp(e->d_name + l - 4, ".ifo") ||
+                      !strcasecmp(e->d_name + l - 4, ".zim")) &&
             storage_join_path(dicts[ndicts], PATH_LEN, dir, e->d_name))
             ndicts++;
     }
     closedir(d);
 }
 
-/* Each .ifo in <vol>/dict and in each folder directly inside it. */
+/* Each .ifo and .zim in <vol>/dict and in each folder directly inside it. */
 static void scan(void)
 {
     ndicts = 0;
@@ -314,10 +317,11 @@ static const char *pick(void)
         if (ndicts == 1) return dicts[0];
         if (ndicts == 0) {
             message(_("No dictionary"),
-                    _("Put a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- "
-                      "in a folder called dict on the microSD card or a USB drive, "
-                      "or in a folder inside it.\n\n"
-                      "tools/zim2stardict.py makes one from a Kiwix Wiktionary dump."), C_TEXT);
+                    _("Put a Kiwix .zim file, or a StarDict dictionary -- its .ifo, .idx and "
+                      ".dict or .dict.dz -- in a folder called dict on the microSD card or a "
+                      "USB drive, or in a folder inside it.\n\n"
+                      "Sounds like needs a StarDict dictionary: tools/zim2stardict.py makes "
+                      "one from a Kiwix Wiktionary .zim."), C_TEXT);
             while (storage_generation() == gen) vTaskDelay(pdMS_TO_TICKS(250));
             continue;
         }
@@ -345,11 +349,12 @@ static const char *pick(void)
 typedef struct { const char *s; uint16_t n; } line_t;
 
 /* Returns false when the dictionary's volume went away. */
-static bool define(sd_dict_t *d, uint32_t i, storage_id_t vol)
+static bool define(dict_t *d, uint32_t row, storage_id_t vol)
 {
-    char *text = sd_define(d, i);
+    const char *word;
+    char *text = dict_define(d, row, &word);
     if (!text) {
-        message(sd_word(d, i), _("This definition could not be read."), C_BAD);
+        message(word, _("This definition could not be read."), C_BAD);
         vTaskDelay(pdMS_TO_TICKS(1500));
         return storage_present(vol);
     }
@@ -393,9 +398,9 @@ static bool define(sd_dict_t *d, uint32_t i, storage_id_t vol)
         gfx_fill_rect(0, vy + vh, W, H - vy - vh, C_BG);
         char sub[96];
         int pages = (ch + vh - 1) / vh;
-        snprintf(sub, sizeof sub, "%s  %d/%d", sd_name(d),
+        snprintf(sub, sizeof sub, "%s  %d/%d", dict_name(d),
                  top >= max ? (pages ? pages : 1) : top / vh + 1, pages ? pages : 1);
-        header(sub, sd_word(d, i));
+        header(sub, word);
         sbar_t sb = { vy, vh, ch, vh };     /* 0020; 0026: in pixels */
         sbar_draw(&sb, top, s_drag);
         key(0, fy, bw, FOOT_H, _("Back"), C_KEY);
@@ -447,16 +452,16 @@ static int kb_x(int n)
 
 /* One row of the list: the word, and for a synonym the headword it
  * leads to, dimmed after it. */
-static void draw_row(sd_dict_t *d, uint32_t r, int y, uint16_t c)
+static void draw_row(dict_t *d, uint32_t r, int y, uint16_t c)
 {
-    const char *w = sd_row_word(d, r);
+    const char *w = dict_row_word(d, r);
     int ty = y + (ROW_H - TEXT_H) / 2;
     gfx_draw_text(PAD, ty, w, SCALE, W - 2 * PAD, c);
-    if (sd_row_is_syn(d, r)) {
+    if (dict_row_is_syn(d, r)) {
         int x = PAD + gfx_text_w(w, SCALE) + GFX_GLYPH_W(SCALE);
         if (x < W - PAD - 4 * GFX_GLYPH_W(SCALE)) {
             char see[96];
-            snprintf(see, sizeof see, "(%s)", sd_word(d, sd_row_entry(d, r)));
+            snprintf(see, sizeof see, "(%s)", dict_row_headword(d, r));
             gfx_draw_text(x, ty, see, SCALE, W - PAD - x, C_DIM);
         }
     }
@@ -652,7 +657,7 @@ enum { SET_CLOSED, SET_CHOSEN, SET_GONE };
 /* The settings screen, until Back or the gear (SET_CLOSED), a dictionary
  * chosen (SET_CHOSEN, in s_chosen), or the volume gone (SET_GONE).
  * *sounds is the switch. */
-static int settings(sd_dict_t *d, storage_id_t vol, bool *sounds)
+static int settings(dict_t *d, storage_id_t vol, bool *sounds)
 {
     const int vy = HEAD_H, vh = H - FOOT_H - HEAD_H, fy = H - FOOT_H;
     int top = 0;                /* pixels scrolled */
@@ -664,7 +669,7 @@ static int settings(sd_dict_t *d, storage_id_t vol, bool *sounds)
         gfx_fill_rect(0, 0, W, H, C_BG);
         draw_settings(vy - top, *sounds);
         gfx_fill_rect(0, 0, W, vy, C_BG);
-        header_w(sd_name(d), _("Settings"), W - PAD - GEAR_W);
+        header_w(dict_name(d), _("Settings"), W - PAD - GEAR_W);
         draw_gear(W - GEAR_W / 2, HEAD_H / 2, 32, C_HIT, C_HEAD);
         sbar_t sb = { vy, vh, set_h(), vh };   /* in pixels */
         sbar_draw(&sb, top, s_drag);
@@ -694,7 +699,8 @@ static int settings(sd_dict_t *d, storage_id_t vol, bool *sounds)
         if (y < vy) continue;
         const int cy = y - vy + top;
         if (cy < SET_ROW) {
-            *sounds = !*sounds;
+            /* A ZIM has no sounds-like search (0037): the switch stays off. */
+            if (dict_can_sound_like(d)) *sounds = !*sounds;
             ESP_LOGI(TAG, "sounds like: %s", *sounds ? "on" : "off");
         } else if (cy >= set_lang_y() + SET_TITLE && cy < set_lang_end()) {
             /* 0031: a language, at once, and kept */
@@ -730,7 +736,7 @@ static const char *pick_or_chosen(void)
     return pick();
 }
 
-/* sd_sounds_like()'s first call works out every row's keys: say so. */
+/* dict_sounds_like()'s first call works out every row's keys: say so. */
 static void keys_progress(uint32_t done, uint32_t total)
 {
     gfx_fill_rect(0, HEAD_H, W, KB_Y - HEAD_H, C_BG);
@@ -743,7 +749,7 @@ static void keys_progress(uint32_t done, uint32_t total)
 /* Until the dictionary's volume goes away. Two lists: the rows from what
  * was typed on (prefix matches highlighted), or with "sounds" on, the
  * rows that sound like it, nearest spelling first. */
-static void search(sd_dict_t *d, storage_id_t vol)
+static void search(dict_t *d, storage_id_t vol)
 {
     char q[64] = "";
     int32_t scroll = 0;
@@ -759,9 +765,9 @@ static void search(sd_dict_t *d, storage_id_t vol)
         gfx_fill_rect(0, 0, W, H, C_BG);
         if (sounds) {
             snprintf(big, sizeof big, "~%s_", q);
-            header_w(sd_name(d), big, W - PAD - GEAR_W);
+            header_w(dict_name(d), big, W - PAD - GEAR_W);
             if (stale) {
-                nhits = q[0] ? sd_sounds_like(d, q, hits, MAX_HITS, keys_progress) : 0;
+                nhits = q[0] ? dict_sounds_like(d, q, hits, MAX_HITS, keys_progress) : 0;
                 if (nhits < 0) {
                     message(_("Not enough memory"), _("There is not enough memory for the sounds-like keys "
                                                       "of a dictionary this size."), C_BAD);
@@ -783,21 +789,21 @@ static void search(sd_dict_t *d, storage_id_t vol)
                 gfx_draw_text(PAD, HEAD_H + 30, _("Nothing sounds like that."), DSCALE, W - 2 * PAD, C_DIM);
         } else {
             snprintf(big, sizeof big, "%s_", q);
-            header_w(sd_name(d), big, W - PAD - GEAR_W);
-            lb = sd_lower_bound(d, q);
+            header_w(dict_name(d), big, W - PAD - GEAR_W);
+            lb = dict_lower_bound(d, q);
             int64_t f = (int64_t)lb + scroll;
             if (f < 0) { scroll -= (int32_t)f; f = 0; }
-            if (f >= sd_rows(d)) {
-                f = sd_rows(d) > ROWS ? sd_rows(d) - ROWS : 0;
-                scroll = (int32_t)(f - sd_lower_bound(d, q));
+            if (f >= dict_rows(d)) {
+                f = dict_rows(d) > ROWS ? dict_rows(d) - ROWS : 0;
+                scroll = (int32_t)(f - dict_lower_bound(d, q));
             }
             from = (uint32_t)f;
-            for (int r = 0; r < ROWS && from + r < sd_rows(d); r++) {
+            for (int r = 0; r < ROWS && from + r < dict_rows(d); r++) {
                 uint32_t i = from + (uint32_t)r;
                 draw_row(d, i, HEAD_H + r * ROW_H,
-                         q[0] && sd_has_prefix(sd_row_word(d, i), q) ? C_HIT : C_TEXT);
+                         q[0] && sd_has_prefix(dict_row_word(d, i), q) ? C_HIT : C_TEXT);
             }
-            sb.count = (int32_t)sd_rows(d);
+            sb.count = (int32_t)dict_rows(d);
             sbar_draw(&sb, (int32_t)from, s_drag);
         }
         draw_keyboard();
@@ -838,9 +844,9 @@ static void search(sd_dict_t *d, storage_id_t vol)
             int r = (y - HEAD_H) / ROW_H;
             if (r >= ROWS) continue;
             if (sounds) {
-                if (scroll + r < nhits && !define(d, sd_row_entry(d, hits[scroll + r]), vol)) return;
-            } else if (from + (uint32_t)r < sd_rows(d)) {
-                if (!define(d, sd_row_entry(d, from + (uint32_t)r), vol)) return;
+                if (scroll + r < nhits && !define(d, hits[scroll + r], vol)) return;
+            } else if (from + (uint32_t)r < dict_rows(d)) {
+                if (!define(d, from + (uint32_t)r, vol)) return;
             }
         } else if (y >= KB_Y && y < KB_Y + kbd_h(&KBD)) {
             /* 0023: shift and #+ change only the keys' labels, which the
@@ -914,23 +920,23 @@ void app_main(void)
         message(_("Opening"), base(ifo), C_DIM);
         char err[200];
         int64_t t0 = esp_timer_get_time();
-        sd_dict_t *d = sd_open(ifo, err, sizeof err);
+        dict_t *d = dict_open(ifo, err, sizeof err);
         if (!d) {
             ESP_LOGE(TAG, "%s: %s", ifo, err);
-            message(_("Cannot open it"), err, C_BAD);       /* err: stardict.c's, English, as the log's */
+            message(_("Cannot open it"), err, C_BAD);       /* err: stardict.c's or zim.c's, English, as the log's */
             vTaskDelay(pdMS_TO_TICKS(3000));
             continue;
         }
-        ESP_LOGI(TAG, "%s: %u words, %u synonyms%s, opened in %lld ms", sd_name(d),
-                 (unsigned)sd_count(d), (unsigned)sd_syn_count(d),
-                 sd_resorted(d) ? " (out of order: sorted)" : "",
+        char what[96];
+        dict_describe(d, what, sizeof what);
+        ESP_LOGI(TAG, "%s: %s, opened in %lld ms", dict_name(d), what,
                  (long long)(esp_timer_get_time() - t0) / 1000);
         /* The .dict stays open: a held volume unmounts only after release. */
         storage_id_t vol = storage_of_path(ifo);
         storage_hold(vol);
         snprintf(s_open_path, sizeof s_open_path, "%s", ifo);      /* 0021 */
         search(d, vol);
-        sd_close(d);
+        dict_close(d);
         storage_hold(STORAGE_COUNT);
     }
 }
