@@ -958,6 +958,20 @@ blue screen during a long dictionary open.
   still at 0x610000. *Not checked:* a flash and boot -- `idf.py flash`
   writes the new table with it (a `merge-bin` image does too).
 
+- **0041 A 16 KB TCP window.** 0038 works on the board: the network form
+  joined a WPA2/WPA3 network by passphrase and saved it; the Wiktionary
+  feed (178 KB, 148 files, after a 301 to opds.library.kiwix.org) read;
+  an 87 MB file went through Kiwix's redirect to a mirror on three
+  connections. But at 1.0-1.1 Mbit/s, "net 99%, write 3%, TCP_WND 5760":
+  the network, and lwIP's default window of four segments, not the card.
+  `sdkconfig.defaults` takes Defeatist's 5098, a 16 KB window and a
+  receive mailbox of 16, which it has run since with ESP-Hosted's
+  buffers in PSRAM (as this log shows Spurious has them). Not 64 KB:
+  Defeatist's 0044 tried that and starved the SDIO reads of internal RAM.
+  *Checked:* the two names and values against Defeatist's
+  sdkconfig.defaults. *Not checked:* the speed after; the timing lines'
+  `TCP_WND 16384` says it took, and their kbit/s whether it helped.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

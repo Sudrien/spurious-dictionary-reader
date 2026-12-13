@@ -102,3 +102,14 @@ CONFIG_ESP_HTTP_CLIENT_MAX_SAVED_RESPONSE_HEADERS=24
 # feckless_fetch's extra connections are tasks with PSRAM stacks: three
 # connections, not one (Defeatist measured 3.6 Mbit/s against 1.8).
 CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM=y
+
+# 0041: lwIP's receive window, Defeatist's 5098. The default is 5760
+# bytes, and a connection moves at most one window a round trip: the
+# first download ran at 1.0-1.1 Mbit/s on three connections ("net 99%,
+# write 3%", "TCP_WND 5760") from a mirror across the Atlantic. 16 KB,
+# and a mailbox for its eleven segments, as Defeatist runs it -- not
+# 64 KB, which took internal RAM out from under ESP-Hosted's SDIO reads
+# (its 0044). Proof it took: feckless_fetch's timing lines say
+# `TCP_WND 16384`. rm sdkconfig.
+CONFIG_LWIP_TCP_WND_DEFAULT=16384
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=16
