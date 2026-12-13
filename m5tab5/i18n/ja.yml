@@ -18,8 +18,16 @@ ja:
     "A large file takes a long time: about an hour for a gigabyte. It can be paused, and carries on after a restart.": "大きなファイルは時間がかかります（1 GB で約1時間）。一時停止でき、再起動後も続きから再開します。"
     # getdict.c
     "Add a network": "ネットワーク追加"
+    # batttext.c
+    "BATT": "電池"
+    # batttext.c
+    "BATT %d%%": "電池 %d%%"
     # getdict.c, main.c
     "Back": "戻る"
+    # batttext.c
+    "CHARGED": "満充電"
+    # batttext.c
+    "CHRG %d%%": "充電 %d%%"
     # getdict.c
     "Cancel": "キャンセル"
     # main.c
@@ -62,6 +70,8 @@ ja:
     "Looking for dictionaries": "辞書を探しています"
     # getdict.c
     "Made: %s": "作成日: %s"
+    # batttext.c
+    "NO BATT": "電池なし"
     # getdict.c
     "No Wi-Fi network is saved. Add one to download dictionaries from Kiwix's library.": "保存された Wi-Fi ネットワークがありません。Kiwix のライブラリから辞書をダウンロードするには追加してください。"
     # main.c

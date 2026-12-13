@@ -40,6 +40,8 @@
 #define C_HIT_KEY   RGB(120, 96, 40)
 #define C_BAD       RGB(220, 90, 80)
 #define C_GO        RGB(70, 140, 90)    /* 0038: a button that starts something */
+#define C_BATT_CHG  RGB(0x4C, 0xC0, 0x5E)  /* 0042: Errant's and Defeatist's, charging or full */
+#define C_BATT_NONE RGB(0x55, 0x55, 0x55)  /* 0042: no pack */
 
 /* The whole frame to the panel. */
 void show(void);

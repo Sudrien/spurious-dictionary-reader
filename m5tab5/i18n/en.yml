@@ -18,8 +18,16 @@ en:
     "A large file takes a long time: about an hour for a gigabyte. It can be paused, and carries on after a restart.": ~
     # getdict.c
     "Add a network": ~
+    # batttext.c
+    "BATT": ~
+    # batttext.c
+    "BATT %d%%": ~
     # getdict.c, main.c
     "Back": ~
+    # batttext.c
+    "CHARGED": ~
+    # batttext.c
+    "CHRG %d%%": ~
     # getdict.c
     "Cancel": ~
     # main.c
@@ -62,6 +70,8 @@ en:
     "Looking for dictionaries": ~
     # getdict.c
     "Made: %s": ~
+    # batttext.c
+    "NO BATT": ~
     # getdict.c
     "No Wi-Fi network is saved. Add one to download dictionaries from Kiwix's library.": ~
     # main.c

@@ -18,8 +18,16 @@ it:
     "A large file takes a long time: about an hour for a gigabyte. It can be paused, and carries on after a restart.": "Un file grande richiede molto tempo: circa un'ora per gigabyte. Si può mettere in pausa e riprende dopo un riavvio."
     # getdict.c
     "Add a network": "Aggiungi rete"
+    # batttext.c
+    "BATT": "BATT"
+    # batttext.c
+    "BATT %d%%": "BATT %d%%"
     # getdict.c, main.c
     "Back": "Indietro"
+    # batttext.c
+    "CHARGED": "CARICA"
+    # batttext.c
+    "CHRG %d%%": "CARIC %d%%"
     # getdict.c
     "Cancel": "Annulla"
     # main.c
@@ -62,6 +70,8 @@ it:
     "Looking for dictionaries": "Cerco dizionari"
     # getdict.c
     "Made: %s": "Data: %s"
+    # batttext.c
+    "NO BATT": "NO BATT"
     # getdict.c
     "No Wi-Fi network is saved. Add one to download dictionaries from Kiwix's library.": "Nessuna rete Wi-Fi salvata. Aggiungine una per scaricare dizionari dalla biblioteca di Kiwix."
     # main.c

@@ -12,6 +12,7 @@ if(_spurious_elf)
              "i18n.c" "i18n_tab.c" "inflate.c"   # 0031: the screen's languages (tools/i18n.py)
              "dict.c" "zim.c" "zim_text.c"       # 0037: Kiwix's ZIM files, beside StarDict
              "getdict.c" "kiwix.c"               # 0038: and downloaded from Kiwix's library
+             "batttext.c"                        # 0042: the battery in the header, Errant's words
         INCLUDE_DIRS "."
         REQUIRES esp_app_format fatfs vfs esp_lcd esp_timer
                  tinfl                       # linked into the ELF

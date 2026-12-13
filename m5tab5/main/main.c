@@ -56,6 +56,8 @@
 #include "stardict.h"       /* sd_has_prefix() */
 #include "getdict.h"            /* 0038: dictionaries from Kiwix */
 #include "ui.h"                 /* 0038 */
+#include "battery.h"            /* 0042: the fuel gauge */
+#include "batttext.h"           /* 0042: its words, Errant's */
 #include "libversions.h"         /* 0024: generated, feckless_libversions() in elf/ */
 
 static const char *TAG = "spurious";
@@ -93,12 +95,47 @@ void key(int x, int y, int w, int h, const char *label, uint16_t bg)
     gfx_draw_text(x + (w - tw) / 2, y + (h - TEXT_H) / 2, label, SCALE, w, C_TEXT);
 }
 
-/* 0021: its text w wide, so the search screen can keep the gear clear. */
+/* 0042: the fuel gauge came up (app_main); the words last drawn. */
+static bool s_batt;
+static char s_batt_drawn[48];
+
+/* 0021: its text w wide, so the search screen can keep the gear clear.
+ * 0042: the battery at the right of the small line, as Errant Moving
+ * Map's status line has it (Defeatist's words and colours), drawn first so
+ * the small line stops short of it. */
 void header_w(const char *small, const char *big, int w)
 {
     gfx_fill_rect(0, 0, W, HEAD_H, C_HEAD);
-    if (small) gfx_draw_text(PAD, 20, small, DSCALE, w, C_DIM);
+    int sw = w;
+    if (s_batt) {
+        char batt[48];
+        const batttext_kind_t k = batttext_tr(battery_pct(), battery_charging(), battery_external(),
+                                              i18n_get, batt, sizeof batt);
+        const uint16_t c = k == BATTTEXT_CHARGE ? C_BATT_CHG
+                         : k == BATTTEXT_LOW ? C_BAD
+                         : k == BATTTEXT_NONE ? C_BATT_NONE : C_TEXT;
+        const int bw = gfx_text_w(batt, DSCALE);
+        gfx_draw_text(PAD + w - bw, 20, batt, DSCALE, bw + DSCALE, c);
+        memcpy(s_batt_drawn, batt, sizeof s_batt_drawn);
+        sw = w - bw - gfx_text_w("   ", DSCALE);
+        if (sw < 0) sw = 0;
+    }
+    if (small) gfx_draw_text(PAD, 20, small, DSCALE, sw, C_DIM);
     if (big) gfx_draw_text(PAD, 20 + DTEXT_H + 20, big, SCALE, w, C_TEXT);
+}
+
+/* 0042: whether the battery's words have changed since the header was
+ * drawn, asked at most every 5 s: a screen waiting for a touch draws
+ * again when they have. */
+static bool batt_stale(void)
+{
+    static int64_t last;
+    const int64_t now = esp_timer_get_time();
+    if (!s_batt || now - last < 5000000) return false;
+    last = now;
+    char batt[48];
+    (void)batttext_tr(battery_pct(), battery_charging(), battery_external(), i18n_get, batt, sizeof batt);
+    return strcmp(batt, s_batt_drawn) != 0;
 }
 
 void header(const char *small, const char *big)
@@ -398,8 +435,11 @@ static bool define(dict_t *d, uint32_t row, storage_id_t vol)
         touch_ev_t ev;
         s_pan_top = vy;
         s_pan_bot = vy + vh;
-        while ((ev = wait_touch(&sb, &x, &y, 250)) == T_NONE)
+        while ((ev = wait_touch(&sb, &x, &y, 250)) == T_NONE) {
             if (!storage_present(vol)) { ok = false; goto out; }
+            if (batt_stale()) break;            /* 0042: the battery's words, drawn again */
+        }
+        if (ev == T_NONE) continue;
         if (ev == T_DRAG) { top = (int)sbar_top(&sb, y); continue; }
         if (ev == T_PAN) { top -= s_pan_dy; continue; }
         if (ev == T_DROP) {
@@ -676,8 +716,11 @@ static int settings(dict_t *d, storage_id_t vol, bool *sounds)
         touch_ev_t ev;
         s_pan_top = vy;
         s_pan_bot = vy + vh;
-        while ((ev = wait_touch(&sb, &x, &y, 250)) == T_NONE)
+        while ((ev = wait_touch(&sb, &x, &y, 250)) == T_NONE) {
             if (!storage_present(vol)) { result = SET_GONE; goto out; }
+            if (batt_stale()) break;            /* 0042: the battery's words, drawn again */
+        }
+        if (ev == T_NONE) continue;
         if (ev == T_DRAG) { top = (int)sbar_top(&sb, y); continue; }
         if (ev == T_PAN) { top -= s_pan_dy; continue; }
         if (ev == T_DROP) continue;
@@ -813,8 +856,11 @@ static void search(dict_t *d, storage_id_t vol)
 
         int x, y;
         touch_ev_t ev;
-        while ((ev = wait_touch(&sb, &x, &y, 250)) == T_NONE)
+        while ((ev = wait_touch(&sb, &x, &y, 250)) == T_NONE) {
             if (!storage_present(vol)) return;
+            if (batt_stale()) break;            /* 0042: the battery's words, drawn again */
+        }
+        if (ev == T_NONE) continue;
         /* 0020: the alphabetical list keeps its place as an offset from
          * where q starts, so a drag to a row is that row less q's start. */
         if (ev == T_DRAG) {
@@ -909,6 +955,11 @@ void app_main(void)
     ESP_ERROR_CHECK(gfx_init(panel, LCD_H_RES, LCD_V_RES));
     if (touch_init(tab5io_bus(), LCD_H_RES, LCD_V_RES) != ESP_OK)
         ESP_LOGE(TAG, "no touch controller found");
+    /* 0042: the fuel gauge, for the battery in the header; without it the
+     * header has none. */
+    s_batt = battery_init(tab5io_bus()) == ESP_OK && battery_start() == ESP_OK;
+    if (!s_batt) ESP_LOGW(TAG, "battery: no gauge; none in the header");
+
     gfx_fill_rect(0, 0, W, H, C_BG);
     show();
     lcd_backlight_set(BRIGHTNESS);

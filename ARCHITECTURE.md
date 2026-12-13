@@ -972,6 +972,25 @@ blue screen during a long dictionary open.
   sdkconfig.defaults. *Not checked:* the speed after; the timing lines'
   `TCP_WND 16384` says it took, and their kbit/s whether it helped.
 
+- **0042 The battery in the header.** As Errant Moving Map's status
+  line has it (its 0060 and 0062, Defeatist's words and colours): at the
+  right of the header's small line, before the gear where there is one,
+  "BATT 57%", red at 20% and under, green "CHRG 57%" or "CHARGED" while
+  power comes in or the pack is full, grey "NO BATT" on USB-C with no
+  pack, "BATT" before the gauge has a reading. `main/batttext.c` and its
+  test are Errant's, with the translator's type spelled out (Spurious's
+  `i18n.h` has none); the five strings take Errant's translations. The
+  gauge is `battery_init()` and `battery_start()` in `app_main()`, which
+  a box answers; without it the header has no battery. A screen waiting
+  for a touch -- a definition, the settings, the word list -- asks every
+  5 s whether the words have changed and draws again if so; the download
+  screens draw every second or on a tap anyway.
+  *Checked:* `batttexttest` (16 checks), the i18n and scrollbar tests;
+  `main.c` compiled against host stand-ins with no new warning;
+  `battery_init`, `battery_start`, `battery_pct`, `battery_charging` and
+  `battery_external` are in the box's answers. *Not checked:* the
+  firmware's build; the header on a Tab5.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

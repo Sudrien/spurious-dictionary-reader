@@ -18,8 +18,16 @@ zh-CN:
     "A large file takes a long time: about an hour for a gigabyte. It can be paused, and carries on after a restart.": "大文件需要很长时间：每 GB 约一小时。可以暂停，重启后也会接着下载。"
     # getdict.c
     "Add a network": "添加网络"
+    # batttext.c
+    "BATT": "电池"
+    # batttext.c
+    "BATT %d%%": "电池 %d%%"
     # getdict.c, main.c
     "Back": "返回"
+    # batttext.c
+    "CHARGED": "已充满"
+    # batttext.c
+    "CHRG %d%%": "充电 %d%%"
     # getdict.c
     "Cancel": "取消"
     # main.c
@@ -62,6 +70,8 @@ zh-CN:
     "Looking for dictionaries": "正在查找词典"
     # getdict.c
     "Made: %s": "日期：%s"
+    # batttext.c
+    "NO BATT": "无电池"
     # getdict.c
     "No Wi-Fi network is saved. Add one to download dictionaries from Kiwix's library.": "没有保存的 Wi-Fi 网络。添加一个，即可从 Kiwix 资料库下载词典。"
     # main.c
