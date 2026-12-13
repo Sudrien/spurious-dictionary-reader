@@ -936,6 +936,14 @@ blue screen during a long dictionary open.
   Wikipedia list may be thousands of entries; the list grows in PSRAM
   by doubling), a mirror's redirects, three connections in a box.
 
+- **0039 getdict.c's user agent fits.** 0038's `s_ua[64]` failed the
+  firmware's build: `-Werror=format-truncation` counts the app's version
+  at its full 32 bytes, which with "SpuriousDictionaryReader/" and
+  " (M5Stack Tab5)" is 72. 96 now.
+  *Checked:* a host compile of 0038's `getdict.c` reproduces the error,
+  and this one is clean at -Og, -O2 and -Os, as are `kiwix.c` and
+  `main.c` (against host stand-ins). *Not checked:* the firmware's build.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

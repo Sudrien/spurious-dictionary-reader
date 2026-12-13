@@ -429,7 +429,7 @@ static run_t progress(const char *what, bool is_catalog)
     }
 }
 
-static char s_ua[64];
+static char s_ua[96];                   /* 41 bytes and a 32-byte version */
 
 static const char *user_agent(void)
 {
