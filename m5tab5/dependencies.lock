@@ -1,4 +1,21 @@
 dependencies:
+  esp_usbh_asix:
+    component_hash: 379ee7d5917b12397161d97957371607d5356bbbfb8c00055725e60e3176b5df
+    dependencies:
+    - name: idf
+      version: '>=5.4'
+    - name: espressif/iot_eth
+      public: true
+      version: ^1.1
+    source:
+      git: https://github.com/Sudrien/esp_usbh_asix.git
+      path: .
+      type: git
+    targets:
+    - esp32s2
+    - esp32s3
+    - esp32p4
+    version: 5ceb50dc77df3437c8fb0d8f30ea5b3871f51521
   espressif/cmake_utilities:
     component_hash: 351350613ceafba240b761b4ea991e0f231ac7a9f59a9ee901f751bddc0bb18f
     dependencies:
@@ -32,6 +49,43 @@ dependencies:
     - esp32c61
     - esp32p4
     version: 2.1.0
+  espressif/eppp_link:
+    component_hash: c1369b37f2b0b427b198ae14e07e7547d3da92b95fe4dc7f949e5de560b35f21
+    dependencies:
+    - name: espressif/esp_serial_slave_link
+      registry_url: https://components.espressif.com
+      require: private
+      version: ^1.1.0
+    - name: idf
+      require: private
+      version: '>=5.2'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.1.6
+  espressif/esp_hosted:
+    component_hash: c88052665d8df3c7185cb5e34327d77674599006bbbbe4bfdb43c44f9a2a73a3
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.5'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    targets:
+    - esp32
+    - esp32c2
+    - esp32s2
+    - esp32s3
+    - esp32c3
+    - esp32c5
+    - esp32c6
+    - esp32c61
+    - esp32h2
+    - esp32h4
+    - esp32h21
+    - esp32p4
+    version: 3.0.10
   espressif/esp_lcd_ili9881c:
     component_hash: 0288df12755c95d406ccea245a427595f314df0b14a61846286d926ea6f3698e
     dependencies:
@@ -118,6 +172,113 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 1.0.2
+  espressif/esp_serial_slave_link:
+    component_hash: ac1776806de0a6e371c84e87898bb983e19ce62aa7f1e2e5c4a3b0234a575d2c
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.1.2
+  espressif/esp_wifi_remote:
+    component_hash: faa185898a843b9d7d0456e4094a3b5f1491a48ddd57ce0e5179e13ac6243f2c
+    dependencies:
+    - name: espressif/esp_hosted
+      registry_url: https://components.espressif.com
+      require: private
+      rules:
+      - if: target in [esp32h2, esp32p4]
+      version: '>=2.11'
+    - name: espressif/wifi_remote_over_eppp
+      registry_url: https://components.espressif.com
+      require: private
+      version: '>=0.1'
+    - name: idf
+      require: private
+      version: '>=5.3'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.6.5
+  espressif/iot_eth:
+    component_hash: 3be03ff933e27e17887becbed16305a561b35b66a5a4978ac51ae7f9f2ec70ea
+    dependencies:
+    - name: espressif/cmake_utilities
+      registry_url: https://components.espressif.com
+      require: private
+      version: '*'
+    - name: idf
+      require: private
+      version: '>=4.4'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.1.0
+  espressif/iot_usbh_cdc:
+    component_hash: f6cb3cdb7cf0b1434a4edcca0ecfabc7bf997b5572995ebbd72570c2183ef82c
+    dependencies:
+    - name: espressif/cmake_utilities
+      registry_url: https://components.espressif.com
+      require: private
+      version: '*'
+    - name: espressif/usb
+      registry_url: https://components.espressif.com
+      require: public
+      rules:
+      - if: idf_version >=6.0
+      - if: target not in ["linux"]
+      version: ^1.4.0
+    - name: idf
+      require: private
+      version: '>=5.1'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    targets:
+    - esp32s2
+    - esp32s3
+    - esp32s31
+    - esp32p4
+    version: 3.1.1
+  espressif/iot_usbh_ecm:
+    component_hash: d5a216b80f1c457f2b55116b290bdb9553606de6c720f011c2264a05f6507ba5
+    dependencies:
+    - name: espressif/cmake_utilities
+      registry_url: https://components.espressif.com
+      require: private
+      version: '*'
+    - name: espressif/iot_eth
+      registry_url: https://components.espressif.com
+      require: public
+      version: '*'
+    - name: espressif/iot_usbh_cdc
+      registry_url: https://components.espressif.com
+      require: public
+      version: ^3.1
+    - name: idf
+      require: private
+      version: '>=5.2'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    targets:
+    - esp32s2
+    - esp32s3
+    - esp32s31
+    - esp32p4
+    version: 0.4.0
+  espressif/mdns:
+    component_hash: 2fa43caa78cc170842255bc7bf71f306bc815cae12e9496bfb12372423019ac7
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.15.1
   espressif/usb:
     component_hash: 5bcbf1bde509faef0750bbae5595b38e91cbbbd9aa0e3d308be64f9279b78aa0
     dependencies:
@@ -135,6 +296,20 @@ dependencies:
     - esp32h4
     - linux
     version: 1.6.1
+  espressif/wifi_remote_over_eppp:
+    component_hash: 1fd6968af20f0b19e421f6b519b0a8caf81d689afc3783b564c28559e45f66ef
+    dependencies:
+    - name: espressif/eppp_link
+      registry_url: https://components.espressif.com
+      require: private
+      version: '>=0.1'
+    - name: idf
+      require: private
+      version: '>=5.3'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 0.3.3
   fatfs:
     component_hash: 189735dafb656cb3870fba3dca1717a9d46d9988902faa37ee1844c4d51ae4e1
     dependencies:
@@ -144,9 +319,9 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/fatfs
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_abi:
-    component_hash: e6d3fd0b48a2d1e2f2a0fad7b5fe4d50dfa1d580f0af3bd17611d7af44363c4a
+    component_hash: fdc14dfbf2771dae15af63b1f38b3fd43f2251f588bd456f43d921ececd84a8b
     dependencies:
     - name: idf
       version: '>=5.4.2'
@@ -156,7 +331,17 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_abi
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
+  feckless_abi_network:
+    component_hash: 6c5928cbda7de3fcf7035143c1a4f4dd06d26a47c0f9a6b5d6ad7d444530f1da
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_abi_network
+      type: git
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_abi_nvs:
     component_hash: 5603fdf8dfc6bb092c31f21e180ffba2182dffdbb67189d29584ffb2b567146c
     dependencies:
@@ -166,7 +351,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_abi_nvs
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_abi_storage:
     component_hash: 432fd106489424805eda3b9c9470bb4437c0ae7be2fb285b4da9529a8c04ca4d
     dependencies:
@@ -176,9 +361,9 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_abi_storage
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_box_calls:
-    component_hash: 0d984e09b33a115139d8501b34dc0b722e19f83b96e4f92fc127d9be7d1aa04e
+    component_hash: 9f360cee296f13eb812be038939e3dd531aa55ef254125b377b0bf87b4cc0f21
     dependencies:
     - name: idf
       version: '>=5.4.2'
@@ -186,9 +371,9 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_box_calls
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_box_libc:
-    component_hash: c033b814e9193c358effaba950494cce2cb2481dd91e0bd83314bb0a2605da9e
+    component_hash: 45267f0ea650326633360cd5f6ade1eb759941ba866358d20d6af288c3c3b032
     dependencies:
     - name: idf
       version: '>=5.4.2'
@@ -196,7 +381,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_box_libc
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_drivers:
     component_hash: 0ea1b8e14ad71051f4bdd7e12c1a74e01ccca79d0c45543664b549d4064dc8dc
     dependencies:
@@ -210,7 +395,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_drivers
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_graphics_handler:
     component_hash: a901c3fcbb63d4a8de2a346a80a9fee0891380cd527ea0b0d66c0ed11cf1118f
     dependencies:
@@ -226,7 +411,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_graphics_handler
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_keyboard:
     component_hash: 0a38f8108a0c659209485b1f5b84bb307d6435974c1a191951097382990041d7
     dependencies:
@@ -236,7 +421,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_keyboard
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_launcher:
     component_hash: 437fdf38d444f259522e81e06cb2f92fa62f9fe1c361a9bb0f2ad0d539a3b467
     dependencies:
@@ -246,7 +431,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_launcher
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_libversions:
     component_hash: 1bee19d877123d0267c33b54ff2ca5dbc6a7988bc35700ab77e9b6e8dd3628ad
     dependencies:
@@ -256,7 +441,38 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_libversions
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
+  feckless_netform:
+    component_hash: 4e061036e4b20343e9ae7bf4884679ec29dd1d2f8f8658156323479c2944eeeb
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_netform
+      type: git
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
+  feckless_network_handler:
+    component_hash: ac33c9bf60d89a97eb44a88ec362f9b89c080862f0fcd3998c1ee254e0ace247
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    - name: espressif/esp_wifi_remote
+      version: '*'
+    - name: espressif/esp_hosted
+      version: '>=3.0.2'
+    - git: https://github.com/Sudrien/esp_usbh_asix.git
+      name: esp_usbh_asix
+      version: v0.1.0
+    - name: espressif/iot_usbh_ecm
+      version: '*'
+    - name: espressif/mdns
+      version: '>=1.8.0'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_network_handler
+      type: git
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_nvs_handler:
     component_hash: e27af6e253fece96a48948a565e92adbbbe35931d2448f54627f1ad6c238f69d
     dependencies:
@@ -266,9 +482,9 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_nvs_handler
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_storage_handler:
-    component_hash: e7b870b849316dd7d93fd7282a1eb0a0b77c96451a7b7d3087d48cf229c618d9
+    component_hash: 8a5dcc18ac5cda122fda327768888cef1ae9c1bfa6b7e6c76ad9e6ebc7bc6eaf
     dependencies:
     - name: idf
       version: '>=5.4.2'
@@ -276,7 +492,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_storage_handler
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   feckless_umode:
     component_hash: 43c91a7911f59206646a2c5f8f230abe2661712b830cdecb81a31df493af3780
     dependencies:
@@ -288,7 +504,7 @@ dependencies:
       git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
       path: components/feckless_umode
       type: git
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   idf:
     source:
       type: idf
@@ -312,7 +528,7 @@ dependencies:
     - esp32h4
     - esp32s31
     - linux
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
   usb_host_uac:
     component_hash: d17b36e872e59d2d8dbb9e996af08540be8b0bc224e6bab047eec5814ead5804
     dependencies:
@@ -334,10 +550,12 @@ dependencies:
     - esp32p4
     - esp32h4
     - linux
-    version: 9c7af3f404ed974cc890a87c2e1f0267eff01ce4
+    version: 2697c673486a75273fe719a918b5d879b5f46a43
 direct_dependencies:
+- espressif/esp_hosted
 - fatfs
 - feckless_abi
+- feckless_abi_network
 - feckless_abi_nvs
 - feckless_abi_storage
 - feckless_box_calls
@@ -347,12 +565,14 @@ direct_dependencies:
 - feckless_keyboard
 - feckless_launcher
 - feckless_libversions
+- feckless_netform
+- feckless_network_handler
 - feckless_nvs_handler
 - feckless_storage_handler
 - feckless_umode
 - idf
 - usb_host_msc
 - usb_host_uac
-manifest_hash: 08bd8a07d3d3469710ee1ad56bc053b14c874fe4d8dc465ba06958bbc0dbfdd6
+manifest_hash: a9cb58790289c262d918426bce1daf84a6346dc5005f5d25f549b0f1fa9d44f3
 target: esp32p4
 version: 3.0.0
