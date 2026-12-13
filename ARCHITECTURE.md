@@ -944,6 +944,20 @@ blue screen during a long dictionary open.
   and this one is clean at -Og, -O2 and -Os, as are `kiwix.c` and
   `main.c` (against host stand-ins). *Not checked:* the firmware's build.
 
+- **0040 A 3 MB factory slot.** With 0038's network the standalone
+  image is 2,316,912 bytes and the bootloader refused it: "Image length
+  2316912 doesn't fit in partition length 2097152", then no bootable app.
+  `partitions.csv`'s factory slot is 3 MB, the megabyte taken from app2
+  (now 0x310000, 3 MB, as Errant's slots). nvs, otadata, ffat and coredump
+  are where every Tab5 program keeps them, so saved networks and the FAT
+  partition survive the change. This table is on the board only while
+  Spurious is flashed standalone; Avoidant flashes its own and installs
+  Spurious into its 4 MB app2. `feckless_launcher` finds the factory slot
+  by subtype and app2 by name, so "Exit to launcher" reads it as before.
+  *Checked:* the offsets: each slot 64 KB-aligned, none overlapping, ffat
+  still at 0x610000. *Not checked:* a flash and boot -- `idf.py flash`
+  writes the new table with it (a `merge-bin` image does too).
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

@@ -2,10 +2,18 @@
 # Tab5 projects' app3M_fat9M_16MB ffat and coredump at their offsets.
 # Standalone, this app is factory; installed by Avoidant, it is app2.
 #
+# 0040: factory 3 MB, not Avoidant's 2 MB. With the network (0038) the
+# standalone image is 2.2 MB, and the bootloader refused it ("Image length
+# 2316912 doesn't fit in partition length 2097152"). The 1 MB comes out of
+# app2, which then starts at 0x310000 and is 3 MB, as Errant's app slots
+# are. nvs, ffat and coredump stay where every Tab5 program has them. This
+# table is only on the board while Spurious is flashed standalone;
+# Avoidant flashes its own, and installs Spurious into its own app2 (4 MB).
+#
 # Name,   Type, SubType, Offset,   Size,     Flags
 nvs,      data, nvs,      0x9000,   0x5000,
 otadata,  data, ota,      0xe000,   0x2000,
-launcher, app,  factory,  0x10000,  0x200000,
-app2,     app,  ota_0,    0x210000, 0x400000,
+launcher, app,  factory,  0x10000,  0x300000,
+app2,     app,  ota_0,    0x310000, 0x300000,
 ffat,     data, fat,      0x610000, 0x9E0000,
 coredump, data, coredump, 0xFF0000, 0x10000,
