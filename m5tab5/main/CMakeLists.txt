@@ -11,6 +11,7 @@ if(_spurious_elf)
         SRCS "main.c" "stardict.c" "sd_io_fatfs.c" "dmeta.c"
              "i18n.c" "i18n_tab.c" "inflate.c"   # 0031: the screen's languages (tools/i18n.py)
              "dict.c" "zim.c" "zim_text.c"       # 0037: Kiwix's ZIM files, beside StarDict
+             "getdict.c" "kiwix.c"               # 0038: and downloaded from Kiwix's library
         INCLUDE_DIRS "."
         REQUIRES esp_app_format fatfs vfs esp_lcd esp_timer
                  tinfl                       # linked into the ELF
@@ -22,6 +23,8 @@ if(_spurious_elf)
                  feckless_graphics_handler feckless_drivers feckless_storage_handler
                  feckless_box_libc           # u-spurious-0001: linked into the ELF
                  feckless_launcher           # 0028: linked into the ELF
+                 feckless_abi_network feckless_network_handler   # 0038: the launcher's network
+                 feckless_netform            # 0038: Wi-Fi typed on the screen; linked into the ELF
     )
     # 0037: zim.c without xz (no liblzma in the box): an old xz ZIM is
     # refused at open, with the reason. Kiwix's files are zstd.
@@ -37,6 +40,7 @@ idf_component_register(
                   feckless_umode feckless_box_calls   # u-spurious-0001: the box
                   feckless_graphics_handler   # u-spurious-0006: the panel first
                   feckless_launcher   # 0028: the way back, when the reader asks
+                  feckless_abi_network feckless_network_handler   # 0038: the network, for the box
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)

@@ -6,56 +6,136 @@
 
 ja:
   singular:
-    # main.c
+    # getdict.c
+    "%d.%d Mbit/s": "%d.%d Mbit/s"
+    # getdict.c
+    "%d.%d Mbit/s, about %d min left": "%d.%d Mbit/s、残り約%d分"
+    # getdict.c
+    "%s of %s": "%s / %s"
+    # getdict.c
+    "%s of it is on the card from before; Resume carries on from there.": "以前の %s がカードにあります。「再開」でそこから続けます。"
+    # getdict.c
+    "A large file takes a long time: about an hour for a gigabyte. It can be paused, and carries on after a restart.": "大きなファイルは時間がかかります（1 GB で約1時間）。一時停止でき、再起動後も続きから再開します。"
+    # getdict.c
+    "Add a network": "ネットワーク追加"
+    # getdict.c, main.c
     "Back": "戻る"
+    # getdict.c
+    "Cancel": "キャンセル"
     # main.c
     "Cannot open it": "開けません"
     # main.c
     "Choose a dictionary": "辞書を選ぶ"
     # main.c
     "Dictionaries": "辞書"
-    # main.c
+    # getdict.c, main.c
     "Down": "下へ"
+    # getdict.c
+    "Download": "ダウンロード"
+    # main.c
+    "Download a dictionary": "辞書をダウンロード"
+    # getdict.c, main.c
+    "Download dictionaries": "辞書のダウンロード"
+    # getdict.c
+    "Downloaded": "ダウンロード完了"
+    # getdict.c
+    "Downloading": "ダウンロード中"
     # main.c
     "Exit to launcher": "ランチャーに戻る"
+    # getdict.c
+    "It could not start: %s.": "開始できませんでした: %s。"
+    # getdict.c
+    "It is in the dict folder, with the other dictionaries.": "dict フォルダに、他の辞書と一緒にあります。"
+    # getdict.c
+    "It is larger than 4 GB, which a FAT32 card cannot hold in one file. A card or USB drive formatted exFAT can.": "4 GB を超えています。FAT32 のカードには1ファイルとして保存できません。exFAT でフォーマットしたカードや USB ドライブなら保存できます。"
+    # getdict.c
+    "It is on the card already.": "すでにカードにあります。"
+    # getdict.c
+    "Joining a saved Wi-Fi network…": "保存済みの Wi-Fi に接続中…"
     # main.c
     "Language": "言語"
+    # getdict.c
+    "Language: %s": "言語: %s"
     # main.c
     "Libraries": "ライブラリ"
     # main.c
     "Looking for dictionaries": "辞書を探しています"
+    # getdict.c
+    "Made: %s": "作成日: %s"
+    # getdict.c
+    "No Wi-Fi network is saved. Add one to download dictionaries from Kiwix's library.": "保存された Wi-Fi ネットワークがありません。Kiwix のライブラリから辞書をダウンロードするには追加してください。"
     # main.c
     "No dictionary": "辞書がありません"
     # main.c
     "None found on the card or the drive.": "カードにもドライブにもありません。"
+    # getdict.c
+    "None of the %d files matches.": "%d 件のファイルに一致するものはありません。"
+    # getdict.c
+    "None of the saved Wi-Fi networks answered. Add one, or move closer to one.": "保存済みの Wi-Fi ネットワークが応答しません。追加するか、近くに移動してください。"
     # main.c
     "Not enough memory": "メモリが足りません"
     # main.c
     "Nothing sounds like that.": "似た発音の語はありません。"
+    # getdict.c
+    "Open it": "開く"
     # main.c
     "Opening": "開いています"
+    # getdict.c
+    "Pause": "一時停止"
+    # getdict.c
+    "Paused. What is on the card is kept; Resume carries on from it, now or another day.": "一時停止中。ダウンロード済みの部分はカードに残ります。「再開」で、今でも後日でも続きから再開できます。"
     # main.c
     "Put a Kiwix .zim file, or a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\nSounds like needs a StarDict dictionary: tools/zim2stardict.py makes one from a Kiwix Wiktionary .zim.": "Kiwix の .zim ファイルか、StarDict の辞書（.ifo、.idx と .dict または .dict.dz）を、microSD カードか USB ドライブの dict というフォルダか、その中のフォルダに入れてください。\n\n「似た発音」には StarDict の辞書が必要です。tools/zim2stardict.py で Kiwix の Wiktionary の .zim から作れます。"
+    # getdict.c
+    "Reading the library's list…": "ライブラリの一覧を読み込み中…"
+    # getdict.c
+    "Refresh": "更新"
+    # getdict.c
+    "Resume": "再開"
     # main.c
     "Settings": "設定"
+    # getdict.c
+    "Size: %s": "サイズ: %s"
     # main.c
     "Sounds like": "似た発音"
+    # getdict.c
+    "Starting Wi-Fi…": "Wi-Fi を起動中…"
+    # getdict.c
+    "Stopped: %s. What is on the card is kept; Resume carries on from it.": "停止しました: %s。ダウンロード済みの部分はカードに残ります。「再開」で続きから再開します。"
+    # getdict.c
+    "Tap again to delete it": "もう一度タップで削除"
+    # getdict.c
+    "The library's list could not be read.": "ライブラリの一覧を読み込めませんでした。"
+    # getdict.c
+    "There is no microSD card or USB drive to put it on.": "保存先の microSD カードや USB ドライブがありません。"
     # main.c
     "There is not enough memory for the sounds-like keys of a dictionary this size.": "この大きさの辞書の発音キーを作るにはメモリが足りません。"
+    # getdict.c
+    "There is not room for it: %s free, %s needed.": "空き容量が足りません: 空き %s、必要 %s。"
     # main.c
     "This definition could not be read.": "この定義は読めませんでした。"
-    # main.c
+    # getdict.c
+    "To: %s, %s free": "保存先: %s（空き %s）"
+    # getdict.c, main.c
     "Up": "上へ"
+    # getdict.c
+    "Wi-Fi": "Wi-Fi"
+    # getdict.c
+    "Wikipedia": "ウィキペディア"
+    # getdict.c
+    "Wiktionary": "ウィクショナリー"
     # main.c
     "Words that sound like what you type, for one you can say but not spell.": "入力したものと発音が似た語。言えるけれど綴れない語のために。"
     # main.c
     "Working out how words sound": "発音を計算しています"
-    # main.c
+    # getdict.c, main.c
     "clear": "消去"
     # main.c
     "off": "オフ"
     # main.c
     "on": "オン"
-    # main.c
+    # getdict.c
+    "on the card": "カードにあり"
+    # getdict.c, main.c
     "space": "スペース"
   plural:

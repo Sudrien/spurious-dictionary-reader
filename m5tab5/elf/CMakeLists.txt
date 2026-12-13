@@ -67,7 +67,8 @@ project(spurious_reader)
 # older miniz cannot bind its symbols (components/tinfl, 0011), and
 # zstd's decoder, renamed likewise, for ZIM files (components/zstd, 0036).
 set(ELF_COMPONENTS tinfl zstd feckless_keyboard
-    feckless_launcher)   # 0028: the settings' way back (feckless 9023)
+    feckless_launcher    # 0028: the settings' way back (feckless 9023)
+    feckless_netform)    # 0038: Wi-Fi typed on the screen (feckless 9035)
 # u-spurious-0001: for a box (feckless-libs' umode branch): the pure part of
 # libc linked into the ELF, and a check that it imports none of it.
 feckless_abi_box_elf(spurious_reader)

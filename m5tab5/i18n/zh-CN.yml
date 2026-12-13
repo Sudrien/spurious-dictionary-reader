@@ -6,56 +6,136 @@
 
 zh-CN:
   singular:
-    # main.c
+    # getdict.c
+    "%d.%d Mbit/s": "%d.%d Mbit/s"
+    # getdict.c
+    "%d.%d Mbit/s, about %d min left": "%d.%d Mbit/s，约剩 %d 分钟"
+    # getdict.c
+    "%s of %s": "%s / %s"
+    # getdict.c
+    "%s of it is on the card from before; Resume carries on from there.": "卡上已有之前下载的 %s；“继续”会从那里接着下载。"
+    # getdict.c
+    "A large file takes a long time: about an hour for a gigabyte. It can be paused, and carries on after a restart.": "大文件需要很长时间：每 GB 约一小时。可以暂停，重启后也会接着下载。"
+    # getdict.c
+    "Add a network": "添加网络"
+    # getdict.c, main.c
     "Back": "返回"
+    # getdict.c
+    "Cancel": "取消"
     # main.c
     "Cannot open it": "无法打开"
     # main.c
     "Choose a dictionary": "选择词典"
     # main.c
     "Dictionaries": "词典"
-    # main.c
+    # getdict.c, main.c
     "Down": "下"
+    # getdict.c
+    "Download": "下载"
+    # main.c
+    "Download a dictionary": "下载词典"
+    # getdict.c, main.c
+    "Download dictionaries": "下载词典"
+    # getdict.c
+    "Downloaded": "已下载"
+    # getdict.c
+    "Downloading": "正在下载"
     # main.c
     "Exit to launcher": "返回启动器"
+    # getdict.c
+    "It could not start: %s.": "无法开始：%s。"
+    # getdict.c
+    "It is in the dict folder, with the other dictionaries.": "它在 dict 文件夹里，和其他词典放在一起。"
+    # getdict.c
+    "It is larger than 4 GB, which a FAT32 card cannot hold in one file. A card or USB drive formatted exFAT can.": "它超过 4 GB，FAT32 卡无法存放这么大的单个文件。格式化为 exFAT 的卡或 U 盘可以。"
+    # getdict.c
+    "It is on the card already.": "卡上已经有了。"
+    # getdict.c
+    "Joining a saved Wi-Fi network…": "正在连接已保存的 Wi-Fi…"
     # main.c
     "Language": "语言"
+    # getdict.c
+    "Language: %s": "语言：%s"
     # main.c
     "Libraries": "库"
     # main.c
     "Looking for dictionaries": "正在查找词典"
+    # getdict.c
+    "Made: %s": "日期：%s"
+    # getdict.c
+    "No Wi-Fi network is saved. Add one to download dictionaries from Kiwix's library.": "没有保存的 Wi-Fi 网络。添加一个，即可从 Kiwix 资料库下载词典。"
     # main.c
     "No dictionary": "没有词典"
     # main.c
     "None found on the card or the drive.": "存储卡和 U 盘上都没有找到。"
+    # getdict.c
+    "None of the %d files matches.": "%d 个文件中没有匹配的。"
+    # getdict.c
+    "None of the saved Wi-Fi networks answered. Add one, or move closer to one.": "已保存的 Wi-Fi 网络都没有响应。请添加一个，或靠近其中一个。"
     # main.c
     "Not enough memory": "内存不足"
     # main.c
     "Nothing sounds like that.": "没有读音相近的词。"
+    # getdict.c
+    "Open it": "打开"
     # main.c
     "Opening": "正在打开"
+    # getdict.c
+    "Pause": "暂停"
+    # getdict.c
+    "Paused. What is on the card is kept; Resume carries on from it, now or another day.": "已暂停。卡上已下载的部分会保留；“继续”可以现在或改天接着下载。"
     # main.c
     "Put a Kiwix .zim file, or a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\nSounds like needs a StarDict dictionary: tools/zim2stardict.py makes one from a Kiwix Wiktionary .zim.": "把 Kiwix 的 .zim 文件，或 StarDict 词典（它的 .ifo、.idx 和 .dict 或 .dict.dz），放进 microSD 卡或 U 盘上名为 dict 的文件夹，或其中的子文件夹。\n\n“读音相近”需要 StarDict 词典：tools/zim2stardict.py 可以从 Kiwix 的 Wiktionary .zim 生成一本。"
+    # getdict.c
+    "Reading the library's list…": "正在读取资料库列表…"
+    # getdict.c
+    "Refresh": "刷新"
+    # getdict.c
+    "Resume": "继续"
     # main.c
     "Settings": "设置"
+    # getdict.c
+    "Size: %s": "大小：%s"
     # main.c
     "Sounds like": "读音相近"
+    # getdict.c
+    "Starting Wi-Fi…": "正在启动 Wi-Fi…"
+    # getdict.c
+    "Stopped: %s. What is on the card is kept; Resume carries on from it.": "已停止：%s。卡上已下载的部分会保留；“继续”会接着下载。"
+    # getdict.c
+    "Tap again to delete it": "再点一次即删除"
+    # getdict.c
+    "The library's list could not be read.": "无法读取资料库列表。"
+    # getdict.c
+    "There is no microSD card or USB drive to put it on.": "没有可以存放的 microSD 卡或 U 盘。"
     # main.c
     "There is not enough memory for the sounds-like keys of a dictionary this size.": "内存不足，无法为这么大的词典计算读音键。"
+    # getdict.c
+    "There is not room for it: %s free, %s needed.": "空间不足：可用 %s，需要 %s。"
     # main.c
     "This definition could not be read.": "无法读取这条释义。"
-    # main.c
+    # getdict.c
+    "To: %s, %s free": "保存到：%s，可用 %s"
+    # getdict.c, main.c
     "Up": "上"
+    # getdict.c
+    "Wi-Fi": "Wi-Fi"
+    # getdict.c
+    "Wikipedia": "维基百科"
+    # getdict.c
+    "Wiktionary": "维基词典"
     # main.c
     "Words that sound like what you type, for one you can say but not spell.": "列出与输入读音相近的词，用于会说却不会拼的词。"
     # main.c
     "Working out how words sound": "正在计算词的读音"
-    # main.c
+    # getdict.c, main.c
     "clear": "清除"
     # main.c
     "off": "关"
     # main.c
     "on": "开"
-    # main.c
+    # getdict.c
+    "on the card": "已在卡上"
+    # getdict.c, main.c
     "space": "空格"
   plural:

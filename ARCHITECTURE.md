@@ -878,6 +878,64 @@ blue screen during a long dictionary open.
   session, so the firmware's build is the first; a ZIM on a Tab5: speed
   of a search and a page from the card, and whether Ark12 has IPA.
 
+- **0038 Dictionaries downloaded on the Tab5.** From Kiwix's library,
+  on the device, no phone: the user's "on screen like errant, no phone".
+  The 0037 notes are answered: a search and a page are fast enough on the
+  card, and Ark12 has IPA (feckless-libs 8015).
+  `main/getdict.c` is four screens in the reader's own manner, each a
+  loop over `wait_tap()`. *Network*: no network yet -- the radio coming
+  up, a saved one joining, or *Add a network*, which is feckless-libs'
+  `feckless_netform` (9035, Defeatist's form lifted) over the whole
+  screen in the reader's colours and language. *List*: Wiktionary or
+  Wikipedia from the library's OPDS feed, two lines an entry (title and
+  size or "on the card"; name, flavour, date), the keyboard filtering by
+  every typed word in the title, name, flavour or language, starting
+  with the screen language's ISO 639-3 code ("eng"); *Refresh* fetches
+  the feed again. *Detail*: the file, its size, language and date, the
+  folder and its free space, and *Download* or *Resume* -- refused, with
+  the reason, when it is on the card already, when it will not fit (a
+  megabyte spare), or when it is past 4 GB and the volume is not exFAT,
+  from feckless-libs' new `storage_space()` (9036). *Progress*: bytes,
+  a bar, the rate and the minutes left, *Pause*, *Cancel* (twice: it
+  deletes), and on a pause or a failure *Back* and *Resume*; done,
+  *Open it*. The download is `feckless_fetch` with three connections
+  (`CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM`, as Defeatist), into
+  `dict/.kiwix/<file>.part`, renamed to `dict/<file>` once whole and its
+  first four bytes are a ZIM's; the reader's scan skips dot names, so
+  half a file is never listed. The feed is fetched the same way to
+  `dict/.kiwix/<category>.xml` and read in 32 KB windows by
+  `main/kiwix.c` -- the CardputerZero's `kiwix_catalog.cpp` in C, with no
+  ctype or snprintf. The card if there is one, else the drive.
+  The radio is on only while these screens are open: the reader's
+  `wifi_enabled` hook answers that, NTP is not asked for, and leaving
+  asks for the radio off. The settings have *Download dictionaries*
+  under the dictionaries, and "No dictionary" has *Download a
+  dictionary*; one opened from either is opened at once.
+  `main/ui.h` holds the layout and colours `main.c` had, and declares the
+  six drawing and touch helpers both files use.
+  `standalone.c` starts the network as Errant's does
+  (`feckless_net_start()`, the board's shared saved networks, the old
+  "defeatist" list moved once); the ELF requires the network section
+  and links `feckless_netform`; the manifest adds `feckless_abi_network`,
+  `feckless_network_handler`, `feckless_netform` and esp_hosted below
+  3.1.0; `sdkconfig.defaults` takes Errant's network settings. 40 new
+  strings in seven languages (`i18n.py extract`, translated, `compile`,
+  `check`). `test/kiwix` reads a feed made from libkiwix's own entry
+  template, whole and in every window size; the CardputerZero's CI runs
+  it.
+  Needs feckless-libs 9035 and 9036 pushed, and the lock updated: an ELF
+  built with this imports `storage_space`, which an older launcher does
+  not answer.
+  *Checked:* `kiwixcheck` (142 checks) and the i18n and scrollbar tests,
+  under ASan and UBSan; `getdict.c` and `kiwix.c` compiled with -Wall
+  -Wextra against the feckless headers and host stand-ins, clean, and
+  `main.c` with no new warning; every name `getdict.c` imports is in the
+  box's answers or in-app (`feckless_net_started()` is neither, so it is
+  not called). *Not checked:* an ESP-IDF build (none in the session); any
+  of it on a Tab5 -- the radio, the form, the feed's real size (the
+  Wikipedia list may be thousands of entries; the list grows in PSRAM
+  by doubling), a mirror's redirects, three connections in a box.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

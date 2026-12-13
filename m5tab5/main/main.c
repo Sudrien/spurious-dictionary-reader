@@ -35,6 +35,7 @@
 #include "feckless_abi.h"            /* 0018 */
 #include "feckless_abi_storage.h"
 #include "feckless_abi_nvs.h"        /* 0031: the language, kept */
+#include "feckless_abi_network.h"    /* 0038: dictionaries downloaded */
 #include "feckless_box.h"            /* u-spurious-0001 */
 #include "feckless_launcher.h"       /* 0028 */
 #include "freertos/FreeRTOS.h"
@@ -53,44 +54,21 @@
 #include "nvs_handler.h"          /* 0031 */
 #include "dict.h"
 #include "stardict.h"       /* sd_has_prefix() */
+#include "getdict.h"            /* 0038: dictionaries from Kiwix */
+#include "ui.h"                 /* 0038 */
 #include "libversions.h"         /* 0024: generated, feckless_libversions() in elf/ */
 
 static const char *TAG = "spurious";
 
 #define BRIGHTNESS  60
 
-/* Layout, portrait 720 x 1280. */
-#define W           LCD_H_RES
-#define H           LCD_V_RES
-#define PAD         24
-#define SCALE       3                   /* interface text */
-#define DSCALE      2                   /* definitions */
-#define TEXT_H      GFX_GLYPH_H(SCALE)
-#define DTEXT_H     GFX_GLYPH_H(DSCALE)
-#define HEAD_H      150
-#define ROW_H       76
-#define KEY_H       88
-#define KB_Y        (H - (KBD_ROWS + 1) * KEY_H)   /* 0023: the keyboard, and our row */
-#define ROWS        ((KB_Y - HEAD_H) / ROW_H)
-#define FOOT_H      120
-#define DLINE       (DTEXT_H + 10)
-#define DROWS       ((H - HEAD_H - FOOT_H - 20) / DLINE)
-
-#define C_BG        RGB(16, 18, 24)
-#define C_HEAD      RGB(32, 36, 48)
-#define C_TEXT      RGB(235, 235, 235)
-#define C_DIM       RGB(140, 145, 160)
-#define C_HIT       RGB(255, 210, 120)
-#define C_RULE      RGB(44, 48, 60)
-#define C_KEY       RGB(52, 58, 76)
-#define C_HIT_KEY   RGB(120, 96, 40)
-#define C_BAD       RGB(220, 90, 80)
+/* Layout and colours: ui.h (0038, shared with getdict.c). */
 
 /* ---- touch, polled ------------------------------------------------------ */
 
 /* Wait up to ms for a finger to touch and lift; the tap is where it
  * touched. False on timeout, so a caller can check the volumes between. */
-static bool wait_tap(int *x, int *y, int ms)
+bool wait_tap(int *x, int *y, int ms)
 {
     int64_t until = esp_timer_get_time() + (int64_t)ms * 1000;
     bool down = false;
@@ -106,9 +84,9 @@ static bool wait_tap(int *x, int *y, int ms)
 
 /* ---- drawing ------------------------------------------------------------ */
 
-static void show(void) { gfx_blit(0, H); }
+void show(void) { gfx_blit(0, H); }
 
-static void key(int x, int y, int w, int h, const char *label, uint16_t bg)
+void key(int x, int y, int w, int h, const char *label, uint16_t bg)
 {
     gfx_fill_rect(x + 2, y + 2, w - 4, h - 4, bg);
     int tw = gfx_text_w(label, SCALE);
@@ -116,19 +94,19 @@ static void key(int x, int y, int w, int h, const char *label, uint16_t bg)
 }
 
 /* 0021: its text w wide, so the search screen can keep the gear clear. */
-static void header_w(const char *small, const char *big, int w)
+void header_w(const char *small, const char *big, int w)
 {
     gfx_fill_rect(0, 0, W, HEAD_H, C_HEAD);
     if (small) gfx_draw_text(PAD, 20, small, DSCALE, w, C_DIM);
     if (big) gfx_draw_text(PAD, 20 + DTEXT_H + 20, big, SCALE, w, C_TEXT);
 }
 
-static void header(const char *small, const char *big)
+void header(const char *small, const char *big)
 {
     header_w(small, big, W - 2 * PAD);
 }
 
-static void message(const char *title, const char *body, uint16_t c)
+void message(const char *title, const char *body, uint16_t c)
 {
     gfx_fill_rect(0, 0, W, H, C_BG);
     header(same("Spurious"), title);
@@ -322,7 +300,16 @@ static const char *pick(void)
                       "USB drive, or in a folder inside it.\n\n"
                       "Sounds like needs a StarDict dictionary: tools/zim2stardict.py makes "
                       "one from a Kiwix Wiktionary .zim."), C_TEXT);
-            while (storage_generation() == gen) vTaskDelay(pdMS_TO_TICKS(250));
+            /* 0038: or download one, from Kiwix's library */
+            key(0, H - FOOT_H, W, FOOT_H, _("Download a dictionary"), C_GO);
+            show();
+            int x, y;
+            static char got[PATH_LEN];
+            while (storage_generation() == gen) {
+                if (!wait_tap(&x, &y, 250) || y < H - FOOT_H) continue;
+                if (getdict_run(got, sizeof got)) return got;
+                break;              /* drawn again, with whatever arrived */
+            }
             continue;
         }
         gfx_fill_rect(0, 0, W, H, C_BG);
@@ -568,7 +555,8 @@ static int set_lang_y(void)  { return SET_ROW + SET_NOTE; }                 /* i
 static int set_lang_end(void) { return set_lang_y() + SET_TITLE + LANG_ROWS * ROW_H; }
 static int lang_col_w(void)  { return (SET_RIGHT - SET_LEFT) / LANG_COLS; }
 static int set_dicts_y(void) { return set_lang_end() + SET_TITLE; }
-static int set_libs_y(void)  { return set_dicts_y() + (ndicts ? ndicts : 1) * ROW_H; }  /* one for "None found" */
+static int set_get_y(void)   { return set_dicts_y() + (ndicts ? ndicts : 1) * ROW_H; }  /* one for "None found" */
+static int set_libs_y(void)  { return set_get_y() + ROW_H + 24; }   /* 0038: Download dictionaries */
 
 static int set_h(void)
 {
@@ -617,6 +605,9 @@ static void draw_settings(int oy, bool sounds)
     if (!ndicts)
         gfx_draw_text(SET_LEFT, oy + set_dicts_y() + (ROW_H - DTEXT_H) / 2,
                       _("None found on the card or the drive."), DSCALE, SET_RIGHT - SET_LEFT, C_DIM);
+
+    /* 0038: more, from Kiwix's library */
+    key(SET_LEFT - 2, oy + set_get_y() + 12, SET_RIGHT - SET_LEFT, ROW_H, _("Download dictionaries"), C_KEY);
 
     lib_columns();
     y = oy + set_libs_y();
@@ -708,7 +699,17 @@ static int settings(dict_t *d, storage_id_t vol, bool *sounds)
             const int i = ((cy - set_lang_y() - SET_TITLE) / ROW_H) * LANG_COLS +
                           (col < LANG_COLS ? col : LANG_COLS - 1);
             if (i < I18N_LANG_COUNT) lang_set((i18n_lang_t)i);
-        } else if (cy >= set_dicts_y() && cy < set_libs_y()) {
+        } else if (cy >= set_get_y() + 12 && cy < set_get_y() + 12 + ROW_H) {
+            /* 0038: a dictionary downloaded, opened if asked */
+            if (getdict_run(s_chosen, sizeof s_chosen)) {
+                ESP_LOGI(TAG, "changing to %s", base(s_chosen));
+                result = SET_CHOSEN;
+                break;
+            }
+            s_chosen[0] = 0;
+            scan();
+            if (!storage_present(vol)) { result = SET_GONE; goto out; }
+        } else if (cy >= set_dicts_y() && cy < set_get_y()) {
             int i = (cy - set_dicts_y()) / ROW_H;
             if (i < ndicts && strcmp(dicts[i], s_open_path)) {
                 snprintf(s_chosen, sizeof s_chosen, "%s", dicts[i]);
@@ -885,6 +886,7 @@ void app_main(void)
      * standalone.c run it in one. */
     feckless_abi_require_box();
     feckless_abi_require_nvs();         /* 0031: the language, kept */
+    feckless_abi_require_network();     /* 0038: dictionaries downloaded */
 
     /* Which build this is: the version is the tag or ref CI wrote to
      * version.txt, else git describe. */
@@ -897,6 +899,9 @@ void app_main(void)
     i18n_init();
     uint8_t lang = 0;
     if (nvsh_get_u8(LANG_NS, LANG_KEY, &lang) == ESP_OK) i18n_set_lang((i18n_lang_t)lang);
+
+    /* 0038: the radio only while the download screens want it */
+    getdict_net_init();
 
     ESP_ERROR_CHECK(tab5io_init());     /* bus, expanders, LCD_RST/TP_RST released */
     esp_lcd_panel_handle_t panel;

@@ -22,6 +22,8 @@ on:
       - 'm5tab5/main/zim*'
       - 'm5tab5/main/dict.*'
       - 'm5tab5/test/dict/**'
+      - 'm5tab5/main/kiwix.*'
+      - 'm5tab5/test/kiwix/**'
       - 'm5tab5/main/dmeta.*'
       - 'm5tab5/main/sd_io.h'
       - 'm5tab5/components/tinfl/**'
@@ -131,6 +133,9 @@ jobs:
           ! grep -q 'Sanitizer\|runtime error' <<< "$out"
           ! ../m5tab5/test/dict/dictcheck /tmp/zts/data/withns/small.zim Main > /tmp/out.txt
           grep -q 'compressed with xz' /tmp/out.txt
+          # 0038: the Tab5's reading of Kiwix's library feed, whole and in
+          # every window size, under ASan and UBSan.
+          make -C ../m5tab5/test/kiwix run
 
   package:
     name: arm64 package (CardputerZero BSP)

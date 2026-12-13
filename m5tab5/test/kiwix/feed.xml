@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:dc="http://purl.org/dc/terms/"
+      xmlns:opds="https://specs.opds.io/opds-1.2"
+      xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <id>9f1d2c3e-0000-4000-8000-000000000000</id>
+  <link rel="self"
+        href="/catalog/v2/entries?category=wiktionary&amp;count=-1"
+        type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <title>Filtered Entries (category=wiktionary&amp;count=-1)</title>
+  <updated>2026-12-12T10:00:00Z</updated>
+  <totalResults>3</totalResults>
+  <entry>
+    <id>urn:uuid:11111111-2222-3333-4444-555555555555</id>
+    <title>Wiktionary</title>
+    <updated>2026-10-05T00:00:00Z</updated>
+    <summary>The free dictionary</summary>
+    <language>eng</language>
+    <name>wiktionary_en-simple_all</name>
+    <flavour>nopic</flavour>
+    <category>wiktionary</category>
+    <tags>wiktionary;_category:wiktionary;_pictures:no</tags>
+    <articleCount>54668</articleCount>
+    <mediaCount>3</mediaCount>
+    <link rel="http://opds-spec.org/image/thumbnail"
+          href="/catalog/v2/illustration/11111111-2222-3333-4444-555555555555/?size=48"
+          type="image/png;width=48;height=48;scale=1"/>
+    <link type="text/html" href="/content/wiktionary_en-simple_all_nopic_2026-10" />
+    <author>
+      <name>Wiktionary</name>
+    </author>
+    <publisher>
+      <name>openZIM</name>
+    </publisher>
+    <dc:issued>2026-10-01T00:00:00Z</dc:issued>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/wiktionary/wiktionary_en-simple_all_nopic_2026-10.zim.meta4" length="13471744" />
+  </entry>
+  <entry>
+    <id>urn:uuid:66666666-2222-3333-4444-555555555555</id>
+    <title>Wikipedia &quot;Medicine&quot; &amp; Health</title>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <summary>Medical articles</summary>
+    <language>eng,fra</language>
+    <name>wikipedia_en_medicine</name>
+    <flavour>maxi</flavour>
+    <category>wikipedia</category>
+    <author>
+      <name>Wikipedia</name>
+    </author>
+    <dc:issued>2026-11-01T00:00:00Z</dc:issued>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/wikipedia/wikipedia_en_medicine_maxi_2026-11.zim.meta4" length="5123456789" />
+  </entry>
+  <entry>
+    <id>urn:uuid:77777777-2222-3333-4444-555555555555</id>
+    <title>No file</title>
+    <name>nothing</name>
+    <link type="text/html" href="/content/nothing" />
+  </entry>
+</feed>

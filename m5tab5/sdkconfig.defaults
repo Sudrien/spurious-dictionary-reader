@@ -69,3 +69,36 @@ CONFIG_UAC_FREQ_NUM_MAX=8
 # is granted alone. feckless_umode stops the configure if this is on.
 # rm sdkconfig.
 CONFIG_BOOTLOADER_REGION_PROTECTION_ENABLE=n
+
+# 0038: THE NETWORK, for dictionaries downloaded from Kiwix's library --
+# Errant Moving Map's settings, each for the reason its sdkconfig.defaults
+# gives. rm sdkconfig.
+#
+# wifi.c powers the C6 through the expander and starts esp_hosted itself;
+# the board preset and the C6's EN on GPIO15; its streaming SDIO reads.
+CONFIG_ESP_HOSTED_AUTO_CALL_INIT_BEFORE_APP_MAIN=n
+CONFIG_ESP32P4_TAB5_C6_BOARD=y
+CONFIG_ESP_HOSTED_HOST_RESET_GPIO=15
+CONFIG_ESP_HOSTED_HOST_SDIO_RX_STREAMING_MODE=y
+CONFIG_LWIP_SNTP_MAX_SERVERS=3
+# TLS, lwIP and the transport's buffers out of internal RAM.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_LWIP_L2_TO_L3_COPY=y
+CONFIG_EH_HOST_PORT_DMA_PREFER_SPIRAM=y
+# HTTPS: IDF's certificate bundle, as the network section requires.
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_HARDWARE_ECDSA_SIGN=n
+CONFIG_MBEDTLS_HARDWARE_ECDSA_VERIFY=n
+# The section holds both sides to one configuration (feckless-libs 6004):
+# WebSockets, 16 sockets, the HTTPS server the section's launcher side
+# links, and the client's saved response headers (u-feckless-0073), 24
+# for a mirror's long replies.
+CONFIG_HTTPD_WS_SUPPORT=y
+CONFIG_LWIP_MAX_SOCKETS=16
+CONFIG_ESP_HTTPS_SERVER_ENABLE=y
+CONFIG_ESP_HTTP_CLIENT_SAVE_RESPONSE_HEADERS=y
+CONFIG_ESP_HTTP_CLIENT_MAX_SAVED_RESPONSE_HEADERS=24
+# feckless_fetch's extra connections are tasks with PSRAM stacks: three
+# connections, not one (Defeatist measured 3.6 Mbit/s against 1.8).
+CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM=y

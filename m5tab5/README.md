@@ -20,6 +20,15 @@ ZIM to StarDict; `tools/zim2stardict.py` writes them in that shape:
     tools/zim2stardict.py --whole-page --text wiktionary_en-simple_all_nopic_2026-10.zim out/
     cp -r out/wiktionary_en-simple_all_nopic_2026-10 /media/card/dict/
 
+Or download one on the Tab5: *Download a dictionary* when there is
+none, or *Download dictionaries* in the settings. A Wi-Fi network is
+typed on the screen (one saved by another feckless app is known
+already); then Kiwix's Wiktionary and Wikipedia files are listed,
+filtered by what you type -- the screen's language at first, "eng" for
+English. A file goes to `dict/` on the card (or the drive), three
+connections at once, paused and resumed at will, after a restart too;
+one past 4 GB needs an exFAT card. *Open it* opens it when it is done.
+
 At power-on it opens the only dictionary it finds, or lists them. Type
 on the keyboard and the list shows the headwords from there on, those
 that start with what you typed highlighted; a synonym from the `.syn`

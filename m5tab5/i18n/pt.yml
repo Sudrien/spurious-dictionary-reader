@@ -6,56 +6,136 @@
 
 pt:
   singular:
-    # main.c
+    # getdict.c
+    "%d.%d Mbit/s": "%d,%d Mbit/s"
+    # getdict.c
+    "%d.%d Mbit/s, about %d min left": "%d,%d Mbit/s, faltam cerca de %d min"
+    # getdict.c
+    "%s of %s": "%s de %s"
+    # getdict.c
+    "%s of it is on the card from before; Resume carries on from there.": "Já há %s no cartão de antes; Retomar continua a partir daí."
+    # getdict.c
+    "A large file takes a long time: about an hour for a gigabyte. It can be paused, and carries on after a restart.": "Um arquivo grande demora: cerca de uma hora por gigabyte. Pode ser pausado e continua depois de reiniciar."
+    # getdict.c
+    "Add a network": "Adicionar rede"
+    # getdict.c, main.c
     "Back": "Voltar"
+    # getdict.c
+    "Cancel": "Cancelar"
     # main.c
     "Cannot open it": "Não foi possível abrir"
     # main.c
     "Choose a dictionary": "Escolha um dicionário"
     # main.c
     "Dictionaries": "Dicionários"
-    # main.c
+    # getdict.c, main.c
     "Down": "Desce"
+    # getdict.c
+    "Download": "Baixar"
+    # main.c
+    "Download a dictionary": "Baixar um dicionário"
+    # getdict.c, main.c
+    "Download dictionaries": "Baixar dicionários"
+    # getdict.c
+    "Downloaded": "Baixado"
+    # getdict.c
+    "Downloading": "Baixando"
     # main.c
     "Exit to launcher": "Ao launcher"
+    # getdict.c
+    "It could not start: %s.": "Não foi possível começar: %s."
+    # getdict.c
+    "It is in the dict folder, with the other dictionaries.": "Está na pasta dict, com os outros dicionários."
+    # getdict.c
+    "It is larger than 4 GB, which a FAT32 card cannot hold in one file. A card or USB drive formatted exFAT can.": "Tem mais de 4 GB, o que um cartão FAT32 não comporta num só arquivo. Um cartão ou pendrive formatado em exFAT comporta."
+    # getdict.c
+    "It is on the card already.": "Já está no cartão."
+    # getdict.c
+    "Joining a saved Wi-Fi network…": "Conectando a uma rede Wi-Fi salva…"
     # main.c
     "Language": "Idioma"
+    # getdict.c
+    "Language: %s": "Idioma: %s"
     # main.c
     "Libraries": "Bibliotecas"
     # main.c
     "Looking for dictionaries": "Procurando dicionários"
+    # getdict.c
+    "Made: %s": "Data: %s"
+    # getdict.c
+    "No Wi-Fi network is saved. Add one to download dictionaries from Kiwix's library.": "Nenhuma rede Wi-Fi salva. Adicione uma para baixar dicionários da biblioteca do Kiwix."
     # main.c
     "No dictionary": "Nenhum dicionário"
     # main.c
     "None found on the card or the drive.": "Nenhum no cartão nem no pendrive."
+    # getdict.c
+    "None of the %d files matches.": "Nenhum dos %d arquivos corresponde."
+    # getdict.c
+    "None of the saved Wi-Fi networks answered. Add one, or move closer to one.": "Nenhuma das redes Wi-Fi salvas respondeu. Adicione uma ou aproxime-se de uma."
     # main.c
     "Not enough memory": "Memória insuficiente"
     # main.c
     "Nothing sounds like that.": "Nada soa assim."
+    # getdict.c
+    "Open it": "Abrir"
     # main.c
     "Opening": "Abrindo"
+    # getdict.c
+    "Pause": "Pausar"
+    # getdict.c
+    "Paused. What is on the card is kept; Resume carries on from it, now or another day.": "Pausado. O que está no cartão é mantido; Retomar continua dali, agora ou outro dia."
     # main.c
     "Put a Kiwix .zim file, or a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\nSounds like needs a StarDict dictionary: tools/zim2stardict.py makes one from a Kiwix Wiktionary .zim.": "Coloque um arquivo .zim do Kiwix, ou um dicionário StarDict (seu .ifo, .idx e .dict ou .dict.dz), numa pasta chamada dict no cartão microSD ou num pendrive USB, ou numa pasta dentro dela.\n\nSoa como precisa de um dicionário StarDict: tools/zim2stardict.py cria um a partir de um .zim do Wiktionary do Kiwix."
+    # getdict.c
+    "Reading the library's list…": "Lendo a lista da biblioteca…"
+    # getdict.c
+    "Refresh": "Atualizar"
+    # getdict.c
+    "Resume": "Retomar"
     # main.c
     "Settings": "Ajustes"
+    # getdict.c
+    "Size: %s": "Tamanho: %s"
     # main.c
     "Sounds like": "Soa como"
+    # getdict.c
+    "Starting Wi-Fi…": "Iniciando o Wi-Fi…"
+    # getdict.c
+    "Stopped: %s. What is on the card is kept; Resume carries on from it.": "Parado: %s. O que está no cartão é mantido; Retomar continua dali."
+    # getdict.c
+    "Tap again to delete it": "Toque de novo para apagar"
+    # getdict.c
+    "The library's list could not be read.": "Não foi possível ler a lista da biblioteca."
+    # getdict.c
+    "There is no microSD card or USB drive to put it on.": "Não há cartão microSD nem pendrive para salvá-lo."
     # main.c
     "There is not enough memory for the sounds-like keys of a dictionary this size.": "Não há memória suficiente para as chaves de som de um dicionário deste tamanho."
+    # getdict.c
+    "There is not room for it: %s free, %s needed.": "Não há espaço: %s livres, %s necessários."
     # main.c
     "This definition could not be read.": "Não foi possível ler esta definição."
-    # main.c
+    # getdict.c
+    "To: %s, %s free": "Em: %s, %s livres"
+    # getdict.c, main.c
     "Up": "Sobe"
+    # getdict.c
+    "Wi-Fi": "Wi-Fi"
+    # getdict.c
+    "Wikipedia": "Wikipédia"
+    # getdict.c
+    "Wiktionary": "Wikcionário"
     # main.c
     "Words that sound like what you type, for one you can say but not spell.": "Palavras que soam como o que você digita, para uma que sabe dizer mas não escrever."
     # main.c
     "Working out how words sound": "Calculando como as palavras soam"
-    # main.c
+    # getdict.c, main.c
     "clear": "limpa"
     # main.c
     "off": "não"
     # main.c
     "on": "sim"
-    # main.c
+    # getdict.c
+    "on the card": "no cartão"
+    # getdict.c, main.c
     "space": "espaço"
   plural:

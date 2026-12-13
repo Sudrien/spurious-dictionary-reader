@@ -27,6 +27,14 @@
  * check-ins stay, for a launcher that runs the reader on the panel's core.
  * The box is sized after the framebuffer is taken, so the margin is what
  * is left for this firmware: 2 MB, Avoidant's.
+ *
+ * 0038: and the network, as a launcher has it before an app runs
+ * (feckless_net_start(), feckless-libs' 6005), before the port, so USB
+ * Ethernet's class is installed with the rest -- for dictionaries
+ * downloaded from Kiwix. Nothing is powered: the reader asks for the radio
+ * only while its download screens are open. The saved networks are the
+ * board's shared list (nvs_ns NULL), as Errant Moving Map's: one joined
+ * in any of the apps is known here.
  */
 #include <stdint.h>
 
@@ -35,6 +43,7 @@
 #include "feckless_abi.h"
 #include "feckless_box_calls.h"
 #include "feckless_launcher.h"      /* 0028 */
+#include "feckless_net.h"           /* 0038 */
 #include "feckless_umode_idf.h"
 #include "feckless_umode_load.h"
 #include "gfx.h"
@@ -77,6 +86,15 @@ void app_main(void)
         .powered        = usbhost_powered,
     };
     ESP_ERROR_CHECK(storage_init(&usb));
+    /* 0038: the network up to be asked for, before the port */
+    const feckless_net_start_t net = {
+        .exp2                  = tab5io_exp2(),
+        .usb_register_class    = usbhost_register_class,
+        .usb_set_config_select = usbhost_set_config_select,
+        .nvs_ns                = NULL,           /* the board's shared list of saved networks */
+        .migrate_from_ns       = "defeatist",    /* its old place, moved once */
+    };
+    if (feckless_net_start(&net) != ESP_OK) ESP_LOGE("standalone", "the network did not start");
     usbhost_start();
 
     /* u-spurious-0006: the panel, on core 0, before the box is sized. */

@@ -6,56 +6,136 @@
 
 en:
   singular:
-    # main.c
+    # getdict.c
+    "%d.%d Mbit/s": ~
+    # getdict.c
+    "%d.%d Mbit/s, about %d min left": ~
+    # getdict.c
+    "%s of %s": ~
+    # getdict.c
+    "%s of it is on the card from before; Resume carries on from there.": ~
+    # getdict.c
+    "A large file takes a long time: about an hour for a gigabyte. It can be paused, and carries on after a restart.": ~
+    # getdict.c
+    "Add a network": ~
+    # getdict.c, main.c
     "Back": ~
+    # getdict.c
+    "Cancel": ~
     # main.c
     "Cannot open it": ~
     # main.c
     "Choose a dictionary": ~
     # main.c
     "Dictionaries": ~
-    # main.c
+    # getdict.c, main.c
     "Down": ~
+    # getdict.c
+    "Download": ~
+    # main.c
+    "Download a dictionary": ~
+    # getdict.c, main.c
+    "Download dictionaries": ~
+    # getdict.c
+    "Downloaded": ~
+    # getdict.c
+    "Downloading": ~
     # main.c
     "Exit to launcher": ~
+    # getdict.c
+    "It could not start: %s.": ~
+    # getdict.c
+    "It is in the dict folder, with the other dictionaries.": ~
+    # getdict.c
+    "It is larger than 4 GB, which a FAT32 card cannot hold in one file. A card or USB drive formatted exFAT can.": ~
+    # getdict.c
+    "It is on the card already.": ~
+    # getdict.c
+    "Joining a saved Wi-Fi network…": ~
     # main.c
     "Language": ~
+    # getdict.c
+    "Language: %s": ~
     # main.c
     "Libraries": ~
     # main.c
     "Looking for dictionaries": ~
+    # getdict.c
+    "Made: %s": ~
+    # getdict.c
+    "No Wi-Fi network is saved. Add one to download dictionaries from Kiwix's library.": ~
     # main.c
     "No dictionary": ~
     # main.c
     "None found on the card or the drive.": ~
+    # getdict.c
+    "None of the %d files matches.": ~
+    # getdict.c
+    "None of the saved Wi-Fi networks answered. Add one, or move closer to one.": ~
     # main.c
     "Not enough memory": ~
     # main.c
     "Nothing sounds like that.": ~
+    # getdict.c
+    "Open it": ~
     # main.c
     "Opening": ~
+    # getdict.c
+    "Pause": ~
+    # getdict.c
+    "Paused. What is on the card is kept; Resume carries on from it, now or another day.": ~
     # main.c
     "Put a Kiwix .zim file, or a StarDict dictionary -- its .ifo, .idx and .dict or .dict.dz -- in a folder called dict on the microSD card or a USB drive, or in a folder inside it.\n\nSounds like needs a StarDict dictionary: tools/zim2stardict.py makes one from a Kiwix Wiktionary .zim.": ~
+    # getdict.c
+    "Reading the library's list…": ~
+    # getdict.c
+    "Refresh": ~
+    # getdict.c
+    "Resume": ~
     # main.c
     "Settings": ~
+    # getdict.c
+    "Size: %s": ~
     # main.c
     "Sounds like": ~
+    # getdict.c
+    "Starting Wi-Fi…": ~
+    # getdict.c
+    "Stopped: %s. What is on the card is kept; Resume carries on from it.": ~
+    # getdict.c
+    "Tap again to delete it": ~
+    # getdict.c
+    "The library's list could not be read.": ~
+    # getdict.c
+    "There is no microSD card or USB drive to put it on.": ~
     # main.c
     "There is not enough memory for the sounds-like keys of a dictionary this size.": ~
+    # getdict.c
+    "There is not room for it: %s free, %s needed.": ~
     # main.c
     "This definition could not be read.": ~
-    # main.c
+    # getdict.c
+    "To: %s, %s free": ~
+    # getdict.c, main.c
     "Up": ~
+    # getdict.c
+    "Wi-Fi": ~
+    # getdict.c
+    "Wikipedia": ~
+    # getdict.c
+    "Wiktionary": ~
     # main.c
     "Words that sound like what you type, for one you can say but not spell.": ~
     # main.c
     "Working out how words sound": ~
-    # main.c
+    # getdict.c, main.c
     "clear": ~
     # main.c
     "off": ~
     # main.c
     "on": ~
-    # main.c
+    # getdict.c
+    "on the card": ~
+    # getdict.c, main.c
     "space": ~
   plural:

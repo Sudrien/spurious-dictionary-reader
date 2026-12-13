@@ -102,3 +102,27 @@ dependencies:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_launcher
     version: "main"
+
+  # 0038: dictionaries downloaded on the Tab5. The ABI's network section,
+  # which the ELF requires and the .bin links (feckless_net_start(), as
+  # Errant Moving Map's); the network handler, for its headers in the ELF
+  # and the network itself in the .bin -- it brings esp_hosted,
+  # esp_wifi_remote and the USB Ethernet drivers; and feckless_netform
+  # (feckless-libs 9035), Defeatist's Wi-Fi form, linked into the ELF.
+  feckless_abi_network:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_abi_network
+    version: "main"
+  feckless_network_handler:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_network_handler
+    version: "main"
+  feckless_netform:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_netform
+    version: "main"
+  # Below 3.1.0, as Errant's and Defeatist's 8097: 3.1.0 fixes its SDIO
+  # RX staging at 1536 bytes for a co-processor that sends no SDIO_MODE
+  # TLV -- the Tab5's C6 sends none -- and refuses the larger reads it
+  # still streams, losing frames mid-download.
+  espressif/esp_hosted: ">=3.0.7,<3.1.0"
