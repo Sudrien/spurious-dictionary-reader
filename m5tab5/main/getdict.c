@@ -232,9 +232,7 @@ static void add_network(void)
         message(_("Wi-Fi"), _("Starting Wi-Fi…"), C_DIM);
         vTaskDelay(pdMS_TO_TICKS(250));
     }
-    static const char *const codes[I18N_LANG_COUNT] = { "en", "zh-CN", "ja", "es", "pt", "fr", "it" };
-    const i18n_lang_t l = i18n_lang();
-    netform_set_language(l < I18N_LANG_COUNT ? codes[l] : "en");
+    netform_set_language(ui_lang_code());
     static netform_t nf;                        /* about 3 KB: not this stack */
     static const uint16_t colours[10] = { C_BG, C_HEAD, C_KEY, C_KEY, C_TEXT,
                                           C_DIM, C_RULE, C_GO, C_BAD, C_HIT_KEY };
@@ -631,6 +629,11 @@ bool getdict_run(char *path, size_t path_size)
     snprintf(q, sizeof q, "%s", lang3());
     int top = 0;
     bool stale = true;
+    /* 0043: the screen language's layout; Japanese starts on its ABC
+     * page, since the library's names and codes are Latin ("jpn") */
+    s_kb.layout = kbd_layout_for(ui_lang_code());
+    s_kb.symbols = false;
+    s_kb.alt = s_kb.layout == KBD_LAYOUT_JA;
 
     if (vol() == STORAGE_COUNT) {
         message(_("Download dictionaries"), _("There is no microSD card or USB drive to put it on."),
@@ -704,7 +707,7 @@ bool getdict_run(char *path, size_t path_size)
         } else if (y >= KB_Y && y < by) {
             const int k = kbd_hit(&s_kb, x, y);
             if (k == KBD_STATE || k == KBD_NONE) continue;
-            kbd_edit(q, sizeof q, k);
+            kbd_type(&s_kb, q, sizeof q, k);    /* 0043: the layout's accents */
             top = 0;
             stale = true;
         } else if (y >= by) {

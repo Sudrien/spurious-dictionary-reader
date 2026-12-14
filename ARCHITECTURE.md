@@ -991,6 +991,19 @@ blue screen during a long dictionary open.
   `battery_external` are in the box's answers. *Not checked:* the
   firmware's build; the header on a Tab5.
 
+- **0043 The keyboard in the screen's language.** feckless-libs 9038's
+  layouts, chosen by the screen language as the user asked: the search
+  keyboard and the download list's filter take `kbd_layout_for()` of
+  `ui_lang_code()` (new in `main.c`, the codes 0038 kept for netform) and
+  type through `kbd_type()`. Spanish, French, Italian and Portuguese have
+  the accent page ("àé"); Japanese types romaji as kana on the search
+  screen, and starts the download filter on its ABC page, since the
+  library's names and its "jpn" are Latin. A change of language starts the
+  keyboard on its letters. Chinese types pinyin as before.
+  Needs feckless-libs 9038.
+  *Checked:* `main.c` and `getdict.c` against host stand-ins, no new
+  warning. *Not checked:* the firmware's build; a Tab5.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

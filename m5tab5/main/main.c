@@ -498,6 +498,13 @@ static void draw_row(dict_t *d, uint32_t r, int y, uint16_t c)
 /* 0021: sounds moved to the gear's panel, and space has its width. */
 static void draw_keyboard(void)
 {
+    /* 0043: the screen language's layout; a change of language starts it
+     * on its letters */
+    const uint8_t lay = kbd_layout_for(ui_lang_code());
+    if (KBD.layout != lay) {
+        KBD.layout = lay;
+        KBD.alt = KBD.symbols = false;
+    }
     kbd_draw(&KBD);
     int y = KB_Y + kbd_h(&KBD);
     key(kb_x(0), y, kb_x(2) - kb_x(0), KEY_H, _("Up"), C_KEY);
@@ -675,6 +682,15 @@ static void draw_settings(int oy, bool sounds)
  * there. */
 #define LANG_NS     "spurious"
 #define LANG_KEY    "lang"
+
+/* 0038, 0043: the screen language as a code, for the forms and the
+ * keyboard that keep their own tables. */
+const char *ui_lang_code(void)
+{
+    static const char *const codes[I18N_LANG_COUNT] = { "en", "zh-CN", "ja", "es", "pt", "fr", "it" };
+    const i18n_lang_t l = i18n_lang();
+    return l < I18N_LANG_COUNT ? codes[l] : "en";
+}
 
 static void lang_set(i18n_lang_t l)
 {
@@ -900,7 +916,7 @@ static void search(dict_t *d, storage_id_t vol)
              * redraw shows; a gap in the stagger is nothing. */
             int k = kbd_hit(&KBD, x, y);
             if (k == KBD_STATE || k == KBD_NONE) continue;
-            kbd_edit(q, sizeof q, k);
+            kbd_type(&KBD, q, sizeof q, k);     /* 0043: the layout's: accents, kana */
             scroll = 0;
             stale = true;
         } else if (y >= KB_Y + kbd_h(&KBD)) {

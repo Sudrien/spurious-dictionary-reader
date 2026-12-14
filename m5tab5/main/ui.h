@@ -52,5 +52,8 @@ void header_w(const char *small, const char *big, int w);
 void header(const char *small, const char *big);
 /* A whole screen: the header, title, and body as a paragraph in c. */
 void message(const char *title, const char *body, uint16_t c);
+/* 0043: the screen language as a code: "en", "zh-CN", "ja", "es", "pt",
+ * "fr", "it". */
+const char *ui_lang_code(void);
 /* Up to ms for a finger to touch and lift; false on timeout. */
 bool wait_tap(int *x, int *y, int ms);
