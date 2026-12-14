@@ -13,6 +13,7 @@ if(_spurious_elf)
              "dict.c" "zim.c" "zim_text.c"       # 0037: Kiwix's ZIM files, beside StarDict
              "getdict.c" "kiwix.c"               # 0038: and downloaded from Kiwix's library
              "batttext.c"                        # 0042: the battery in the header, Errant's words
+             "ime.c"                             # 0044: kanji and hanzi tables for the keyboard
         INCLUDE_DIRS "."
         REQUIRES esp_app_format fatfs vfs esp_lcd esp_timer
                  tinfl                       # linked into the ELF

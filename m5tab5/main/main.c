@@ -55,6 +55,8 @@
 #include "dict.h"
 #include "stardict.h"       /* sd_has_prefix() */
 #include "getdict.h"            /* 0038: dictionaries from Kiwix */
+#include "ime.h"                /* 0044: kanji and hanzi for the keyboard */
+#include "kiwix.h"              /* 0044: kiwix_size() */
 #include "ui.h"                 /* 0038 */
 #include "battery.h"            /* 0042: the fuel gauge */
 #include "batttext.h"           /* 0042: its words, Errant's */
@@ -495,15 +497,49 @@ static void draw_row(dict_t *d, uint32_t r, int y, uint16_t c)
     gfx_fill_rect(0, y + ROW_H - 2, W, 2, C_RULE);
 }
 
-/* 0021: sounds moved to the gear's panel, and space has its width. */
-static void draw_keyboard(void)
+/* 0044: the candidate strip, over the list's last row: kanji or hanzi
+ * for what was typed, from the table on the card -- or, while the table is
+ * not there, a key that downloads it. */
+#define CAND_H      (KB_Y - (HEAD_H + (ROWS - 1) * ROW_H))
+static kbd_cands_t s_cands;
+
+/* 0043: the screen language's layout; a change of language starts it on
+ * its letters. 0044: and its table, when the layout converts. The table
+ * that would be, or NULL. */
+static const kbd_ime_file_t *kbd_sync(void)
 {
-    /* 0043: the screen language's layout; a change of language starts it
-     * on its letters */
     const uint8_t lay = kbd_layout_for(ui_lang_code());
     if (KBD.layout != lay) {
         KBD.layout = lay;
         KBD.alt = KBD.symbols = false;
+    }
+    const kbd_ime_file_t *f = ime_for_layout(lay);
+    if (f && ime_ready(f)) {
+        if (KBD.cands != &s_cands || s_cands.ctx != f) {
+            memset(&s_cands, 0, sizeof s_cands);
+            s_cands.lookup = ime_lookup;
+            s_cands.ctx = (void *)f;
+            s_cands.h = CAND_H;
+            s_cands.bg = C_HEAD;
+            KBD.cands = &s_cands;
+        }
+    } else {
+        KBD.cands = NULL;
+    }
+    return f;
+}
+
+/* 0021: sounds moved to the gear's panel, and space has its width. */
+static void draw_keyboard(void)
+{
+    const kbd_ime_file_t *f = kbd_sync();
+    if (f && !KBD.cands) {
+        char kb[24], label[96];
+        kiwix_size(f->size, kb, sizeof kb);
+        snprintf(label, sizeof label, f == &kbd_ime_files[0] ? _("Download kanji for the keyboard (%s)")
+                                                             : _("Download hanzi for the keyboard (%s)"), kb);
+        gfx_fill_rect(0, KB_Y - CAND_H, W, CAND_H, C_BG);
+        key(0, KB_Y - CAND_H, W, CAND_H, label, C_KEY);
     }
     kbd_draw(&KBD);
     int y = KB_Y + kbd_h(&KBD);
@@ -818,10 +854,13 @@ static void search(dict_t *d, storage_id_t vol)
     int nhits = 0;
     bool stale = true;          /* hits are not for q */
     for (;;) {
+        /* 0044: a row less while the strip is there */
+        const int strip = kbd_sync() ? CAND_H : 0;
+        const int rows = strip ? ROWS - 1 : ROWS;
         char big[96];
         uint32_t from = 0;
         uint32_t lb = 0;                            /* 0020: where q starts */
-        sbar_t sb = { HEAD_H, ROWS * ROW_H, 0, ROWS };
+        sbar_t sb = { HEAD_H, rows * ROW_H, 0, rows };
         gfx_fill_rect(0, 0, W, H, C_BG);
         if (sounds) {
             snprintf(big, sizeof big, "~%s_", q);
@@ -840,8 +879,8 @@ static void search(dict_t *d, storage_id_t vol)
                 gfx_fill_rect(0, HEAD_H, W, KB_Y - HEAD_H, C_BG);
             }
             if (scroll < 0) scroll = 0;
-            if (scroll >= nhits) scroll = nhits > ROWS ? (nhits - 1) / ROWS * ROWS : 0;
-            for (int r = 0; r < ROWS && scroll + r < nhits; r++)
+            if (scroll >= nhits) scroll = nhits > rows ? (nhits - 1) / rows * rows : 0;
+            for (int r = 0; r < rows && scroll + r < nhits; r++)
                 draw_row(d, hits[scroll + r], HEAD_H + r * ROW_H, C_TEXT);
             sb.count = nhits;
             sbar_draw(&sb, scroll, s_drag);
@@ -854,11 +893,11 @@ static void search(dict_t *d, storage_id_t vol)
             int64_t f = (int64_t)lb + scroll;
             if (f < 0) { scroll -= (int32_t)f; f = 0; }
             if (f >= dict_rows(d)) {
-                f = dict_rows(d) > ROWS ? dict_rows(d) - ROWS : 0;
+                f = dict_rows(d) > (uint32_t)rows ? dict_rows(d) - (uint32_t)rows : 0;
                 scroll = (int32_t)(f - dict_lower_bound(d, q));
             }
             from = (uint32_t)f;
-            for (int r = 0; r < ROWS && from + r < dict_rows(d); r++) {
+            for (int r = 0; r < rows && from + r < dict_rows(d); r++) {
                 uint32_t i = from + (uint32_t)r;
                 draw_row(d, i, HEAD_H + r * ROW_H,
                          q[0] && sd_has_prefix(dict_row_word(d, i), q) ? C_HIT : C_TEXT);
@@ -903,9 +942,21 @@ static void search(dict_t *d, storage_id_t vol)
             continue;
         }
         size_t l = strlen(q);
-        if (y >= HEAD_H && y < KB_Y) {
+        if (strip && y >= KB_Y - strip && y < KB_Y) {
+            /* 0044: a candidate, or the table's download */
+            if (KBD.cands) {
+                if (kbd_cands_tap(&KBD, q, sizeof q, x, y)) {
+                    scroll = 0;
+                    stale = true;
+                }
+            } else {
+                const kbd_ime_file_t *f = kbd_sync();
+                if (getdict_ime(f) && kbd_sync() && KBD.cands) kbd_cands_update(&KBD, q);
+                if (!storage_present(vol)) return;
+            }
+        } else if (y >= HEAD_H && y < KB_Y) {
             int r = (y - HEAD_H) / ROW_H;
-            if (r >= ROWS) continue;
+            if (r >= rows) continue;
             if (sounds) {
                 if (scroll + r < nhits && !define(d, hits[scroll + r], vol)) return;
             } else if (from + (uint32_t)r < dict_rows(d)) {
@@ -920,14 +971,16 @@ static void search(dict_t *d, storage_id_t vol)
             scroll = 0;
             stale = true;
         } else if (y >= KB_Y + kbd_h(&KBD)) {
-            if (x < kb_x(2)) scroll -= ROWS;
-            else if (x < kb_x(4)) scroll += ROWS;
+            if (x < kb_x(2)) scroll -= rows;
+            else if (x < kb_x(4)) scroll += rows;
             else if (x < kb_x(9)) {
                 if (l && l + 1 < sizeof q && q[l - 1] != ' ') { q[l] = ' '; q[l + 1] = 0; }
+                kbd_cands_update(&KBD, q);      /* 0044 */
                 scroll = 0;
                 stale = true;
             } else {
                 q[0] = 0;
+                kbd_cands_update(&KBD, q);      /* 0044 */
                 scroll = 0;
                 stale = true;
             }

@@ -44,12 +44,18 @@ pt:
     "Download a dictionary": "Baixar um dicionário"
     # getdict.c, main.c
     "Download dictionaries": "Baixar dicionários"
+    # main.c
+    "Download hanzi for the keyboard (%s)": "Baixar hanzi para o teclado (%s)"
+    # main.c
+    "Download kanji for the keyboard (%s)": "Baixar kanji para o teclado (%s)"
     # getdict.c
     "Downloaded": "Baixado"
     # getdict.c
     "Downloading": "Baixando"
     # main.c
     "Exit to launcher": "Ao launcher"
+    # getdict.c
+    "Hanzi for the keyboard": "Hanzi para o teclado"
     # getdict.c
     "It could not start: %s.": "Não foi possível começar: %s."
     # getdict.c
@@ -60,6 +66,8 @@ pt:
     "It is on the card already.": "Já está no cartão."
     # getdict.c
     "Joining a saved Wi-Fi network…": "Conectando a uma rede Wi-Fi salva…"
+    # getdict.c
+    "Kanji for the keyboard": "Kanji para o teclado"
     # main.c
     "Language": "Idioma"
     # getdict.c
@@ -124,6 +132,8 @@ pt:
     "There is not room for it: %s free, %s needed.": "Não há espaço: %s livres, %s necessários."
     # main.c
     "This definition could not be read.": "Não foi possível ler esta definição."
+    # getdict.c
+    "To type kanji or hanzi, the keyboard needs a table of readings: %s, downloaded once to the card's .feckless folder, beside the fonts, for every feckless app. %s's licence goes with it.": "Para digitar kanji ou hanzi, o teclado precisa de uma tabela de leituras: %s, baixada uma vez para a pasta .feckless do cartão, ao lado das fontes, para todos os apps feckless. A licença %s vai junto."
     # getdict.c
     "To: %s, %s free": "Em: %s, %s livres"
     # getdict.c, main.c

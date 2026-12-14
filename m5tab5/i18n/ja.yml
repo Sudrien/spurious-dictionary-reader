@@ -44,12 +44,18 @@ ja:
     "Download a dictionary": "辞書をダウンロード"
     # getdict.c, main.c
     "Download dictionaries": "辞書のダウンロード"
+    # main.c
+    "Download hanzi for the keyboard (%s)": "キーボード用の漢字（中国語）をダウンロード（%s）"
+    # main.c
+    "Download kanji for the keyboard (%s)": "キーボード用の漢字変換をダウンロード（%s）"
     # getdict.c
     "Downloaded": "ダウンロード完了"
     # getdict.c
     "Downloading": "ダウンロード中"
     # main.c
     "Exit to launcher": "ランチャーに戻る"
+    # getdict.c
+    "Hanzi for the keyboard": "キーボード用の漢字（中国語）"
     # getdict.c
     "It could not start: %s.": "開始できませんでした: %s。"
     # getdict.c
@@ -60,6 +66,8 @@ ja:
     "It is on the card already.": "すでにカードにあります。"
     # getdict.c
     "Joining a saved Wi-Fi network…": "保存済みの Wi-Fi に接続中…"
+    # getdict.c
+    "Kanji for the keyboard": "キーボード用の漢字変換"
     # main.c
     "Language": "言語"
     # getdict.c
@@ -124,6 +132,8 @@ ja:
     "There is not room for it: %s free, %s needed.": "空き容量が足りません: 空き %s、必要 %s。"
     # main.c
     "This definition could not be read.": "この定義は読めませんでした。"
+    # getdict.c
+    "To type kanji or hanzi, the keyboard needs a table of readings: %s, downloaded once to the card's .feckless folder, beside the fonts, for every feckless app. %s's licence goes with it.": "漢字を入力するには、読みの表（%s）が必要です。カードの .feckless フォルダにフォントと並べて一度だけダウンロードし、すべての feckless アプリで使います。ライセンス %s も一緒に保存されます。"
     # getdict.c
     "To: %s, %s free": "保存先: %s（空き %s）"
     # getdict.c, main.c

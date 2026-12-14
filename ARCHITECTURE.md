@@ -1004,6 +1004,34 @@ blue screen during a long dictionary open.
   *Checked:* `main.c` and `getdict.c` against host stand-ins, no new
   warning. *Not checked:* the firmware's build; a Tab5.
 
+- **0044 Kanji and hanzi on the search keyboard.** feckless-libs 9039's
+  candidate strip, with its tables downloaded the way the fonts are. On
+  a Japanese or Chinese screen the list gives up its last row to a strip
+  over the keyboard: what the typed kana or pinyin can be written as,
+  best first; a tap puts it in the search ("nihongo" -> 日本語). While the
+  table is not on the card the strip is a key, *Download kanji for the
+  keyboard (5.2 MB)* or *hanzi (1.9 MB)*: a page that says what it is
+  and where it goes, then the download screens' network and progress,
+  `feckless_fetch` from the feckless release
+  (`KBD_IME_URL_BASE KBD_IME_TAG`, `kbd_imefiles.h`), checked by size
+  and sha256 before it is renamed into place, its licence file fetched
+  beside it. The tables live in `/.feckless/ime` on the card (the drive
+  if there is no card), beside `/.feckless/fonts`, so every feckless app
+  can share one download. `main/ime.c` answers the keyboard's lookup with
+  `kbd_ime_lookup()`, keeping the file open until the card changes, under
+  a `STORAGE_IO_PREFETCH` lease; its SHA-256 is Errant's fonts.c's, for
+  the reason given there (the box's PSA hashes 64 KB at most). `fetch()`
+  in `getdict.c` takes the check as a callback now. Five new strings in
+  seven languages.
+  Needs feckless-libs 9039, and a feckless release made after it: the
+  tables are that release's assets, and v0.13.7's has the fonts alone, so
+  until then the download answers 404.
+  *Checked:* `ime.c`, `getdict.c` and `main.c` against host stand-ins,
+  no new warning (one sign comparison the strip's row count brought,
+  fixed); the i18n, scrollbar, kiwix and batttext tests. The strip itself
+  is feckless's candtest's. *Not checked:* the firmware's build; a
+  download; a Tab5.
+
 ### u-spurious-0007 -- feckless-libs followed at main
 
 feckless-libs has one branch now, main (its 9029); `v0.13.x` is deleted, so

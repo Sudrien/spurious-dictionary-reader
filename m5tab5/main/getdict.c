@@ -53,6 +53,7 @@
 #include "wifistore.h"
 
 #include "i18n.h"
+#include "ime.h"                  /* 0044 */
 #include "kiwix.h"
 #include "ui.h"
 
@@ -437,13 +438,15 @@ static const char *user_agent(void)
 }
 
 /* Start, then show it, starting again on Resume. */
-static run_t fetch(const char *url, const char *path, const char *part, int conns, bool zim,
-                   const char *what)
+/* 0044: cb checks the file before it is renamed into place (NULL: none);
+ * quick returns as soon as it is done, without the Done screen. */
+static run_t fetch(const char *url, const char *path, const char *part, int conns,
+                   bool (*cb)(feckless_fetch_ev_t *), bool quick, const char *what)
 {
     for (;;) {
         const feckless_fetch_opts_t o = {
             .url = url, .path = path, .part = part, .conns = conns,
-            .user_agent = user_agent(), .cb = zim ? verify_zim : NULL,
+            .user_agent = user_agent(), .cb = cb,
         };
         if (!feckless_fetch_start(&o)) {
             char why[64], line[160];
@@ -456,7 +459,7 @@ static run_t fetch(const char *url, const char *path, const char *part, int conn
             return RUN_BACK;
         }
         ESP_LOGI(TAG, "fetching %s", url);
-        const run_t r = progress(what, !zim);
+        const run_t r = progress(what, quick);
         if (r != RUN_RESUME) return r;
     }
 }
@@ -474,7 +477,7 @@ static bool catalog_load(int cat, bool fresh)
         if (!network()) return false;
         char url[160];
         if (!kiwix_catalog_url(url, sizeof url, k_cats[cat])) return false;
-        if (fetch(url, path, NULL, 1, false, _(k_cat_names[cat])) != RUN_DONE) return false;
+        if (fetch(url, path, NULL, 1, NULL, true, _(k_cat_names[cat])) != RUN_DONE) return false;
     }
     message(_(k_cat_names[cat]), _("Reading the library's list…"), C_DIM);
     if (!catalog_read(path, cat)) {
@@ -576,7 +579,7 @@ static bool detail(const kiwix_entry_t *e, char *path, size_t path_size)
         }
         if (!network()) continue;
         ESP_LOGI(TAG, "downloading %s (%llu bytes) to %s", e->url, (unsigned long long)e->size, dest);
-        const run_t r = fetch(e->url, dest, part, FECKLESS_FETCH_CONNS_MAX, true, e->title);
+        const run_t r = fetch(e->url, dest, part, FECKLESS_FETCH_CONNS_MAX, verify_zim, false, e->title);
         if (r == RUN_DONE) {
             snprintf(path, path_size, "%s", dest);
             return true;
@@ -728,4 +731,63 @@ out:
     radio(false);
     /* the list stays for next time; its memory is the box's */
     return opened;
+}
+
+/* ---- 0044: the keyboard's conversion tables ---------------------------- */
+
+static const kbd_ime_file_t *s_ime_want;
+
+/* The table's size and sha256, before it is renamed into place. */
+static bool verify_ime(feckless_fetch_ev_t *ev)
+{
+    if (ev->kind != FECKLESS_FETCH_EV_VERIFY) return true;
+    return s_ime_want && ime_file_ok(ev->part, s_ime_want);
+}
+
+bool getdict_ime(const kbd_ime_file_t *f)
+{
+    char path[PATH_MAX_], url[200], line[320], s[24];
+    if (!f || !ime_path(f, path, sizeof path)) {
+        message(_("Download dictionaries"), _("There is no microSD card or USB drive to put it on."), C_BAD);
+        int x, y;
+        (void)tap(&x, &y, 4000);
+        return false;
+    }
+    snprintf(url, sizeof url, KBD_IME_URL_BASE KBD_IME_TAG "/%s", f->name);
+    const char *title = f == &kbd_ime_files[0] ? _("Kanji for the keyboard") : _("Hanzi for the keyboard");
+    kiwix_size(f->size, s, sizeof s);
+    snprintf(line, sizeof line,
+             _("To type kanji or hanzi, the keyboard needs a table of readings: %s, downloaded once "
+               "to the card's .feckless folder, beside the fonts, for every feckless app. %s's "
+               "licence goes with it."),
+             s, f->licence);
+    for (;;) {
+        gfx_fill_rect(0, 0, W, H, C_BG);
+        header(_("Download dictionaries"), title);
+        gfx_draw_para(PAD, HEAD_H + 40, line, DSCALE, W - 2 * PAD, DLINE, 12, C_TEXT);
+        foot2(_("Back"), _("Download"), C_GO);
+        show();
+        int x, y;
+        if (!tap(&x, &y, 1000) || y < H - FOOT_H) continue;
+        if (x < W / 2) return false;
+        break;
+    }
+    radio(true);
+    bool ok = false;
+    if (network()) {
+        s_ime_want = f;
+        ESP_LOGI(TAG, "downloading %s to %s", url, path);
+        ok = fetch(url, path, NULL, 1, verify_ime, true, title) == RUN_DONE;
+        s_ime_want = NULL;
+        /* the licence beside it, as the fonts' go: best effort */
+        if (ok) {
+            char lp[PATH_MAX_], lu[200];
+            const char *slash = strrchr(path, '/');
+            snprintf(lp, sizeof lp, "%.*s/%s", (int)(slash ? slash - path : 0), path, f->licence);
+            snprintf(lu, sizeof lu, KBD_IME_URL_BASE KBD_IME_TAG "/%s", f->licence);
+            if (!file_size(lp, NULL)) (void)fetch(lu, lp, NULL, 1, NULL, true, title);
+        }
+    }
+    radio(false);
+    return ok && ime_ready(f);
 }
