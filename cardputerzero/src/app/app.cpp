@@ -8,6 +8,7 @@
 
 #include "application_config.h"
 #include "asset_manager.h"
+#include "backlight.h"
 #include "help_popup.h"
 #include "logger.h"
 #include "linux_input.h"
@@ -144,6 +145,24 @@ private:
                     toast_->show("Screenshot failed: " + result.error,
                                  view::widgets::ToastTone::Error,
                                  3200);
+                }
+            }
+            return true;
+        }
+
+        // The keyboard's brightness keys, on every page, help and text being
+        // typed included: the launcher stops reading them while an app runs.
+        if (key == platform::kKeyBrightnessDown || key == platform::kKeyBrightnessUp) {
+            if (!long_pressed) {
+                std::string error;
+                const int percent = platform::step_brightness(
+                    platform::backlight_directory(), key == platform::kKeyBrightnessUp ? 1 : -1, error);
+                if (percent >= 0) {
+                    toast_->show("Brightness " + std::to_string(percent) + "%", view::widgets::ToastTone::Default, 1200);
+                }
+                else {
+                    LOG_WARN("brightness: {}", error);
+                    toast_->show("Cannot change the brightness", view::widgets::ToastTone::Error, 3200);
                 }
             }
             return true;

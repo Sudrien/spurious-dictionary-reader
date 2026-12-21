@@ -82,6 +82,9 @@ jobs:
       - name: Build
         run: cmake --build --preset linux-x86-64-dbg
 
+      - name: Test
+        run: ctest --test-dir build/linux-x86-64 -C Debug --output-on-failure --no-tests=error
+
       # The ZIM reader on openZIM's own test files -- old (namespaces, xz)
       # and new (libzim 7's listing, zstd), real Wikipedia and Wikibooks
       # dumps -- under ASan and UBSan.

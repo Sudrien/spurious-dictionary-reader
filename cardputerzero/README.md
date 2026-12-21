@@ -101,6 +101,7 @@ see resuming.
 | | ESC | Back to the dictionaries; the download goes on |
 | Any | HELP | These keys, for the page showing |
 | | PRINT SCREEN | A screenshot, to `~/Pictures/Screenshots` |
+| | Fn+U, Fn+I | The screen dimmer, brighter: 10 to 100 % in tens, as the launcher's; held, it goes on. The launcher's own setting is not changed |
 
 The arrows, HOME and the rest are the keyboard's Fn layer, as the simulator's
 virtual keypad has them (Fn+F up, Fn+X down, Fn+Z left, Fn+C right, Fn+K

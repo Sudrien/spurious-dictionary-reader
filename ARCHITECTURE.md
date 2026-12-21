@@ -436,6 +436,17 @@
   --compare-versions` puts it before 0.9.0. *Not checked:* the workflows
   on GitHub.
 
+- **0047 The CardputerZero's brightness keys.** Fn + U and Fn + I, dimmer
+  and brighter, on every page, as Errant Moving Map's (its 0118): the
+  launcher pauses its own handling of them while an app runs, and the
+  kernel only reports them. `src/platform/backlight.cpp` is Errant's: the
+  launcher's path and steps, 10 to 100 % in tens, a toast for the level,
+  going on while held. No permission of ours: Raspberry Pi OS gives the
+  file to the video group. *Checked:* ctest, with `backlight_check` new;
+  the key in the simulator on plain files; linux_input.cpp's device half
+  on the host with a pipe for the keyboard, held and not; the arm64
+  package builds. *Not checked:* a CardputerZero. CI runs ctest now.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the
