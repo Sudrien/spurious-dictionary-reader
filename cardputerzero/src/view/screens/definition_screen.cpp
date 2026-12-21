@@ -4,13 +4,27 @@
 
 #include "definition_screen.h"
 
+#include "rtl.h"
 #include "theme.h"
+
+#include <algorithm>
+#include <iterator>
 
 namespace screen {
 namespace {
 
 constexpr int kWordHeight = 22;
 constexpr int kPad = 6;
+
+// The languages written from right to left, as a ZIM file names its own:
+// three letters, or two in some.
+bool goes_right_to_left(const std::string& language) {
+    static constexpr const char* kLanguages[] = {
+        "ar",  "ara", "arz", "azb", "ckb", "fa",  "fas", "glk", "he",  "heb", "mzn",
+        "per", "pnb", "ps",  "pus", "sd",  "snd", "ug",  "uig", "ur",  "urd", "yi",  "yid"};
+    return std::any_of(
+        std::begin(kLanguages), std::end(kLanguages), [&](const char* l) { return language == l; });
+}
 
 } // namespace
 
@@ -53,9 +67,16 @@ void DefinitionScreen::refresh() {
     const auto& reader = view_model().reader();
     const auto colors = view::palette(view_model().is_dark_mode());
     const auto& word = reader.definition_word();
-    if (std::string(lv_label_get_text(word_)) != word) {
-        lv_label_set_text(word_, word.c_str());
-        lv_label_set_text(text_, reader.definition().c_str());
+    if (shown_ != word) {
+        shown_ = word;
+        set_name(word_, word);
+        // One direction for the whole entry, a label having only one: the
+        // dictionary's language's, else that of most of its letters.
+        const auto& text = reader.definition();
+        const auto language = reader.language();
+        const bool right = language.empty() ? ui::mostly_right_to_left(text) : goes_right_to_left(language);
+        lv_obj_set_style_base_dir(text_, right ? LV_BASE_DIR_RTL : LV_BASE_DIR_LTR, 0);
+        lv_label_set_text(text_, ui::lines_for_screen(text, right).c_str());
         lv_obj_scroll_to_y(body_, 0, LV_ANIM_OFF);
     }
     lv_obj_set_style_text_color(word_, colors.primary, 0);

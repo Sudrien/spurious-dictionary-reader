@@ -19,6 +19,11 @@ public:
     virtual ~DictionarySource() = default;
 
     virtual std::string name() const = 0;
+    // The language of the entries, as ISO 639's three letters ("eng"; the
+    // first of "ara,eng"), if the file says: a ZIM's does.
+    virtual std::string language() const {
+        return {};
+    }
     virtual uint32_t rows() const = 0;
     virtual uint32_t words() const = 0;    // rows that are entries
     virtual uint32_t synonyms() const = 0; // rows that lead to another's

@@ -131,9 +131,13 @@ void SearchScreen::refresh() {
         }
         lv_obj_remove_flag(row.box, LV_OBJ_FLAG_HIDDEN);
 
-        lv_label_set_text(row.word, reader.result_word(index).c_str());
+        // A word from right to left has its row the other way round.
+        const bool right = set_name(row.word, reader.result_word(index));
+        lv_obj_align(row.word, right ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID, right ? -2 : 2, 0);
+        lv_obj_align(row.note, right ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID, right ? 2 : -2, 0);
+        lv_obj_set_style_text_align(row.note, right ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_RIGHT, 0);
         if (reader.result_is_synonym(index)) {
-            lv_label_set_text_fmt(row.note, LV_SYMBOL_RIGHT " %s", reader.result_headword(index).c_str());
+            set_name(row.note, (right ? LV_SYMBOL_LEFT " " : LV_SYMBOL_RIGHT " ") + reader.result_headword(index));
         }
         else {
             lv_label_set_text(row.note, "");

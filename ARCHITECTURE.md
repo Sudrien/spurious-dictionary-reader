@@ -447,6 +447,30 @@
   on the host with a pipe for the keyboard, held and not; the arm64
   package builds. *Not checked:* a CardputerZero. CI runs ctest now.
 
+- **0048 Right to left on the CardputerZero.** Arabic, Persian, Urdu and
+  Hebrew were drawn letter by letter, apart and from the left. LVGL's bidi
+  is on, and `src/view/rtl.cpp` joins the letters and puts right what LVGL
+  does not: numbers, brackets, times. It is Defeatist Music Player's, with
+  two differences. *The direction is given*, not taken from the line's
+  first letter: a label has one, and an English entry about an Arabic word
+  often begins a line with that word. It is the ZIM's `Language`'s, and
+  for a StarDict dictionary, which does not say, that of most of the
+  entry's letters. *Vowel signs are kept*, as in a dictionary they are the
+  difference between two words. DejaVu's have no width and lie about where
+  they should, so LVGL's turning a line round puts each on its letter with
+  no more done; joining looks past them. A shadda and a vowel above are
+  drawn in one place, so of the two the shadda is; Hebrew's chant and the
+  Quran's marks, which the font has not, are left out. A word from right
+  to left has its row the other way round, and the title keeps its place.
+  `fonts-dejavu-core` goes from Recommends to Depends, as without it there
+  are no such letters. They cannot be typed: such words are reached by
+  moving through the list. *Checked:* `rtl_check`, new in ctest, also
+  under ASan and UBSan with 200,000 random strings; the simulator on a
+  made-up English-Arabic StarDict dictionary, a Hebrew ZIM and an English
+  one with Arabic in it; the arm64 package builds. *Not checked:* a
+  CardputerZero; a real Arabic or Hebrew ZIM; a reader of either; the
+  Tab5, which this does not touch.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the

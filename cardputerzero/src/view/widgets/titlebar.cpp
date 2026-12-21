@@ -10,10 +10,12 @@
 #include <array>
 #include <cstdio>
 #include <ctime>
+#include <string>
 
 #include "asset_manager.h"
 #include "bindings.h"
 #include "device_status.h"
+#include "rtl.h"
 #include "theme.h"
 #include "ui_const.h"
 
@@ -98,7 +100,19 @@ void TitleBar::build() {
     reactive::bind_theme(core_obj_, view_model_.dark_mode_subject(), reactive::ThemeRole::Bar);
 
     auto* title = lv_label_create(core_obj_);
-    lv_label_bind_text(title, view_model_.title_subject(), nullptr);
+    // A dictionary's name, in any script; at the left whichever way it goes.
+    lv_subject_add_observer_obj(
+        view_model_.title_subject(),
+        [](lv_observer_t* observer, lv_subject_t* subject) {
+            auto* label = static_cast<lv_obj_t*>(lv_observer_get_target(observer));
+            const std::string name = lv_subject_get_string(subject);
+            const bool right = ui::right_to_left(name);
+            lv_obj_set_style_base_dir(label, right ? LV_BASE_DIR_RTL : LV_BASE_DIR_LTR, 0);
+            lv_label_set_text(label, ui::for_screen(name, right).c_str());
+        },
+        title,
+        nullptr);
+    lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_LEFT, 0);
     lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
     lv_obj_set_width(title, 142);
     const lv_font_t* title_font = assets_.load_standard_font(14);

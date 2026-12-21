@@ -12,6 +12,7 @@ extern "C" {
 #include "zim.h"
 
 #include <cstdlib>
+#include <cstring>
 #include <list>
 #include <unordered_map>
 
@@ -83,6 +84,10 @@ private:
 class ZimSource : public DictionarySource {
 public:
     explicit ZimSource(zim_t* z) : z_(z) {
+        if (char* language = zim_metadata(z, "Language")) {
+            language_.assign(language, std::strcspn(language, ", "));
+            std::free(language);
+        }
     }
     ~ZimSource() override {
         zim_close(z_);
@@ -90,6 +95,9 @@ public:
 
     std::string name() const override {
         return zim_name(z_);
+    }
+    std::string language() const override {
+        return language_;
     }
     uint32_t rows() const override {
         return zim_rows(z_);
@@ -189,6 +197,7 @@ private:
 
     static constexpr std::size_t kCacheRows = 256;
     zim_t* z_;
+    std::string language_;
     std::unordered_map<uint32_t, Row> cache_;
     std::list<uint32_t> order_;
 };

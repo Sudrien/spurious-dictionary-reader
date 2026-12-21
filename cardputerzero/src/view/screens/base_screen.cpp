@@ -8,6 +8,7 @@
 
 #include "asset_manager.h"
 #include "bindings.h"
+#include "rtl.h"
 #include "theme.h"
 
 namespace screen {
@@ -81,6 +82,13 @@ void BaseScreen::set_hint(const char* text) {
 
 void BaseScreen::one_line(lv_obj_t* label) {
     lv_obj_set_height(label, lv_font_get_line_height(lv_obj_get_style_text_font(label, LV_PART_MAIN)));
+}
+
+bool BaseScreen::set_name(lv_obj_t* label, const std::string& text) {
+    const bool right = ui::right_to_left(text);
+    lv_obj_set_style_base_dir(label, right ? LV_BASE_DIR_RTL : LV_BASE_DIR_LTR, 0);
+    lv_label_set_text(label, ui::for_screen(text, right).c_str());
+    return right;
 }
 
 lv_obj_t* BaseScreen::root() const {

@@ -22,6 +22,7 @@ private:
     lv_obj_t* word_{nullptr};
     lv_obj_t* body_{nullptr};
     lv_obj_t* text_{nullptr};
+    std::string shown_;   // the word in word_, before it was made ready for LVGL
     int line_height_{16};
 };
 

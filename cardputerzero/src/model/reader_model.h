@@ -88,6 +88,8 @@ public:
     bool define_selected();
     const std::string& definition_word() const;
     const std::string& definition() const;
+    // The open dictionary's language, or nothing: DictionarySource::language().
+    std::string language() const;
 
 private:
     void close();

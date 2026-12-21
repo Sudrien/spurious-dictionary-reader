@@ -12,6 +12,7 @@
 #include "lvgl.h"
 
 #include <memory>
+#include <string>
 
 namespace app {
 class AssetManager;
@@ -46,6 +47,8 @@ protected:
     // One line high at its font, so LV_LABEL_LONG_DOT ends a long title
     // with "..." rather than wrapping it ("wiktionary_en-simple_all_...").
     static void one_line(lv_obj_t* label);
+    // A word or a name, in any script. True if it goes right to left.
+    static bool set_name(lv_obj_t* label, const std::string& text);
 
     viewmodel::BaseViewModel& view_model();
     app::AssetManager& assets();

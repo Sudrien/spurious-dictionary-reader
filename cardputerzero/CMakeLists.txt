@@ -435,6 +435,11 @@ add_executable(backlight_check tools/backlight_check.cpp "${CMAKE_CURRENT_SOURCE
 target_include_directories(backlight_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/platform")
 add_test(NAME backlight COMMAND backlight_check "${CMAKE_CURRENT_BINARY_DIR}")
 
+# Right to left: letters joined, signs, numbers, directions.
+add_executable(rtl_check tools/rtl_check.cpp "${CMAKE_CURRENT_SOURCE_DIR}/src/view/rtl.cpp")
+target_include_directories(rtl_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/view")
+add_test(NAME rtl COMMAND rtl_check)
+
 # ====================================================
 # Dictionary sources
 # - The StarDict reader, the ZIM reader and Double Metaphone are the Tab5

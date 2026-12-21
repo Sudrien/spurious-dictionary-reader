@@ -37,6 +37,7 @@ void DictionariesScreen::build_content(lv_obj_t* content) {
         row.name = lv_label_create(row.box);
         lv_label_set_long_mode(row.name, LV_LABEL_LONG_DOT);
         lv_obj_set_width(row.name, 230);
+        lv_obj_set_style_text_align(row.name, LV_TEXT_ALIGN_LEFT, 0);
         lv_obj_set_style_text_font(row.name, font(14), 0);
         one_line(row.name);
         lv_obj_align(row.name, LV_ALIGN_LEFT_MID, 2, 0);
@@ -85,7 +86,7 @@ void DictionariesScreen::refresh() {
             continue;
         }
         lv_obj_remove_flag(row.box, LV_OBJ_FLAG_HIDDEN);
-        lv_label_set_text(row.name, found[index].label.c_str());
+        set_name(row.name, found[index].label);
         lv_label_set_text(row.note, index == reader.open_index() ? "OPEN" : "");
         lv_obj_set_style_bg_color(row.box, colors.primary, 0);
         lv_obj_set_style_bg_opa(row.box, index == cursor ? LV_OPA_30 : LV_OPA_TRANSP, 0);

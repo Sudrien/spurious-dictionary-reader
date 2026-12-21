@@ -355,4 +355,8 @@ const std::string& ReaderModel::definition() const {
     return definition_;
 }
 
+std::string ReaderModel::language() const {
+    return dict_ ? dict_->language() : std::string();
+}
+
 } // namespace model

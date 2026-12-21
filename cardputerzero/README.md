@@ -48,6 +48,16 @@ They are looked for, each folder and one level of folders below it, in:
 
 The first, by name, opens; the others are behind HOME.
 
+### Arabic, Persian, Urdu and Hebrew
+
+Letters are joined and lines go from right to left, against the right margin,
+with vowel signs; where a shadda has a vowel over it, the shadda is drawn. An
+entry goes the way of its ZIM file's language, so an Arabic word in English
+Wiktionary is explained from left to right; a StarDict dictionary does not
+say its language, and there it is the way most of the entry's letters go.
+`src/view/rtl.cpp` does it, Defeatist Music Player's. They cannot be typed
+yet: such words are reached by moving through the list.
+
 ## Downloading from Kiwix
 
 HOME, then D: Kiwix's library (library.kiwix.org's OPDS catalog), Wiktionary
@@ -172,7 +182,7 @@ maintainer and the author are Errant Moving Map's. The store rejects the
 `TODO`s unedited.
 
 Text is drawn in Noto Sans CJK (the BSP's), then DejaVu Sans
-(`fonts-dejavu-core`, recommended by the package: IPA and the rest of a
+(`fonts-dejavu-core`, which the package depends on: Arabic, Hebrew, IPA and the rest of a
 Wiktionary page), then LVGL's Montserrat.
 
 ## Licences
