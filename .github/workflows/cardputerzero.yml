@@ -162,7 +162,7 @@ jobs:
       # makes 0.2.0, stamped into this checkout's project() and
       # app-builder.json, which the template's validator holds to agree
       # with the .deb: spurious_0.2.0_arm64.deb, Debian version 0.2.0. A
-      # suffix, v0.2.0-pre1, is the Debian revision: 0.2.0-pre1,
+      # suffix, v0.2.0-pre1, is a prerelease, Debian's 0.2.0~pre1,
       # spurious_0.2.0_pre1_arm64.deb. Branches and pull requests build
       # with the files' own version. A tag of any other shape fails.
       - name: Take the version from the tag
@@ -262,6 +262,7 @@ jobs:
         with:
           tag_name: ${{ steps.tag.outputs.ref }}
           name: ${{ steps.tag.outputs.ref }}
+          prerelease: ${{ contains(steps.tag.outputs.ref, '-') }}
           fail_on_unmatched_files: true
           files: ${{ steps.deb.outputs.path }}
 

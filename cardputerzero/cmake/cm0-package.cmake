@@ -12,8 +12,9 @@ set(APP_DISPLAY_NAME "Spurious" CACHE STRING "Human-readable application name us
 # <DisplayName>_<version>_rev1_arm64.deb).
 set(APP_DEBIAN_PACKAGE_NAME "spurious" CACHE STRING "Debian package name, and the package file's")
 # Empty: Debian version <version>. A tag's suffix (v0.3.0-pre1) sets it,
-# from the workflow.
-set(APP_DEBIAN_REVISION "" CACHE STRING "Debian package revision/vendor suffix; empty for none")
+# from the workflow, and makes 0.3.0~pre1, which apt puts before 0.3.0;
+# 0.3.0-pre1 would be after it. The file's name has no ~: GitHub changes it.
+set(APP_DEBIAN_REVISION "" CACHE STRING "Debian prerelease suffix (pre1); empty for none")
 set(APP_DEBIAN_ARCHITECTURE "arm64" CACHE STRING "Debian package architecture")
 # As Errant Moving Map's: the store rejects a template or M5Stack identity.
 set(APP_MAINTAINER "Sudrien <_+github@sudrien.net>" CACHE STRING "Debian package maintainer")
@@ -97,7 +98,7 @@ set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/LICENS
 set(CPACK_DEBIAN_PACKAGE_NAME "${APP_DEBIAN_PACKAGE_NAME}")
 set(CPACK_DEBIAN_PACKAGE_VERSION "${PROJECT_VERSION}")
 if(APP_DEBIAN_REVISION)
-    set(CPACK_DEBIAN_PACKAGE_RELEASE "${APP_DEBIAN_REVISION}")
+    string(APPEND CPACK_DEBIAN_PACKAGE_VERSION "~${APP_DEBIAN_REVISION}")
 endif()
 set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "${APP_DEBIAN_ARCHITECTURE}")
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${APP_MAINTAINER}")

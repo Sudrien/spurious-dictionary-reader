@@ -142,7 +142,7 @@ On the device: `sudo apt install ./spurious_0.1.0_arm64.deb`.
 CI (`../.github/workflows/cardputerzero.yml`) builds the simulator and the
 package. On a tag the package takes the tag's version -- v0.2.0 makes
 `spurious_0.2.0_arm64.deb`, v0.2.0-pre1 `spurious_0.2.0_pre1_arm64.deb`
-(Debian version 0.2.0-pre1) -- is added to the tag's release beside the
+(a prerelease; Debian version 0.2.0~pre1, which 0.2.0 replaces) -- is added to the tag's release beside the
 Tab5 firmware, and a plain vX.Y.Z on main is written back into main's
 `CMakeLists.txt` and `app-builder.json`.
 
