@@ -411,6 +411,18 @@
   end and Back, with 11 dictionaries, 21 libraries and a 30-sense
   definition; the frames were looked at. Not built with ESP-IDF, not on
   a Tab5.
+
+- **0045 The CardputerZero's Sym key.** With Sym its keyboard sends codes
+  borrowed from other keys, and no Shift: 39, a US keyboard's `;`, for
+  `#`. Defeatist Music Player learnt it on a board (its c7a005d); here an
+  apostrophe or a hyphen in the search did nothing. They are read by
+  M5Stack's own map now (m5stack/m5stack-linux-dtoverlays,
+  `tca8418_keypad_m5stack_keymap.map`), on the board's keyboard alone,
+  which is the one on I2C.
+  *Checked:* linux_input.cpp's device half on the host against LVGL 9.5, a
+  pipe for the keyboard: all 32 marks, and a USB keyboard's `;` and `.` as
+  they were. *Not checked:* a CardputerZero; the whole build.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the
