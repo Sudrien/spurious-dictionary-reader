@@ -12,7 +12,7 @@ namespace screen {
 namespace {
 
 constexpr int kFilterHeight = 24;
-constexpr int kRowHeight = 19;
+constexpr int kRowHeight = 18;
 constexpr int kPad = 6;
 
 std::string stem(const std::string& file) {

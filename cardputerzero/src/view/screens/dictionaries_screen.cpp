@@ -10,7 +10,7 @@ namespace screen {
 namespace {
 
 constexpr int kHeadingHeight = 24;
-constexpr int kRowHeight = 19;
+constexpr int kRowHeight = 18;
 constexpr int kPad = 6;
 
 } // namespace

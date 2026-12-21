@@ -89,8 +89,8 @@ see resuming.
 | --- | --- | --- |
 | Search | letters, digits, space, punctuation | Type; the list follows it through the dictionary |
 | | BACKSPACE (hold: clear), DEL | Delete a character, or all |
-| | UP / DOWN (hold: 5 rows) | Pick a word |
-| | LEFT / RIGHT | Five rows up or down |
+| | UP / DOWN (hold: 6 rows) | Pick a word |
+| | LEFT / RIGHT | Six rows up or down |
 | | ENTER | Read the definition |
 | | TAB | Spelled / sounds like (Double Metaphone: "fonetik" finds phonetic; StarDict only) |
 | | HOME | The dictionaries |
@@ -104,7 +104,7 @@ see resuming.
 | | T | Light / dark, kept as the template keeps it |
 | | ESC, HOME | Back to the list |
 | Download | letters, digits, `_ -` | Filter the list |
-| | Fn+UP / DOWN, LEFT / RIGHT | Pick; five at a time |
+| | Fn+UP / DOWN, LEFT / RIGHT | Pick; six at a time |
 | | TAB | Wiktionary / Wikipedia |
 | | ENTER | Download (or carry on with) the one picked |
 | | DEL | Stop the download; it resumes later |
@@ -191,4 +191,6 @@ MIT. The app links libzstd (BSD), liblzma (0BSD) and libcurl (curl
 licence), the system's. What a ZIM holds is under its own licence --
 Wikimedia's are CC BY-SA, which is why an article's licence line is kept.
 The template's code and assets are M5Stack's, MIT; the icon fonts' and
-keyboard fonts' licences are in `assets/fonts/LICENSE.txt`.
+keyboard fonts' licences are in `assets/fonts/LICENSE.txt`. The title line's
+art -- the clock's and battery's tabs, the Ethernet mark -- is the
+CardputerZero Store's, M5Stack's, MIT (`src/view/widgets/store_assets/`).

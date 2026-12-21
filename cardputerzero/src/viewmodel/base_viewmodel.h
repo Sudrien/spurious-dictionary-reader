@@ -23,7 +23,7 @@ class BaseViewModel {
 public:
     // Rows the word list and the dictionary list show at once; Left and
     // Right move by this many.
-    static constexpr int kListRows = 5;
+    static constexpr int kListRows = 6;
 
     BaseViewModel();
     ~BaseViewModel();

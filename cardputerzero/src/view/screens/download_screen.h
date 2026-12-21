@@ -30,7 +30,7 @@ private:
     lv_obj_t* tag_{nullptr};
     lv_obj_t* status_{nullptr};
     lv_obj_t* message_{nullptr};
-    std::array<Row, 4> rows_{};
+    std::array<Row, 5> rows_{};
     std::size_t top_{0};
 };
 

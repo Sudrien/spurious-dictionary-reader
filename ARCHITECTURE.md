@@ -471,6 +471,24 @@
   CardputerZero; a real Arabic or Hebrew ZIM; a reader of either; the
   Tab5, which this does not touch.
 
+- **0049 The Store's title line on the CardputerZero.** The title bar is
+  Errant Moving Map's (its cardputerzero/), which is the CardputerZero
+  Store's: 20 px rather than 30, black by day and by night, the title
+  gold, Wi-Fi as four bars and Ethernet's mark only when connected, the
+  clock and the battery on the Store's tabs. `store_assets/` is copied
+  unchanged (CardputerZero/launcher's, M5Stack, MIT). After the title, in
+  red, the arrows that F X Z C are on that page: all four in a definition,
+  up and down in the dictionaries, none where letters are typed. The title
+  is still a dictionary's name in any script (0048), on one line. The 10
+  px are a sixth row in the lists, at 18 px a row, and a fifth in the
+  downloads; what moved five rows moves six. The simulator's drawing
+  threads have the device's 64 KB of stack, as Errant's: Noto Sans CJK's
+  glyphs overflowed 32 KB there; the device always had 64. *Checked:*
+  ctest; every page in the simulator, day and night, and again with the
+  device's fonts in the device's order (a change for the test only, which
+  the pictures in `screenshot/` are from); the arm64 package builds. *Not
+  checked:* a CardputerZero.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the

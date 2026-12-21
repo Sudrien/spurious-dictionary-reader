@@ -23,7 +23,7 @@ struct HelpRow {
 
 constexpr std::array<HelpRow, 5> kSearchRows = {{
     {"a-z", "Type a word"},
-    {"UP / DOWN", "Pick (hold: 5 at a time)"},
+    {"UP / DOWN", "Pick (hold: 6 at a time)"},
     {"ENTER", "Read its definition"},
     {"TAB", "Spelled / sounds like"},
     {"HOME / ESC 3 s", "Dictionaries / exit"},
