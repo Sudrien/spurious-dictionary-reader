@@ -489,6 +489,21 @@
   the pictures in `screenshot/` are from); the arm64 package builds. *Not
   checked:* a CardputerZero.
 
+- **0050 ESC held 3 s exits, on every page of the CardputerZero's.** On
+  every page: held 3 s it exits, from help, a page's list or while typing
+  too. It was from an empty search alone, with a toast. Half a second in,
+  "Hold ESC for 3s to exit." is drawn over whatever is shown: the
+  CardputerZero Store's card, to Defeatist Music Player's numbers (its
+  9050). `src/view/widgets/exit_card.cpp` is the card and what ESC is
+  doing, the same file in Errant, Lothesome, Spurious, Updoit and Ipdoit.
+  ESC's own work -- back, clear, cancel -- is done when it is let go, so
+  holding it does not do that first; let go after the card is up, it does
+  nothing. A tap where there is nowhere to go back to shows the card,
+  until a key. *Checked:* in the simulator, by real key presses: held 1.2
+  s and let go, tapped, held 2.6 s (still running) and 3.4 s (gone), on
+  the search and dictionaries pages; ctest. *Not checked:* a
+  CardputerZero.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the
