@@ -41,6 +41,12 @@ constexpr const char* kNotoSansCjkRegular =
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc";
 constexpr const char* kNotoSansCjkBold =
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc";
+// Debian's fonts-noto-cjk has Bold, not Medium (that is in -extra).
+constexpr const char* kNotoSansCjkBoldDebian =
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc";
+// The launcher's own (package applaunch), where there is no Noto.
+constexpr const char* kAlibabaPuHuiTi =
+    "/usr/share/APPLaunch/share/font/AlibabaPuHuiTi-3-55-Regular.ttf";
 #endif
 
 bool path_exists(const std::filesystem::path& path) {
@@ -184,7 +190,14 @@ lv_font_t* AssetManager::load_standard_font(uint32_t size, StandardFontWeight we
 #if USE_DESKTOP
     return dejavu;
 #else
-    auto* font = load_font(regular ? kNotoSansCjkRegular : kNotoSansCjkBold, size);
+    const char* cjk = regular ? kNotoSansCjkRegular : kNotoSansCjkBold;
+    if (!regular && !path_exists(cjk)) {
+        cjk = kNotoSansCjkBoldDebian;
+    }
+    if (!path_exists(cjk)) {
+        cjk = kAlibabaPuHuiTi;
+    }
+    auto* font = load_font(cjk, size);
     if (font) {
         font->fallback = dejavu ? dejavu : fallback_font(size);
         return font;

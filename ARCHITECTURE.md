@@ -504,6 +504,17 @@
   the search and dictionaries pages; ctest. *Not checked:* a
   CardputerZero.
 
+- **0051 Noto Sans CJK and AlibabaPuHuiTi, depended on.** The
+  CardputerZero's package did not name Noto Sans CJK, which it draws text
+  in. It depends on `fonts-noto-cjk` now, and on `applaunch`, the launcher,
+  as no Debian package has AlibabaPuHuiTi. The device was asked for Noto's
+  Medium, which is in Debian's `fonts-noto-cjk-extra`: Bold, which
+  `fonts-noto-cjk` has, is taken where there is no Medium, and
+  AlibabaPuHuiTi where there is no Noto; DejaVu Sans is behind either.
+  *Checked:* the arm64 package builds, with both in Depends, and passes the
+  validator. *Not checked:* the loader run, which is the device's alone; a
+  CardputerZero.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the

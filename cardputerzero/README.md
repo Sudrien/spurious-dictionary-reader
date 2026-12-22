@@ -182,7 +182,9 @@ categories and the share code, a 4-character code unique in the store. The
 maintainer and the author are Errant Moving Map's. The store rejects the
 `TODO`s unedited.
 
-Text is drawn in Noto Sans CJK (the BSP's), then DejaVu Sans
+Text is drawn in Noto Sans CJK (`fonts-noto-cjk`) or, where that is not
+found, the launcher's AlibabaPuHuiTi (`applaunch`), the package depending on
+both; then DejaVu Sans
 (`fonts-dejavu-core`, which the package depends on: Arabic, Hebrew, IPA and the rest of a
 Wiktionary page), then LVGL's Montserrat.
 
