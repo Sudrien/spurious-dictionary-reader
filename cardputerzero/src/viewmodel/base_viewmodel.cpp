@@ -295,12 +295,16 @@ bool BaseViewModel::search_key(uint32_t key, bool long_pressed) {
 
     switch (key) {
     case LV_KEY_UP:
-        reader.move_selection(long_pressed ? -kListRows : -1);
-        changed();
+        if (!long_pressed) { // held, it repeats
+            reader.move_selection(-1);
+            changed();
+        }
         return true;
     case LV_KEY_DOWN:
-        reader.move_selection(long_pressed ? kListRows : 1);
-        changed();
+        if (!long_pressed) {
+            reader.move_selection(1);
+            changed();
+        }
         return true;
     case LV_KEY_LEFT:
         if (!long_pressed) {
@@ -364,10 +368,14 @@ bool BaseViewModel::search_key(uint32_t key, bool long_pressed) {
 bool BaseViewModel::definition_key(uint32_t key, bool long_pressed) {
     switch (letter_arrow(key)) {
     case LV_KEY_UP:
-        scroll(long_pressed ? -kPageLines : -1);
+        if (!long_pressed) {
+            scroll(-1);
+        }
         return true;
     case LV_KEY_DOWN:
-        scroll(long_pressed ? kPageLines : 1);
+        if (!long_pressed) {
+            scroll(1);
+        }
         return true;
     case LV_KEY_LEFT:
     case LV_KEY_PREV:

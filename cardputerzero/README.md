@@ -90,13 +90,13 @@ see resuming.
 | Every page | ESC held 3 s | Exit, from any page, typing or help included. Half a second in, a card says so; let go before the 3 s, nothing happens |
 | Search | letters, digits, space, punctuation | Type; the list follows it through the dictionary |
 | | BACKSPACE (hold: clear), DEL | Delete a character, or all |
-| | UP / DOWN (hold: 6 rows) | Pick a word |
+| | UP / DOWN (hold: goes on) | Pick a word |
 | | LEFT / RIGHT | Six rows up or down |
 | | ENTER | Read the definition |
 | | TAB | Spelled / sounds like (Double Metaphone: "fonetik" finds phonetic; StarDict only) |
 | | HOME | The dictionaries |
 | | ESC | Clear what is typed |
-| Definition | F / X, UP / DOWN | Scroll a line (hold: a page) |
+| Definition | F / X, UP / DOWN | Scroll a line (hold: goes on) |
 | | Z / C, LEFT / RIGHT, TAB, SPACE | Scroll a page |
 | | ESC, ENTER, BACKSPACE | Back to the list |
 | Dictionaries | F / X, UP / DOWN, ENTER | Pick one and open it |

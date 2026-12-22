@@ -515,6 +515,23 @@
   validator. *Not checked:* the loader run, which is the device's alone; a
   CardputerZero.
 
+- **0052 Held keys go on, and keyboards come and go, on the
+  CardputerZero.** The app waited for the keyboard's own repeats, and
+  M5Stack's overlays do not set `keypad,autorepeat`
+  (m5stack-linux-dtoverlays, `scripts/kbd-serial/README.md`), so there are
+  none: the brightness keys did not go on while held. `linux_input.cpp`
+  makes them on a timer, after 500 ms and then every 50, the launcher's
+  numbers, and leaves out a USB keyboard's own. Up and down go on, in place
+  of one jump of six rows or a page at 0.7 s; left and right are still
+  that. Backspace goes on in the download filter; in the search, held, it
+  clears, as before. Which keys go on is asked before a key is acted on and
+  at each repeat, so Backspace out of a definition does not go on to delete
+  the query. A USB keyboard plugged in while it runs is taken, and one
+  pulled out let go: Defeatist Music Player's watch on `/dev/input`.
+  *Checked:* `input_check`, new in ctest: the board's side of
+  `linux_input.cpp` on pipes for devices, also not as root; the simulator
+  and the arm64 package build. *Not checked:* a CardputerZero.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the
