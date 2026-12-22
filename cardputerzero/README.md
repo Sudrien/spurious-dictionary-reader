@@ -197,3 +197,4 @@ The template's code and assets are M5Stack's, MIT; the icon fonts' and
 keyboard fonts' licences are in `assets/fonts/LICENSE.txt`. The title line's
 art -- the clock's and battery's tabs, the Ethernet mark -- is the
 CardputerZero Store's, M5Stack's, MIT (`src/view/widgets/store_assets/`).
+The package has these texts, and LVGL's, in `/usr/share/doc/spurious/`.

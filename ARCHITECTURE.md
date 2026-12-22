@@ -532,6 +532,13 @@
   `linux_input.cpp` on pipes for devices, also not as root; the simulator
   and the arm64 package build. *Not checked:* a CardputerZero.
 
+- **0053 The licence texts, in the CardputerZero's package.** It had the
+  fonts' alone. LVGL is built in, and the template's code with it, both MIT,
+  which asks for the notice with every copy: theirs and the app's own are in
+  `/usr/share/doc/spurious/` now, as Errant Moving Map's package has them.
+  *Checked:* the package's contents, from a PC build. *Not checked:* the arm64
+  package.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the
