@@ -143,6 +143,10 @@ jobs:
   package:
     name: arm64 package (CardputerZero BSP)
     runs-on: ubuntu-24.04
+    outputs:
+      artifact: spurious-cardputerzero-${{ steps.tag.outputs.name }}
+      file: ${{ steps.deb.outputs.file }}
+      ref: ${{ steps.tag.outputs.ref }}
     defaults:
       run:
         working-directory: cardputerzero
@@ -242,6 +246,7 @@ jobs:
           dpkg-deb -f "$deb" Package Version Depends
           dpkg-deb -c "$deb" | awk '{print $6}' | grep '^./usr/bin/'
           echo "path=cardputerzero/$deb" >> "$GITHUB_OUTPUT"
+          echo "file=$(basename "$deb")" >> "$GITHUB_OUTPUT"
 
       #   gh attestation verify <file> --repo Sudrien/spurious-dictionary-reader
       # Not on a pull request, which a fork cannot be given the
@@ -259,15 +264,70 @@ jobs:
           path: ${{ steps.deb.outputs.path }}
           if-no-files-found: error
 
+  # The package on Debian 13, the device's system, before it is released: its
+  # Depends are written by hand, and what they leave out is found here. The
+  # launcher, which is not Debian's, has a stand-in. There is no screen, so the
+  # app reads its settings and stops at the display: that far is a pass.
+  install:
+    needs: package
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.package.outputs.artifact }}
+
+      - name: Install and start it
+        shell: bash
+        env:
+          DEB: ${{ needs.package.outputs.file }}
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          mkdir -p applaunch/DEBIAN
+          printf '%s\n' 'Package: applaunch' 'Version: 0' 'Architecture: all' \
+            'Maintainer: none <none@localhost>' 'Description: stands in for the launcher' \
+            > applaunch/DEBIAN/control
+          dpkg-deb --build applaunch applaunch.deb
+          apt-get install -y -qq --no-install-recommends ./applaunch.deb "./$DEB"
+
+          # Every program in it: its libraries, and what it wants of them.
+          programs=0
+          for f in $(dpkg -L spurious); do
+            if [ -f "$f" ] && [ "$(head -c 4 "$f" | tr -d '\0' | tail -c 3)" = ELF ]; then
+              programs=$((programs + 1))
+              ldd -r "$f" > ldd.txt 2>&1 || true
+              if grep -E 'not found|undefined symbol|not a dynamic' ldd.txt; then
+                echo "::error::$f: Depends leaves out a library it needs"
+                exit 1
+              fi
+            fi
+          done
+          test "$programs" -gt 0
+          test -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+
+          LANG=C.UTF-8 timeout 60 spurious > start.txt 2>&1 || true
+          cat start.txt
+          grep -q 'loaded config: /etc/spurious.conf' start.txt
+          grep -q 'failed to initialize display' start.txt
+
+  release:
+    needs: [package, install]
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || inputs.release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.package.outputs.artifact }}
+
       - name: Add to the release
-        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || inputs.release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.tag.outputs.ref }}
-          name: ${{ steps.tag.outputs.ref }}
-          prerelease: ${{ contains(steps.tag.outputs.ref, '-') }}
+          tag_name: ${{ needs.package.outputs.ref }}
+          name: ${{ needs.package.outputs.ref }}
+          prerelease: ${{ contains(needs.package.outputs.ref, '-') }}
           fail_on_unmatched_files: true
-          files: ${{ steps.deb.outputs.path }}
+          files: ${{ needs.package.outputs.file }}
 
   # The tag's version into main's app-builder.json and CMakeLists.txt, so
   # the checked-in files say what was released (czdev publish reads the
@@ -276,7 +336,7 @@ jobs:
   # commit to main does not run this workflow (tags, pull requests and
   # manual runs only), so there is no loop.
   record-version:
-    needs: package
+    needs: release
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
