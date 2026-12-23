@@ -7,7 +7,7 @@
     "summary": "Wiktionary and Wikipedia offline: Kiwix ZIM files and StarDict dictionaries",
     "description": "Spurious reads Kiwix ZIM files -- Wiktionary, Wikipedia, any openZIM file -- directly, and StarDict dictionaries (.ifo, .idx, .dict or .dict.dz, .syn). It downloads ZIM files itself from Kiwix's library: filter by name, pick Wiktionary or Wikipedia, and it resumes a stopped download where it left off. Type a word and the list follows it through the titles; redirects show where they lead; an article is shown as text, sized for the screen. For StarDict dictionaries, Tab switches to a Double Metaphone sounds-like search, so \"fonetik\" finds phonetic. Files are found in ~/dict and a dict folder on a card or USB drive.",
     "categories": [
-      "TODO: pick 1-2 real categories from docs/APP_BUILDER_JSON.md"
+      "Lifestyle"
     ],
     "screenshots": [
       "screenshot/search.png",
@@ -21,7 +21,7 @@
       "github": "Sudrien",
       "display_name": "Sudrien"
     },
-    "share_code": "TODO",
+    "share_code": "SPUR",
     "permissions": {
       "camera": false,
       "microphone": false,
