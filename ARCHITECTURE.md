@@ -2,7 +2,9 @@
 
 ## Series
 
-### 0000s -- toward v0.1.0
+### 0000s -- toward v0.1.0, and on from it
+
+v0.1.0 was tagged after 0028.
 
 - **0001 Clean up CLAUDE.md for this project.** Removes hardware notes and
   patch history inherited from another project; keeps the patch workflow
@@ -562,6 +564,14 @@
   *Checked:* the job's script, on this commit's arm64 package under qemu over
   the BSP's libraries, apt's part left out: it passes, and with libcurl hidden it
   fails; actionlint. *Not checked:* the workflow, on GitHub.
+
+- **0056 The documents, as things are.** The CardputerZero's README has the
+  store listing filled in, the fonts under a heading of their own, and what CI
+  does with the package; the Tab5's has the keyboard's languages (0043, 0044)
+  and the battery (0042), and no longer says zstd is not called. README.md has
+  the languages and how to verify a release. CLAUDE.md has both boards, the
+  feckless components at `main` rather than a tag, the `umode` branch merged,
+  the numbers run on past v0.1.0, and what a Tab5 has shown. Text only.
 
 ## The `umode` branch
 

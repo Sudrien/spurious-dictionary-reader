@@ -4,9 +4,10 @@ How to work on this repository. Read it before writing a patch.
 
 ## Project
 
-Spurious Dictionary Reader: a dictionary reader, StarDict so far, for
-the M5Stack Tab5. See `README.md` for the
-plan. Built on the feckless libraries, pinned in `m5tab5/main/idf_component.yml`.
+Spurious Dictionary Reader: Kiwix's ZIM files and StarDict dictionaries, on
+the M5Stack Tab5 (`m5tab5/`) and the CardputerZero (`cardputerzero/`). See
+`README.md` for what is here and what is planned. The Tab5's is built on the
+feckless libraries, followed at `main` in `m5tab5/main/idf_component.yml`.
 
 ## Patches
 
@@ -20,7 +21,7 @@ Local commits made to run `git format-patch` stay local.
 
 **Patches only, never binaries.** Claude does not hand over a `.bin`,
 built or merged, for testing or otherwise. Firmware that goes on a Tab5
-is built by CI from a pushed tree (once a workflow exists), so what was
+is built by CI from a pushed tree, so what was
 tested is what is in the history -- a binary from a session's scratch
 build is neither.
 
@@ -51,7 +52,8 @@ adds itself to. `git log` has the subjects but not the numbers. Take
 the next one; never start from a round number without checking it is
 free.
 
-**Where the numbering is now: the 0000 series, toward v0.1.0.** A
+**Where the numbering is now: the 0000 series, still.** v0.1.0 was tagged
+after 0028, and the numbers ran on past it with no new series opened. A
 series is named for the release it leads to -- the 0000s toward v0.1.0,
 the 2000s toward v0.2.0, the 3000s toward v0.3.0 -- so a patch number
 says which release it went into. A point release (v0.1.1) does not
@@ -59,16 +61,10 @@ start a series. **The first patch after a tag updates this paragraph**
 and opens the next series' heading in `ARCHITECTURE.md`; the tag is the
 reminder, and this file is what the next session reads.
 
-**The `umode` branch has a numbering of its own: `u-spurious-NNNN`.**
-Its patches are named `u-spurious-0001-<subject>.patch`, `u-spurious-0002-...`,
-and apply to the `umode` branch, not to main. They are numbered from
-`--start-number 1` and renamed with the prefix; the subject has neither.
-Their `ARCHITECTURE.md` entries are under "The `umode` branch" at the end
-of the file, headed `u-spurious-NNNN`, so they cannot clash with a patch on
-main meanwhile. Look at the last `u-spurious` entry for the next number.
-The branch pins feckless-libs' own `umode` branch (`u-feckless-NNNN`), not a
-tag; Avoidant's `umode` branch (`u-avoidant-NNNN`) is the launcher that runs
-it. When it merges, its entries move into the series it goes into.
+**`u-spurious-NNNN` was the `umode` branch's numbering.** The branch is
+merged and gone, and so is its series: a patch takes the main numbers. Its
+entries are under "The `umode` branch" at the end of `ARCHITECTURE.md`, so
+the newest entry of the main series is the one just above that heading.
 
 **What a patch's `ARCHITECTURE.md` entry says:** its number and
 subject, one or two lines of what it does, and -- once a board has run
@@ -79,8 +75,8 @@ next patch's entry, not into the old one.
 
 ## m5tab5/
 
-ESP-IDF (>= 5.4.2) firmware, on the feckless components from
-feckless-libs-for-m5tab5, all at one tag in `main/idf_component.yml` --
+ESP-IDF (>= 6.1) firmware, on the feckless components from
+feckless-libs-for-m5tab5, all at `main` in `main/idf_component.yml` --
 exFAT and usb_host_msc among them since 0017. Its partitions and CI are
 Avoidant's (avoidant-launcher-for-m5tab5, Duplicitous as was), copied. The reader is an ELF built against the feckless ABI (`elf/`, 0018),
 with the card and the drive from its storage section; `main/standalone.c`
@@ -93,7 +89,9 @@ main.c's scrollbar section (0020) runs on a host too, lifted out of the
 file by `test/scrollbar`'s Makefile between its marker line and the next
 section's; keep those two lines, and run it after changing the section.
 
-- **Every dependency is pinned to a tag.**
+- **The feckless components follow feckless-libs' `main`**
+  (u-spurious-0007), its one branch; `dependencies.lock` records the commit,
+  and the maintainer commits the lock.
 - **The Espressif registry is not reachable from a session.** A session
   can still build by fetching the registry components' sources from
   GitHub into a scratch component directory and building with
@@ -166,11 +164,27 @@ toolchain file downloads into `cardputerzero/.cache/`.
 - **The simulator writes the theme into `cardputerzero/config/spurious.conf`**
   (the template's behaviour) unless run with `SPURIOUS_CONFIG=<scratch file>`;
   scripted runs set it.
+- **`Depends` is written by hand** in `cmake/cm0-package.cmake`: a library
+  newly linked is added there. CI's `install` job (0055) installs the package
+  on Debian 13 and starts it, which passes when it has read `/etc` and stopped
+  at the display it has not got; keep those two log lines, or change the job.
 - **Errant Moving Map's `cardputerzero/` is the same template, further on**,
   and has met the store and the keyboard first: look at its recent history
   before changing packaging, the workflow or keys here.
 
 ### Learned on hardware
 
-Nothing yet. Add findings here only once a Tab5 has shown them with this
-code, each with the patch number that showed it.
+Findings a Tab5 has shown with this code, each with the patch that has it.
+The CardputerZero's app has shown none here yet; what Defeatist's and Errant's
+learnt on one is in the entries that brought it over (0045 on).
+
+- **A long stretch of work with no host call holds interrupts off, and the
+  panel goes blue** (u-spurious-0002): sorting 54189 rows did it. `checkin()`
+  in `stardict.c` makes a host call every 2048th time; a new long loop needs
+  the same. The .bin runs the panel on the other core since, but a launcher
+  may run the reader on the panel's.
+- **The standalone image outgrew a 2 MB slot** (0040): the bootloader finds no
+  bootable app. The factory slot is 3 MB; look at the image's size when a
+  library is added.
+- **A download was held back by the TCP window, not the card** (0041): about
+  1 Mbit/s, 99 % of it waiting on the network, at lwIP's default 5760.

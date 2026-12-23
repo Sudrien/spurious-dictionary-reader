@@ -35,6 +35,10 @@ that start with what you typed highlighted; a synonym from the `.syn`
 shows the headword it leads to after it. *Up* and *Down* page the list,
 or drag the scrollbar at its right edge. The keyboard has shift (twice
 for caps lock) and `#+` for symbols; case does not change what is found.
+Its layout is the screen language's: an accent page for Spanish, French,
+Italian and Portuguese, kana from romaji for Japanese, pinyin for Chinese.
+For those last two, a strip over the keyboard offers the kanji or hanzi,
+once its table has been downloaded to the card: tap the strip.
 Tap a word for its definition; drag it to scroll, *Up* and *Down* to
 page it, *Back* to return. Pulling the card closes the dictionary and
 goes back to looking.
@@ -43,6 +47,7 @@ The gear at the top right opens the settings: the *Sounds like* switch,
 the language (English, 简体中文, 日本語, Español, Português, Français or
 Italiano, kept across a power-off), every dictionary on the card and the drive (tap one to open it), and the
 libraries the firmware was built from with their versions and licences.
+The battery's charge is in the header, before the gear.
 Under a launcher, *Exit to launcher* is at the foot beside *Back*.
 
 *Sounds like* switches the list to the words that sound like what was typed
@@ -100,7 +105,7 @@ Python Metaphone package over every headword (`pip install metaphone`).
   `LICENSE`). The ESP32-P4's ROM has none.
 - `components/zstd`: zstd 1.5.7's decoder, BSD-3-Clause (its own
   `LICENSE`), for ZIM files: upstream's single-file `zstddeclib.c`, made
-  and prefixed by `update.sh`. Linked in, not yet called (0036).
+  and prefixed by `update.sh`.
 - The exFAT fatfs is IDF's component (Apache-2.0) around ChaN's FatFs.
 - Ark12 in the graphics handler is SIL OFL-1.1.
 

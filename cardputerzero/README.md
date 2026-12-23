@@ -175,9 +175,15 @@ On the device: `sudo apt install ./spurious_0.1.0_arm64.deb`.
 CI (`../.github/workflows/cardputerzero.yml`) builds the simulator and the
 package. On a tag the package takes the tag's version -- v0.2.0 makes
 `spurious_0.2.0_arm64.deb`, v0.2.0-pre1 `spurious_0.2.0_pre1_arm64.deb`
-(a prerelease; Debian version 0.2.0~pre1, which 0.2.0 replaces) -- is added to the tag's release beside the
-Tab5 firmware, and a plain vX.Y.Z on main is written back into main's
-`CMakeLists.txt` and `app-builder.json`.
+(a prerelease; Debian version 0.2.0~pre1, which 0.2.0 replaces). Before it is
+released it is installed with apt on Debian 13, arm64, and started, so a
+library missing from `Depends` stops the release. Then it is added to the
+tag's release beside the Tab5 firmware, and a plain vX.Y.Z on main is written
+back into main's `CMakeLists.txt` and `app-builder.json`. Each package is
+attested: `gh attestation verify <file> --repo Sudrien/spurious-dictionary-reader`.
+
+`ctest --test-dir build/linux-x86-64 -C Debug` runs the tests, which CI runs
+too: the keys, the brightness, right-to-left text and the translations.
 
 In the simulator, `SPURIOUS_CONFIG=<file>` reads and writes that file in
 place of `config/spurious.conf`, so a scripted run leaves the repository
@@ -192,22 +198,25 @@ alone.
 | `/usr/share/spurious/` | Fonts and images |
 | `/usr/share/APPLaunch/applications/spurious.desktop` | The launcher's entry |
 | `/usr/share/APPLaunch/share/images/spurious*.png` | Its icons |
+| `/usr/share/doc/spurious/` | This file and the licence texts |
 
 No systemd service is installed (`APP_INSTALL_SYSTEMD_SERVICE` is off): it is
 an app started from the launcher.
 
-## Before publishing to the store
+## The store's listing
 
-`app-builder.json` still has two of the template's `TODO`s: the store
-categories and the share code, a 4-character code unique in the store. The
-maintainer and the author are Errant Moving Map's. The store rejects the
-`TODO`s unedited.
+It is the `store` section of `app-builder.json`: the category is Lifestyle,
+the share code `SPUR`. A share code is 4 characters, unique in the store. The
+maintainer and the author are Errant Moving Map's.
+
+## Fonts
 
 Text is drawn in Noto Sans CJK (`fonts-noto-cjk`) or, where that is not
 found, the launcher's AlibabaPuHuiTi (`applaunch`), the package depending on
-both; then DejaVu Sans
-(`fonts-dejavu-core`, which the package depends on: Arabic, Hebrew, IPA and the rest of a
-Wiktionary page), then LVGL's Montserrat.
+both; then DejaVu Sans (`fonts-dejavu-core`, which the package depends on:
+Arabic, Hebrew, IPA and the rest of a Wiktionary page), then LVGL's
+Montserrat. Chinese is drawn with the Japanese forms of the characters, the
+first face in Noto's file.
 
 ## Licences
 

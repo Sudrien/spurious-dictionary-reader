@@ -12,11 +12,12 @@ dictionary it was built for is Wiktionary.
 
 - **`m5tab5/`** -- the Tab5 firmware. Search by prefix on an on-screen
   keyboard, synonyms from the `.syn`, definitions that scroll, a Double
-  Metaphone sounds-like search ("fonetik" finds phonetic), and a settings
-  screen to switch dictionaries and list the libraries it was built from.
+  Metaphone sounds-like search ("fonetik" finds phonetic), dictionaries
+  downloaded from Kiwix's library, and a settings screen to switch
+  dictionaries and list the libraries it was built from.
   It reads `.dict` and dictzip'd `.dict.dz` files of any size the card's
-  exFAT holds, and Kiwix's `.zim` files directly (0037). It builds as an ELF on the feckless ABI, run boxed in RISC-V
-  user mode by a launcher such as
+  exFAT holds, and Kiwix's `.zim` files directly. It builds as an ELF on
+  the feckless ABI, run boxed in RISC-V user mode by a launcher such as
   [Avoidant](https://github.com/Sudrien/avoidant-launcher-for-m5tab5), and
   as a standalone `.bin` with that ELF inside. See
   [m5tab5/README.md](m5tab5/README.md) for using and building it.
@@ -38,12 +39,18 @@ dictionary it was built for is Wiktionary.
 - **`tools/sdorder.py`** -- finds where a `.idx`/`.syn` pair is out of the
   order the reader expects.
 
+Both readers have their screens in English, 简体中文, 日本語, Español, Português,
+Français and Italiano: chosen in the Tab5's settings, and by `LANG` on the
+CardputerZero.
+
 Built on [feckless-libs-for-m5tab5](https://github.com/Sudrien/feckless-libs-for-m5tab5),
 followed at `main` in `m5tab5/main/idf_component.yml`. CI
 (`.github/workflows/m5tab5.yml`) builds the standalone `.bin`, the app
 `.bin` and the `.elf` with ESP-IDF 6.1;
-`.github/workflows/cardputerzero.yml` builds the CardputerZero simulator and
-its arm64 `.deb`.
+`.github/workflows/cardputerzero.yml` tests the CardputerZero simulator,
+builds the arm64 `.deb`, and installs and starts it on Debian 13 before a
+release. What either builds is attested:
+`gh attestation verify <file> --repo Sudrien/spurious-dictionary-reader`.
 
 `ARCHITECTURE.md` has the history, patch by patch; `CLAUDE.md` says how
 patches are made.
