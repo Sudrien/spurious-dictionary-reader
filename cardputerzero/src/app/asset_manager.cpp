@@ -31,12 +31,11 @@ namespace app {
 namespace {
 
 // DejaVu Sans (fonts-dejavu-core): IPA, Cyrillic, Greek and the rest of
-// what a Wiktionary page holds, behind Noto CJK on the device and in
-// front of Montserrat in the simulator, when it is installed.
+// what a Wiktionary page holds, behind Noto CJK and in front of
+// Montserrat, where it is installed; the simulator the same.
 constexpr const char* kDejaVuSans = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
 constexpr const char* kDejaVuSansBold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 
-#if !USE_DESKTOP
 constexpr const char* kNotoSansCjkRegular =
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc";
 constexpr const char* kNotoSansCjkBold =
@@ -47,7 +46,6 @@ constexpr const char* kNotoSansCjkBoldDebian =
 // The launcher's own (package applaunch), where there is no Noto.
 constexpr const char* kAlibabaPuHuiTi =
     "/usr/share/APPLaunch/share/font/AlibabaPuHuiTi-3-55-Regular.ttf";
-#endif
 
 bool path_exists(const std::filesystem::path& path) {
     std::error_code ec;
@@ -187,9 +185,6 @@ lv_font_t* AssetManager::load_standard_font(uint32_t size, StandardFontWeight we
             dejavu->fallback = fallback_font(size);
         }
     }
-#if USE_DESKTOP
-    return dejavu;
-#else
     const char* cjk = regular ? kNotoSansCjkRegular : kNotoSansCjkBold;
     if (!regular && !path_exists(cjk)) {
         cjk = kNotoSansCjkBoldDebian;
@@ -203,7 +198,6 @@ lv_font_t* AssetManager::load_standard_font(uint32_t size, StandardFontWeight we
         return font;
     }
     return dejavu;
-#endif
 }
 
 void AssetManager::add_root_if_valid(std::filesystem::path path) {

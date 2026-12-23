@@ -5,6 +5,7 @@
 #include "download_screen.h"
 
 #include "theme.h"
+#include "tr.h"
 
 #include <string>
 
@@ -76,7 +77,7 @@ void DownloadScreen::build_content(lv_obj_t* content) {
     one_line(status_);
     lv_obj_align(status_, LV_ALIGN_BOTTOM_LEFT, kPad, -2);
 
-    set_hint("TAB wikipedia/wiktionary   ENTER get   DEL stop   ESC");
+    set_hint(_("TAB wikipedia/wiktionary   ENTER get   DEL stop   ESC"));
 }
 
 void DownloadScreen::refresh() {
@@ -88,19 +89,19 @@ void DownloadScreen::refresh() {
 
     lv_label_set_text_fmt(filter_, "%s_", vm.download_filter().c_str());
     lv_obj_set_style_text_color(filter_, colors.text, 0);
-    lv_label_set_text(tag_, vm.download_wikipedia() ? "WIKIPEDIA" : "WIKTIONARY");
+    lv_label_set_text(tag_, vm.download_wikipedia() ? _("WIKIPEDIA") : _("WIKTIONARY"));
     lv_obj_set_style_bg_color(tag_, colors.info, 0);
     lv_obj_set_style_text_color(tag_, colors.info, 0);
 
     std::string message;
     if (state.phase == Phase::Catalog) {
-        message = "Asking Kiwix's library what there is...";
+        message = _("Asking Kiwix's library what there is...");
     }
     else if (vm.download_catalog_empty() && state.phase == Phase::Failed) {
-        message = state.message + ". ENTER tries again.";
+        message = tr::format(_("%s. ENTER tries again."), state.message.c_str());
     }
     else if (list.empty()) {
-        message = vm.download_filter().empty() ? "Nothing here." : "Nothing matches that.";
+        message = vm.download_filter().empty() ? _("Nothing here.") : _("Nothing matches that.");
     }
     lv_label_set_text(message_, message.c_str());
     lv_obj_set_style_text_color(message_, colors.text_disabled, 0);
@@ -142,21 +143,17 @@ void DownloadScreen::refresh() {
     lv_color_t tone = colors.text_disabled;
     switch (state.phase) {
     case Phase::Downloading: {
-        char buf[160];
         const unsigned pct = state.total ? static_cast<unsigned>(state.done * 100 / state.total) : 0;
-        std::snprintf(buf,
-                      sizeof buf,
-                      LV_SYMBOL_DOWNLOAD " %u%% of %s, %s/s  %s",
-                      pct,
-                      net::human_size(state.total).c_str(),
-                      net::human_size(static_cast<uint64_t>(state.rate)).c_str(),
-                      state.file.c_str());
-        line = buf;
+        line = LV_SYMBOL_DOWNLOAD " " + tr::format(_("%u%% of %s, %s/s  %s"),
+                                                   pct,
+                                                   net::human_size(state.total).c_str(),
+                                                   net::human_size(static_cast<uint64_t>(state.rate)).c_str(),
+                                                   state.file.c_str());
         tone = colors.primary;
         break;
     }
     case Phase::Done:
-        line = LV_SYMBOL_OK " " + state.message + ": in the dictionaries";
+        line = LV_SYMBOL_OK " " + tr::format(_("%s: in the dictionaries"), state.message.c_str());
         tone = colors.success;
         break;
     case Phase::Failed:
@@ -167,8 +164,9 @@ void DownloadScreen::refresh() {
         break;
     default:
         if (!list.empty()) {
-            line = std::to_string(list.size()) + (list.size() == 1 ? " file" : " files") + ", into " +
-                   net::Downloader::default_dir();
+            const auto count = static_cast<int>(list.size());
+            line = tr::format(
+                _p("%d files, into %s", count), count, net::Downloader::default_dir().c_str());
         }
         break;
     }

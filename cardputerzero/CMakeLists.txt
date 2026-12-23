@@ -457,6 +457,32 @@ target_include_directories(rtl_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/vi
 add_test(NAME rtl COMMAND rtl_check)
 
 # ====================================================
+# The screen's translations: the Tab5's i18n.c, its inflate and its seven
+# languages, with this app's own strings (src/i18n/i18n_tab.c, from
+# i18n/*.yml by m5tab5/tools/i18n.py)
+# ====================================================
+add_library(${PROJECT_NAME}_i18n STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../m5tab5/main/i18n.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../m5tab5/main/inflate.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/i18n/i18n_tab.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/i18n/tr.cpp"
+)
+target_include_directories(${PROJECT_NAME}_i18n
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/i18n"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../m5tab5/main"
+)
+
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    # The YAML and the table in step with the source.
+    add_test(NAME i18n_up_to_date
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/../m5tab5/tools/i18n.py"
+                --src "${CMAKE_CURRENT_SOURCE_DIR}/src" --yml "${CMAKE_CURRENT_SOURCE_DIR}/i18n"
+                --out "${CMAKE_CURRENT_SOURCE_DIR}/src/i18n/i18n_tab.c" check)
+endif()
+
+# ====================================================
 # Dictionary sources
 # - The StarDict reader, the ZIM reader and Double Metaphone are the Tab5
 #   firmware's own, plain C, built from ../m5tab5 as they are: one copy
@@ -521,7 +547,7 @@ add_library(${PROJECT_NAME}_net STATIC
 )
 target_include_directories(${PROJECT_NAME}_net PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/net")
 find_package(Threads REQUIRED)
-target_link_libraries(${PROJECT_NAME}_net PUBLIC ${SPURIOUS_CURL_TARGET} Threads::Threads)
+target_link_libraries(${PROJECT_NAME}_net PUBLIC ${SPURIOUS_CURL_TARGET} Threads::Threads ${PROJECT_NAME}_i18n)
 if(NOT USE_DESKTOP)
     target_include_directories(${PROJECT_NAME}_net SYSTEM BEFORE PRIVATE ${CM0_MULTIARCH_INCLUDE_DIRS})
 endif()
@@ -547,6 +573,7 @@ target_include_directories(${PROJECT_NAME}_model
 target_link_libraries(${PROJECT_NAME}_model
     PUBLIC
         ${PROJECT_NAME}_dict
+        ${PROJECT_NAME}_i18n
 )
 
 # ====================================================

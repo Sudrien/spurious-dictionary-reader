@@ -5,6 +5,7 @@
  */
 
 #include "reader_model.h"
+#include "tr.h"
 
 extern "C" {
 #include "stardict.h" // sd_has_prefix()
@@ -341,7 +342,7 @@ bool ReaderModel::define_selected() {
         return false;
     }
     if (!dict_->define(row_of(selected_), definition_word_, definition_)) {
-        definition_ = "(This entry could not be read.)";
+        definition_ = _("(This entry could not be read.)");
         return false;
     }
     return true;

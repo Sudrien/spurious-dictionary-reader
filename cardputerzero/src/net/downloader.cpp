@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "downloader.h"
+#include "tr.h"
 
 #include <chrono>
 #include <cstdio>
@@ -106,7 +107,7 @@ bool get(const std::string& url, std::string& body, std::atomic<bool>& cancel, s
     global_init();
     CURL* c = curl_easy_init();
     if (!c) {
-        err = "could not start libcurl";
+        err = _("could not start libcurl");
         return false;
     }
     Body b;
@@ -122,19 +123,19 @@ bool get(const std::string& url, std::string& body, std::atomic<bool>& cancel, s
     curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &status);
     curl_easy_cleanup(c);
     if (cancel.load()) {
-        err = "cancelled";
+        err = _("cancelled");
         return false;
     }
     if (b.too_big) {
-        err = "the catalog is larger than a catalog should be";
+        err = _("the catalog is larger than a catalog should be");
         return false;
     }
     if (rc != CURLE_OK) {
-        err = std::string("could not reach Kiwix's library: ") + curl_easy_strerror(rc);
+        err = tr::format(_("could not reach Kiwix's library: %s"), curl_easy_strerror(rc));
         return false;
     }
     if (status != 200) {
-        err = "Kiwix's library answered HTTP " + std::to_string(status);
+        err = tr::format(_("Kiwix's library answered HTTP %d"), static_cast<int>(status));
         return false;
     }
     body = std::move(b.text);
@@ -231,7 +232,7 @@ void Downloader::run_catalog() {
 
 bool Downloader::start(const CatalogEntry& entry) {
     if (running_.load()) {
-        set(state().phase, "one download at a time");
+        set(state().phase, _("one download at a time"));
         return false;
     }
     join();
@@ -264,7 +265,7 @@ void Downloader::run_download(CatalogEntry entry) {
     const fs::path path = fs::path(dir_) / entry.file();
     const fs::path part = fs::path(path.string() + ".part");
     if (entry.size && size_on_disk(path) == entry.size) {
-        finish(Phase::Done, entry.file() + " is already here");
+        finish(Phase::Done, tr::format(_("%s is already here"), entry.file().c_str()));
         return;
     }
 
@@ -279,15 +280,17 @@ void Downloader::run_download(CatalogEntry entry) {
         const uint64_t need = entry.size - done + kSpareBytes;
         if (free_bytes < need) {
             finish(Phase::Failed,
-                   "needs " + human_size(entry.size - done) + ", " + human_size(free_bytes) + " free in " +
-                       dir_);
+                   tr::format(_("needs %s, %s free in %s"),
+                              human_size(entry.size - done).c_str(),
+                              human_size(free_bytes).c_str(),
+                              dir_.c_str()));
             return;
         }
     }
 
     FILE* file = std::fopen(part.c_str(), "ab");
     if (!file) {
-        finish(Phase::Failed, "cannot write " + part.string());
+        finish(Phase::Failed, tr::format(_("cannot write %s"), part.c_str()));
         return;
     }
     {
@@ -314,7 +317,7 @@ void Downloader::run_download(CatalogEntry entry) {
         }
         CURL* c = curl_easy_init();
         if (!c) {
-            err = "could not start libcurl";
+            err = _("could not start libcurl");
             break;
         }
         Sink sink;
@@ -365,7 +368,7 @@ void Downloader::run_download(CatalogEntry entry) {
         std::fflush(file);
 
         if (sink.failed) {
-            err = "could not write " + part.string() + " (card full?)";
+            err = tr::format(_("could not write %s (card full?)"), part.c_str());
             break;
         }
         if (cancel_.load()) {
@@ -380,11 +383,11 @@ void Downloader::run_download(CatalogEntry entry) {
             if (whole) {
                 break;
             }
-            err = "the download ended early";
+            err = _("the download ended early");
             continue;
         }
         if (status >= 400 && status < 500 && status != 408 && status != 429) {
-            err = "the mirror answered HTTP " + std::to_string(status);
+            err = tr::format(_("the mirror answered HTTP %d"), static_cast<int>(status));
             break;
         }
         err = rc != CURLE_OK ? std::string(curl_easy_strerror(rc)) : "HTTP " + std::to_string(status);
@@ -399,16 +402,16 @@ void Downloader::run_download(CatalogEntry entry) {
         state_.done = done;
     }
     if (cancel_.load()) {
-        finish(Phase::Failed, "stopped; it carries on from " + human_size(done) + " next time");
+        finish(Phase::Failed, tr::format(_("stopped; it carries on from %s next time"), human_size(done).c_str()));
         return;
     }
     if (!whole) {
-        finish(Phase::Failed, err.empty() ? "the download failed" : err);
+        finish(Phase::Failed, err.empty() ? std::string(_("the download failed")) : err);
         return;
     }
     fs::rename(part, path, ec);
     if (ec) {
-        finish(Phase::Failed, "downloaded, but could not rename " + part.string());
+        finish(Phase::Failed, tr::format(_("downloaded, but could not rename %s"), part.c_str()));
         return;
     }
     finish(Phase::Done, entry.file());

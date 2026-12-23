@@ -151,6 +151,10 @@ toolchain file downloads into `cardputerzero/.cache/`.
 - **Kiwix is not reachable from a session** (library.kiwix.org and
   download.kiwix.org refuse it): `tools/kiwix_stub.py` stands in, with
   `SPURIOUS_KIWIX_LIBRARY`. A patch says it was tested that way.
+- **Text on its screen is marked, `_("...")`** (0054): then
+  `m5tab5/tools/i18n.py` with the three paths in `cardputerzero/README.md`,
+  `extract`, the YAML's new entries translated, `compile`; commit the table.
+  ctest runs `check`.
 - **Formatting is the template's `.clang-format`** (clang-format 22.1.8, as
   its CI pinned it) for `cardputerzero/src`; the files above under m5tab5/
   keep their own style.

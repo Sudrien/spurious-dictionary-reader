@@ -1,0 +1,151 @@
+# fr -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by `extract`.
+# ~ means not translated: the screen shows the key. Then run `compile`
+# and commit cardputerzero/src/i18n/i18n_tab.c with this file:
+#   m5tab5/tools/i18n.py --src cardputerzero/src --yml cardputerzero/i18n --out cardputerzero/src/i18n/i18n_tab.c compile
+# Format: m5tab5/tools/i18n.py's docstring.
+
+fr:
+  singular:
+    # net/downloader.cpp
+    "%s is already here": "%s est déjà là"
+    # view/screens/search_screen.cpp
+    "%s pick   ENTER read   HOME dictionaries": "%s choisir   ENTER lire   HOME dictionnaires"
+    # viewmodel/base_viewmodel.cpp
+    "%s would not open: %s": "Impossible d'ouvrir %s : %s"
+    # view/screens/download_screen.cpp
+    "%s. ENTER tries again.": "%s. ENTER pour réessayer."
+    # view/screens/download_screen.cpp
+    "%s: in the dictionaries": "%s : dans les dictionnaires"
+    # view/screens/dictionaries_screen.cpp
+    "%u entries": "%u entrées"
+    # view/screens/dictionaries_screen.cpp
+    "%u words, %u synonyms": "%u mots, %u synonymes"
+    # view/screens/download_screen.cpp
+    "%u%% of %s, %s/s  %s": "%u %% sur %s, %s/s  %s"
+    # model/reader_model.cpp
+    "(This entry could not be read.)": "(Impossible de lire cette entrée.)"
+    # view/screens/download_screen.cpp
+    "Asking Kiwix's library what there is...": "Consultation de la bibliothèque de Kiwix..."
+    # view/widgets/help_popup.cpp
+    "Back to the list": "Retour à la liste"
+    # view/widgets/help_popup.cpp
+    "Back; downloads go on": "Retour ; continue seul"
+    # app/app.cpp
+    "Brightness %d%%": "Luminosité %d %%"
+    # app/app.cpp
+    "Cannot change the brightness": "Impossible de changer la luminosité"
+    # view/widgets/help_popup.cpp
+    "DEFINITION": "DÉFINITION"
+    # view/widgets/help_popup.cpp
+    "DICTIONARIES": "DICTIONNAIRES"
+    # view/screens/dictionaries_screen.cpp
+    "Dictionaries (%u)": "Dictionnaires (%u)"
+    # view/widgets/help_popup.cpp
+    "Dictionaries / exit": "Dictionnaires / quitter"
+    # view/widgets/help_popup.cpp
+    "Download (or carry on)": "Télécharger (ou reprendre)"
+    # view/widgets/help_popup.cpp
+    "Download one / look again": "Télécharger / rechercher"
+    # view/screens/dictionaries_screen.cpp
+    "F X pick   ENTER open   D download   R rescan   T theme": "F X choisir   ENTER ouvrir   D télécharger   R chercher   T thème"
+    # view/screens/definition_screen.cpp
+    "F X scroll   Z C page   ESC back": "F X défiler   Z C page   ESC retour"
+    # view/widgets/help_popup.cpp
+    "Filter: en, simple, nopic": "Filtre : en, simple, nopic"
+    # view/widgets/help_popup.cpp
+    "HELP / ESC  Close   PRSC  Screenshot": "HELP / ESC  Fermer   PRSC  Capture"
+    # app/app.cpp
+    "Hold ESC for 3s to exit.": "Maintenez Esc 3 s pour quitter"
+    # view/widgets/help_popup.cpp
+    "Keyboard help": "Aide du clavier"
+    # net/downloader.cpp
+    "Kiwix's library answered HTTP %d": "La bibliothèque de Kiwix a répondu HTTP %d"
+    # view/widgets/help_popup.cpp
+    "Light / dark": "Clair / sombre"
+    # viewmodel/base_viewmodel.cpp
+    "No dictionaries found. HOME, then D, downloads one from Kiwix; or put a .zim or StarDict files in ~/dict.": "Aucun dictionnaire trouvé. HOME puis D en télécharge un depuis Kiwix ; ou mettez un .zim ou des fichiers StarDict dans ~/dict."
+    # view/screens/search_screen.cpp
+    "No dictionary is open.": "Aucun dictionnaire n'est ouvert."
+    # view/screens/search_screen.cpp
+    "Nothing from here on.": "Rien à partir d'ici."
+    # view/screens/download_screen.cpp
+    "Nothing here.": "Rien ici."
+    # view/screens/download_screen.cpp
+    "Nothing matches that.": "Rien ne correspond."
+    # view/screens/search_screen.cpp
+    "Nothing sounds like that.": "Rien ne sonne ainsi."
+    # view/screens/dictionaries_screen.cpp
+    "OPEN": "OUVERT"
+    # view/widgets/help_popup.cpp
+    "Open it": "L'ouvrir"
+    # view/widgets/help_popup.cpp
+    "Pick (hold: goes on)": "Choisir (maintenir : défile)"
+    # view/widgets/help_popup.cpp
+    "Pick a dictionary": "Choisir un dictionnaire"
+    # view/widgets/help_popup.cpp
+    "Read its definition": "Lire sa définition"
+    # view/widgets/help_popup.cpp
+    "SEARCH": "RECHERCHE"
+    # view/screens/search_screen.cpp
+    "SOUNDS LIKE": "SONNE COMME"
+    # view/screens/search_screen.cpp
+    "SPELLED": "ÉCRIT"
+    # app/app.cpp
+    "Saved to %s": "Enregistré dans %s"
+    # app/app.cpp
+    "Screenshot failed: %s": "Échec de la capture : %s"
+    # view/widgets/help_popup.cpp
+    "Scroll a line": "Défiler d'une ligne"
+    # view/widgets/help_popup.cpp
+    "Scroll a page": "Défiler d'une page"
+    # view/widgets/help_popup.cpp
+    "Spelled / sounds like": "Écrit / sonne comme"
+    # view/widgets/help_popup.cpp
+    "Stop; it resumes later": "Arrêter ; reprise possible"
+    # view/screens/search_screen.cpp
+    "TAB sounds like   %s pick   ENTER read   HOME dictionaries": "TAB sonne comme   %s choisir   ENTER lire   HOME dictionnaires"
+    # view/screens/download_screen.cpp
+    "TAB wikipedia/wiktionary   ENTER get   DEL stop   ESC": "TAB wikipédia/wiktionnaire   ENTER prendre   DEL arrêt   ESC"
+    # view/widgets/help_popup.cpp
+    "Type a word": "Taper un mot"
+    # view/screens/search_screen.cpp
+    "Type a word to hear it.": "Tapez un mot pour chercher par le son."
+    # view/screens/download_screen.cpp
+    "WIKIPEDIA": "WIKIPÉDIA"
+    # view/screens/download_screen.cpp
+    "WIKTIONARY": "WIKTIONNAIRE"
+    # view/widgets/help_popup.cpp
+    "Wiktionary / Wikipedia": "Wiktionnaire / Wikipédia"
+    # net/downloader.cpp
+    "cancelled": "annulé"
+    # net/downloader.cpp
+    "cannot write %s": "impossible d'écrire %s"
+    # model/dictionary_source.cpp
+    "could not open": "ouverture impossible"
+    # net/downloader.cpp
+    "could not reach Kiwix's library: %s": "bibliothèque de Kiwix injoignable : %s"
+    # net/downloader.cpp
+    "could not start libcurl": "impossible de démarrer libcurl"
+    # net/downloader.cpp
+    "could not write %s (card full?)": "impossible d'écrire %s (carte pleine ?)"
+    # net/downloader.cpp
+    "downloaded, but could not rename %s": "téléchargé, mais impossible de renommer %s"
+    # net/downloader.cpp
+    "needs %s, %s free in %s": "il faut %s ; %s libres dans %s"
+    # net/downloader.cpp
+    "one download at a time": "un téléchargement à la fois"
+    # net/downloader.cpp
+    "stopped; it carries on from %s next time": "arrêté ; reprendra à %s la prochaine fois"
+    # net/downloader.cpp
+    "the catalog is larger than a catalog should be": "le catalogue est anormalement gros"
+    # net/downloader.cpp
+    "the download ended early": "le téléchargement s'est arrêté trop tôt"
+    # net/downloader.cpp
+    "the download failed": "le téléchargement a échoué"
+    # net/downloader.cpp
+    "the mirror answered HTTP %d": "le miroir a répondu HTTP %d"
+  plural:
+    "%d files, into %s":
+      one: "%d fichier, dans %s"
+      other: "%d fichiers, dans %s"

@@ -5,6 +5,7 @@
 #include "search_screen.h"
 
 #include "theme.h"
+#include "tr.h"
 
 #include <string>
 
@@ -68,8 +69,7 @@ void SearchScreen::build_content(lv_obj_t* content) {
     lv_obj_set_style_text_font(message_, font(12), 0);
     lv_obj_align(message_, LV_ALIGN_TOP_LEFT, kPad, kQueryHeight + 4);
 
-    set_hint("TAB sounds like   " LV_SYMBOL_UP LV_SYMBOL_DOWN " pick   ENTER read   "
-             "HOME dictionaries");
+    set_hint("");
 }
 
 void SearchScreen::refresh() {
@@ -81,13 +81,13 @@ void SearchScreen::refresh() {
     lv_obj_set_style_text_color(query_, colors.text, 0);
 
     // A ZIM has no sounds-like search (yet): its hint says so.
-    set_hint(reader.is_open() && !reader.can_sound_like()
-                 ? LV_SYMBOL_UP LV_SYMBOL_DOWN " pick   ENTER read   HOME dictionaries"
-                 : "TAB sounds like   " LV_SYMBOL_UP LV_SYMBOL_DOWN " pick   ENTER read   "
-                   "HOME dictionaries");
+    const char* hint = reader.is_open() && !reader.can_sound_like()
+                           ? _("%s pick   ENTER read   HOME dictionaries")
+                           : _("TAB sounds like   %s pick   ENTER read   HOME dictionaries");
+    set_hint(tr::format(hint, LV_SYMBOL_UP LV_SYMBOL_DOWN).c_str());
 
     const bool sounds = reader.sounds_like();
-    lv_label_set_text(mode_, sounds ? "SOUNDS LIKE" : "SPELLED");
+    lv_label_set_text(mode_, sounds ? _("SOUNDS LIKE") : _("SPELLED"));
     const auto tag = sounds ? colors.info : colors.primary;
     lv_obj_set_style_bg_color(mode_, tag, 0);
     lv_obj_set_style_text_color(mode_, tag, 0);
@@ -107,11 +107,12 @@ void SearchScreen::refresh() {
 
     std::string message;
     if (!reader.is_open()) {
-        message = vm.status().empty() ? "No dictionary is open." : vm.status();
+        message = vm.status().empty() ? _("No dictionary is open.") : vm.status();
     }
     else if (count == 0) {
-        message = sounds ? (reader.query().empty() ? "Type a word to hear it." : "Nothing sounds like that.")
-                         : "Nothing from here on.";
+        message = !sounds                  ? _("Nothing from here on.")
+                  : reader.query().empty() ? _("Type a word to hear it.")
+                                           : _("Nothing sounds like that.");
     }
     lv_label_set_text(message_, message.c_str());
     lv_obj_set_style_text_color(message_, colors.text_disabled, 0);

@@ -539,6 +539,19 @@
   *Checked:* the package's contents, from a PC build. *Not checked:* the arm64
   package.
 
+- **0054 The CardputerZero in the Tab5's seven languages.** It was English
+  alone. `LANG` chooses, as in Errant Moving Map, whose `tr.h`, and `--src` for
+  `m5tab5/tools/i18n.py`, these are; `i18n.c` and `inflate.c` are the Tab5's,
+  compiled where they are. 69 strings and a count, in `cardputerzero/i18n/`.
+  The simulator draws in Noto Sans CJK now, as the device does, where it is
+  installed: it had DejaVu Sans, with no Chinese or Japanese. English still:
+  libcurl's and the dictionary readers' own errors. Chinese is drawn with the
+  Japanese forms of the characters, the first face in Noto's file.
+  *Checked:* ctest, with `i18n_up_to_date` new in it; every language's pages in
+  the simulator under Xvfb, with `kiwix_stub.py` for Kiwix; the arm64
+  package builds. *Not checked:* a CardputerZero; the translations, by a
+  reader of each.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the

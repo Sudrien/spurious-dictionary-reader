@@ -1,0 +1,150 @@
+# zh-CN -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by `extract`.
+# ~ means not translated: the screen shows the key. Then run `compile`
+# and commit cardputerzero/src/i18n/i18n_tab.c with this file:
+#   m5tab5/tools/i18n.py --src cardputerzero/src --yml cardputerzero/i18n --out cardputerzero/src/i18n/i18n_tab.c compile
+# Format: m5tab5/tools/i18n.py's docstring.
+
+zh-CN:
+  singular:
+    # net/downloader.cpp
+    "%s is already here": "%s 已在本机"
+    # view/screens/search_screen.cpp
+    "%s pick   ENTER read   HOME dictionaries": "%s 选择   ENTER 阅读   HOME 词典"
+    # viewmodel/base_viewmodel.cpp
+    "%s would not open: %s": "无法打开 %s：%s"
+    # view/screens/download_screen.cpp
+    "%s. ENTER tries again.": "%s。按 ENTER 重试。"
+    # view/screens/download_screen.cpp
+    "%s: in the dictionaries": "%s：已加入词典"
+    # view/screens/dictionaries_screen.cpp
+    "%u entries": "%u 个条目"
+    # view/screens/dictionaries_screen.cpp
+    "%u words, %u synonyms": "%u 词，%u 同义词"
+    # view/screens/download_screen.cpp
+    "%u%% of %s, %s/s  %s": "%u%%，共 %s，%s/s  %s"
+    # model/reader_model.cpp
+    "(This entry could not be read.)": "（无法读取此条目。）"
+    # view/screens/download_screen.cpp
+    "Asking Kiwix's library what there is...": "正在查询 Kiwix 资料库…"
+    # view/widgets/help_popup.cpp
+    "Back to the list": "返回列表"
+    # view/widgets/help_popup.cpp
+    "Back; downloads go on": "返回；下载继续"
+    # app/app.cpp
+    "Brightness %d%%": "亮度 %d%%"
+    # app/app.cpp
+    "Cannot change the brightness": "无法调节亮度"
+    # view/widgets/help_popup.cpp
+    "DEFINITION": "释义"
+    # view/widgets/help_popup.cpp
+    "DICTIONARIES": "词典"
+    # view/screens/dictionaries_screen.cpp
+    "Dictionaries (%u)": "词典（%u）"
+    # view/widgets/help_popup.cpp
+    "Dictionaries / exit": "词典 / 退出"
+    # view/widgets/help_popup.cpp
+    "Download (or carry on)": "下载（或继续下载）"
+    # view/widgets/help_popup.cpp
+    "Download one / look again": "下载 / 重新查找"
+    # view/screens/dictionaries_screen.cpp
+    "F X pick   ENTER open   D download   R rescan   T theme": "F X 选择   ENTER 打开   D 下载   R 重新查找   T 主题"
+    # view/screens/definition_screen.cpp
+    "F X scroll   Z C page   ESC back": "F X 滚动   Z C 翻页   ESC 返回"
+    # view/widgets/help_popup.cpp
+    "Filter: en, simple, nopic": "筛选：en, simple, nopic"
+    # view/widgets/help_popup.cpp
+    "HELP / ESC  Close   PRSC  Screenshot": "HELP / ESC  关闭   PRSC  截图"
+    # app/app.cpp
+    "Hold ESC for 3s to exit.": "按住 Esc 3 秒退出"
+    # view/widgets/help_popup.cpp
+    "Keyboard help": "键盘帮助"
+    # net/downloader.cpp
+    "Kiwix's library answered HTTP %d": "Kiwix 资料库返回 HTTP %d"
+    # view/widgets/help_popup.cpp
+    "Light / dark": "浅色 / 深色"
+    # viewmodel/base_viewmodel.cpp
+    "No dictionaries found. HOME, then D, downloads one from Kiwix; or put a .zim or StarDict files in ~/dict.": "未找到词典。按 HOME 再按 D 可从 Kiwix 下载；或将 .zim 或 StarDict 文件放入 ~/dict。"
+    # view/screens/search_screen.cpp
+    "No dictionary is open.": "没有打开的词典。"
+    # view/screens/search_screen.cpp
+    "Nothing from here on.": "后面没有词条了。"
+    # view/screens/download_screen.cpp
+    "Nothing here.": "这里没有内容。"
+    # view/screens/download_screen.cpp
+    "Nothing matches that.": "没有匹配的文件。"
+    # view/screens/search_screen.cpp
+    "Nothing sounds like that.": "没有读音相近的词。"
+    # view/screens/dictionaries_screen.cpp
+    "OPEN": "已打开"
+    # view/widgets/help_popup.cpp
+    "Open it": "打开"
+    # view/widgets/help_popup.cpp
+    "Pick (hold: goes on)": "选择（按住连续移动）"
+    # view/widgets/help_popup.cpp
+    "Pick a dictionary": "选择词典"
+    # view/widgets/help_popup.cpp
+    "Read its definition": "阅读释义"
+    # view/widgets/help_popup.cpp
+    "SEARCH": "搜索"
+    # view/screens/search_screen.cpp
+    "SOUNDS LIKE": "读音相近"
+    # view/screens/search_screen.cpp
+    "SPELLED": "按拼写"
+    # app/app.cpp
+    "Saved to %s": "已保存到 %s"
+    # app/app.cpp
+    "Screenshot failed: %s": "截图失败：%s"
+    # view/widgets/help_popup.cpp
+    "Scroll a line": "滚动一行"
+    # view/widgets/help_popup.cpp
+    "Scroll a page": "滚动一页"
+    # view/widgets/help_popup.cpp
+    "Spelled / sounds like": "按拼写 / 读音相近"
+    # view/widgets/help_popup.cpp
+    "Stop; it resumes later": "停止；之后可继续"
+    # view/screens/search_screen.cpp
+    "TAB sounds like   %s pick   ENTER read   HOME dictionaries": "TAB 读音相近   %s 选择   ENTER 阅读   HOME 词典"
+    # view/screens/download_screen.cpp
+    "TAB wikipedia/wiktionary   ENTER get   DEL stop   ESC": "TAB 维基百科/维基词典   ENTER 下载   DEL 停止   ESC"
+    # view/widgets/help_popup.cpp
+    "Type a word": "输入单词"
+    # view/screens/search_screen.cpp
+    "Type a word to hear it.": "输入单词，查找读音相近的词。"
+    # view/screens/download_screen.cpp
+    "WIKIPEDIA": "维基百科"
+    # view/screens/download_screen.cpp
+    "WIKTIONARY": "维基词典"
+    # view/widgets/help_popup.cpp
+    "Wiktionary / Wikipedia": "维基词典 / 维基百科"
+    # net/downloader.cpp
+    "cancelled": "已取消"
+    # net/downloader.cpp
+    "cannot write %s": "无法写入 %s"
+    # model/dictionary_source.cpp
+    "could not open": "无法打开"
+    # net/downloader.cpp
+    "could not reach Kiwix's library: %s": "无法连接 Kiwix 资料库：%s"
+    # net/downloader.cpp
+    "could not start libcurl": "无法启动 libcurl"
+    # net/downloader.cpp
+    "could not write %s (card full?)": "无法写入 %s（存储卡已满？）"
+    # net/downloader.cpp
+    "downloaded, but could not rename %s": "已下载，但无法重命名 %s"
+    # net/downloader.cpp
+    "needs %s, %s free in %s": "需要 %s，可用 %s，位置 %s"
+    # net/downloader.cpp
+    "one download at a time": "一次只能下载一个"
+    # net/downloader.cpp
+    "stopped; it carries on from %s next time": "已停止；下次从 %s 处继续"
+    # net/downloader.cpp
+    "the catalog is larger than a catalog should be": "目录异常过大"
+    # net/downloader.cpp
+    "the download ended early": "下载提前中断"
+    # net/downloader.cpp
+    "the download failed": "下载失败"
+    # net/downloader.cpp
+    "the mirror answered HTTP %d": "镜像服务器返回 HTTP %d"
+  plural:
+    "%d files, into %s":
+      other: "%d 个文件，存到 %s"

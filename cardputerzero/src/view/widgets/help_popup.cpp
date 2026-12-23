@@ -9,6 +9,7 @@
 #include "asset_manager.h"
 #include "base_viewmodel.h"
 #include "theme.h"
+#include "tr.h"
 
 #include <array>
 #include <cstddef>
@@ -22,33 +23,33 @@ struct HelpRow {
 };
 
 constexpr std::array<HelpRow, 5> kSearchRows = {{
-    {"a-z", "Type a word"},
-    {"UP / DOWN", "Pick (hold: goes on)"},
-    {"ENTER", "Read its definition"},
-    {"TAB", "Spelled / sounds like"},
-    {"HOME / ESC 3 s", "Dictionaries / exit"},
+    {"a-z", N_("Type a word")},
+    {"UP / DOWN", N_("Pick (hold: goes on)")},
+    {"ENTER", N_("Read its definition")},
+    {"TAB", N_("Spelled / sounds like")},
+    {"HOME / ESC 3 s", N_("Dictionaries / exit")},
 }};
 
 constexpr std::array<HelpRow, 3> kDefinitionRows = {{
-    {"F / X", "Scroll a line"},
-    {"Z / C, SPACE", "Scroll a page"},
-    {"ESC / ENTER", "Back to the list"},
+    {"F / X", N_("Scroll a line")},
+    {"Z / C, SPACE", N_("Scroll a page")},
+    {"ESC / ENTER", N_("Back to the list")},
 }};
 
 constexpr std::array<HelpRow, 5> kDictionaryRows = {{
-    {"F / X", "Pick a dictionary"},
-    {"ENTER", "Open it"},
-    {"D / R", "Download one / look again"},
-    {"T", "Light / dark"},
-    {"ESC", "Back to the list"},
+    {"F / X", N_("Pick a dictionary")},
+    {"ENTER", N_("Open it")},
+    {"D / R", N_("Download one / look again")},
+    {"T", N_("Light / dark")},
+    {"ESC", N_("Back to the list")},
 }};
 
 constexpr std::array<HelpRow, 5> kDownloadRows = {{
-    {"a-z", "Filter: en, simple, nopic"},
-    {"TAB", "Wiktionary / Wikipedia"},
-    {"ENTER", "Download (or carry on)"},
-    {"DEL", "Stop; it resumes later"},
-    {"ESC", "Back; downloads go on"},
+    {"a-z", N_("Filter: en, simple, nopic")},
+    {"TAB", N_("Wiktionary / Wikipedia")},
+    {"ENTER", N_("Download (or carry on)")},
+    {"DEL", N_("Stop; it resumes later")},
+    {"ESC", N_("Back; downloads go on")},
 }};
 
 struct HelpPage {
@@ -60,15 +61,15 @@ struct HelpPage {
 HelpPage help_page(model::AppPage page) {
     switch (page) {
     case model::AppPage::Definition:
-        return {"DEFINITION", kDefinitionRows.data(), kDefinitionRows.size()};
+        return {N_("DEFINITION"), kDefinitionRows.data(), kDefinitionRows.size()};
     case model::AppPage::Dictionaries:
-        return {"DICTIONARIES", kDictionaryRows.data(), kDictionaryRows.size()};
+        return {N_("DICTIONARIES"), kDictionaryRows.data(), kDictionaryRows.size()};
     case model::AppPage::Download:
         return {"KIWIX", kDownloadRows.data(), kDownloadRows.size()};
     case model::AppPage::Search:
         break;
     }
-    return {"SEARCH", kSearchRows.data(), kSearchRows.size()};
+    return {N_("SEARCH"), kSearchRows.data(), kSearchRows.size()};
 }
 
 } // namespace
@@ -106,7 +107,7 @@ void HelpPopup::build() {
     lv_obj_add_flag(panel_, LV_OBJ_FLAG_CLICKABLE);
 
     title_ = lv_label_create(panel_);
-    lv_label_set_text(title_, "Keyboard help");
+    lv_label_set_text(title_, _("Keyboard help"));
     auto* title_font = assets_.load_standard_font(15);
     lv_obj_set_style_text_font(title_, title_font ? title_font : &lv_font_montserrat_14, 0);
     lv_obj_align(title_, LV_ALIGN_TOP_LEFT, 12, 9);
@@ -151,7 +152,7 @@ void HelpPopup::build() {
     }
 
     footer_ = lv_label_create(panel_);
-    lv_label_set_text(footer_, "HELP / ESC  Close   PRSC  Screenshot");
+    lv_label_set_text(footer_, _("HELP / ESC  Close   PRSC  Screenshot"));
     lv_label_set_long_mode(footer_, LV_LABEL_LONG_CLIP);
     auto* footer_font = assets_.load_standard_font(10);
     lv_obj_set_style_text_font(footer_, footer_font ? footer_font : &lv_font_montserrat_10, 0);
@@ -193,7 +194,7 @@ bool HelpPopup::visible() const {
 
 void HelpPopup::update_rows(model::AppPage page) {
     const auto help = help_page(page);
-    lv_label_set_text(page_badge_, help.badge);
+    lv_label_set_text(page_badge_, _(help.badge));
     for (std::size_t i = 0; i < rows_.size(); ++i) {
         if (i >= help.count) {
             lv_obj_add_flag(rows_[i].row, LV_OBJ_FLAG_HIDDEN);
@@ -201,7 +202,7 @@ void HelpPopup::update_rows(model::AppPage page) {
         }
         lv_obj_remove_flag(rows_[i].row, LV_OBJ_FLAG_HIDDEN);
         lv_label_set_text(rows_[i].key, help.rows[i].key);
-        lv_label_set_text(rows_[i].action, help.rows[i].action);
+        lv_label_set_text(rows_[i].action, _(help.rows[i].action));
     }
 }
 

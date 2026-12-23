@@ -5,6 +5,7 @@
  */
 
 #include "dictionary_source.h"
+#include "tr.h"
 
 extern "C" {
 #include "stardict.h"
@@ -209,14 +210,14 @@ std::unique_ptr<DictionarySource> open_source(const std::string& path, std::stri
     if (ends_with(path, ".zim")) {
         zim_t* z = zim_open(path.c_str(), reason, sizeof reason);
         if (!z) {
-            error = reason[0] ? reason : "could not open";
+            error = reason[0] ? reason : _("could not open");
             return nullptr;
         }
         return std::make_unique<ZimSource>(z);
     }
     sd_dict_t* d = sd_open(path.c_str(), reason, sizeof reason);
     if (!d) {
-        error = reason[0] ? reason : "could not open";
+        error = reason[0] ? reason : _("could not open");
         return nullptr;
     }
     return std::make_unique<StardictSource>(d);

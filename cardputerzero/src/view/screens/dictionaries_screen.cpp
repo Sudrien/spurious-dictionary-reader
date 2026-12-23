@@ -5,6 +5,7 @@
 #include "dictionaries_screen.h"
 
 #include "theme.h"
+#include "tr.h"
 
 namespace screen {
 namespace {
@@ -58,7 +59,7 @@ void DictionariesScreen::build_content(lv_obj_t* content) {
     lv_obj_set_style_text_font(count_, font(10), 0);
     lv_obj_align(count_, LV_ALIGN_TOP_RIGHT, -kPad, 7);
 
-    set_hint("F X pick   ENTER open   D download   R rescan   T theme");
+    set_hint(_("F X pick   ENTER open   D download   R rescan   T theme"));
 }
 
 void DictionariesScreen::refresh() {
@@ -67,7 +68,7 @@ void DictionariesScreen::refresh() {
     const auto colors = view::palette(vm.is_dark_mode());
     const auto& found = reader.dictionaries();
 
-    lv_label_set_text_fmt(heading_, "Dictionaries (%u)", static_cast<unsigned>(found.size()));
+    lv_label_set_text_fmt(heading_, _("Dictionaries (%u)"), static_cast<unsigned>(found.size()));
     lv_obj_set_style_text_color(heading_, colors.text, 0);
 
     const std::size_t cursor = vm.dictionary_cursor();
@@ -87,7 +88,7 @@ void DictionariesScreen::refresh() {
         }
         lv_obj_remove_flag(row.box, LV_OBJ_FLAG_HIDDEN);
         set_name(row.name, found[index].label);
-        lv_label_set_text(row.note, index == reader.open_index() ? "OPEN" : "");
+        lv_label_set_text(row.note, index == reader.open_index() ? _("OPEN") : "");
         lv_obj_set_style_bg_color(row.box, colors.primary, 0);
         lv_obj_set_style_bg_opa(row.box, index == cursor ? LV_OPA_30 : LV_OPA_TRANSP, 0);
         lv_obj_set_style_text_color(row.name, colors.text, 0);
@@ -97,11 +98,11 @@ void DictionariesScreen::refresh() {
     // The open one's size beside the heading; a dictionary that would not
     // open says why at the bottom, over the list.
     if (reader.is_open() && found[reader.open_index()].zim) {
-        lv_label_set_text_fmt(count_, "%u entries", static_cast<unsigned>(reader.word_count()));
+        lv_label_set_text_fmt(count_, _("%u entries"), static_cast<unsigned>(reader.word_count()));
     }
     else if (reader.is_open()) {
         lv_label_set_text_fmt(count_,
-                              "%u words, %u synonyms",
+                              _("%u words, %u synonyms"),
                               static_cast<unsigned>(reader.word_count()),
                               static_cast<unsigned>(reader.synonym_count()));
     }

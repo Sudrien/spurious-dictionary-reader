@@ -1,0 +1,151 @@
+# en -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by `extract`.
+# ~ means not translated: the screen shows the key. Then run `compile`
+# and commit cardputerzero/src/i18n/i18n_tab.c with this file:
+#   m5tab5/tools/i18n.py --src cardputerzero/src --yml cardputerzero/i18n --out cardputerzero/src/i18n/i18n_tab.c compile
+# Format: m5tab5/tools/i18n.py's docstring.
+
+en:
+  singular:
+    # net/downloader.cpp
+    "%s is already here": ~
+    # view/screens/search_screen.cpp
+    "%s pick   ENTER read   HOME dictionaries": ~
+    # viewmodel/base_viewmodel.cpp
+    "%s would not open: %s": ~
+    # view/screens/download_screen.cpp
+    "%s. ENTER tries again.": ~
+    # view/screens/download_screen.cpp
+    "%s: in the dictionaries": ~
+    # view/screens/dictionaries_screen.cpp
+    "%u entries": ~
+    # view/screens/dictionaries_screen.cpp
+    "%u words, %u synonyms": ~
+    # view/screens/download_screen.cpp
+    "%u%% of %s, %s/s  %s": ~
+    # model/reader_model.cpp
+    "(This entry could not be read.)": ~
+    # view/screens/download_screen.cpp
+    "Asking Kiwix's library what there is...": ~
+    # view/widgets/help_popup.cpp
+    "Back to the list": ~
+    # view/widgets/help_popup.cpp
+    "Back; downloads go on": ~
+    # app/app.cpp
+    "Brightness %d%%": ~
+    # app/app.cpp
+    "Cannot change the brightness": ~
+    # view/widgets/help_popup.cpp
+    "DEFINITION": ~
+    # view/widgets/help_popup.cpp
+    "DICTIONARIES": ~
+    # view/screens/dictionaries_screen.cpp
+    "Dictionaries (%u)": ~
+    # view/widgets/help_popup.cpp
+    "Dictionaries / exit": ~
+    # view/widgets/help_popup.cpp
+    "Download (or carry on)": ~
+    # view/widgets/help_popup.cpp
+    "Download one / look again": ~
+    # view/screens/dictionaries_screen.cpp
+    "F X pick   ENTER open   D download   R rescan   T theme": ~
+    # view/screens/definition_screen.cpp
+    "F X scroll   Z C page   ESC back": ~
+    # view/widgets/help_popup.cpp
+    "Filter: en, simple, nopic": ~
+    # view/widgets/help_popup.cpp
+    "HELP / ESC  Close   PRSC  Screenshot": ~
+    # app/app.cpp
+    "Hold ESC for 3s to exit.": ~
+    # view/widgets/help_popup.cpp
+    "Keyboard help": ~
+    # net/downloader.cpp
+    "Kiwix's library answered HTTP %d": ~
+    # view/widgets/help_popup.cpp
+    "Light / dark": ~
+    # viewmodel/base_viewmodel.cpp
+    "No dictionaries found. HOME, then D, downloads one from Kiwix; or put a .zim or StarDict files in ~/dict.": ~
+    # view/screens/search_screen.cpp
+    "No dictionary is open.": ~
+    # view/screens/search_screen.cpp
+    "Nothing from here on.": ~
+    # view/screens/download_screen.cpp
+    "Nothing here.": ~
+    # view/screens/download_screen.cpp
+    "Nothing matches that.": ~
+    # view/screens/search_screen.cpp
+    "Nothing sounds like that.": ~
+    # view/screens/dictionaries_screen.cpp
+    "OPEN": ~
+    # view/widgets/help_popup.cpp
+    "Open it": ~
+    # view/widgets/help_popup.cpp
+    "Pick (hold: goes on)": ~
+    # view/widgets/help_popup.cpp
+    "Pick a dictionary": ~
+    # view/widgets/help_popup.cpp
+    "Read its definition": ~
+    # view/widgets/help_popup.cpp
+    "SEARCH": ~
+    # view/screens/search_screen.cpp
+    "SOUNDS LIKE": ~
+    # view/screens/search_screen.cpp
+    "SPELLED": ~
+    # app/app.cpp
+    "Saved to %s": ~
+    # app/app.cpp
+    "Screenshot failed: %s": ~
+    # view/widgets/help_popup.cpp
+    "Scroll a line": ~
+    # view/widgets/help_popup.cpp
+    "Scroll a page": ~
+    # view/widgets/help_popup.cpp
+    "Spelled / sounds like": ~
+    # view/widgets/help_popup.cpp
+    "Stop; it resumes later": ~
+    # view/screens/search_screen.cpp
+    "TAB sounds like   %s pick   ENTER read   HOME dictionaries": ~
+    # view/screens/download_screen.cpp
+    "TAB wikipedia/wiktionary   ENTER get   DEL stop   ESC": ~
+    # view/widgets/help_popup.cpp
+    "Type a word": ~
+    # view/screens/search_screen.cpp
+    "Type a word to hear it.": ~
+    # view/screens/download_screen.cpp
+    "WIKIPEDIA": ~
+    # view/screens/download_screen.cpp
+    "WIKTIONARY": ~
+    # view/widgets/help_popup.cpp
+    "Wiktionary / Wikipedia": ~
+    # net/downloader.cpp
+    "cancelled": ~
+    # net/downloader.cpp
+    "cannot write %s": ~
+    # model/dictionary_source.cpp
+    "could not open": ~
+    # net/downloader.cpp
+    "could not reach Kiwix's library: %s": ~
+    # net/downloader.cpp
+    "could not start libcurl": ~
+    # net/downloader.cpp
+    "could not write %s (card full?)": ~
+    # net/downloader.cpp
+    "downloaded, but could not rename %s": ~
+    # net/downloader.cpp
+    "needs %s, %s free in %s": ~
+    # net/downloader.cpp
+    "one download at a time": ~
+    # net/downloader.cpp
+    "stopped; it carries on from %s next time": ~
+    # net/downloader.cpp
+    "the catalog is larger than a catalog should be": ~
+    # net/downloader.cpp
+    "the download ended early": ~
+    # net/downloader.cpp
+    "the download failed": ~
+    # net/downloader.cpp
+    "the mirror answered HTTP %d": ~
+  plural:
+    "%d files, into %s":
+      one: "%d file, into %s"
+      other: "%d files, into %s"

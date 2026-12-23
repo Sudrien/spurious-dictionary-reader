@@ -5,6 +5,7 @@
  */
 
 #include "base_viewmodel.h"
+#include "tr.h"
 
 #include "lvgl.h"
 
@@ -166,8 +167,8 @@ void BaseViewModel::start(const std::string& preferred) {
     const auto& found = reader.dictionaries();
     status_.clear();
     if (found.empty()) {
-        status_ = "No dictionaries found. HOME, then D, downloads one from Kiwix; or put a "
-                  ".zim or StarDict files in ~/dict.";
+        status_ = _("No dictionaries found. HOME, then D, downloads one from Kiwix; or put a "
+                    ".zim or StarDict files in ~/dict.");
         publish_all();
         changed();
         return;
@@ -206,8 +207,9 @@ void BaseViewModel::choose_dictionary(std::size_t index) {
     }
     else {
         const auto& found = reader.dictionaries();
-        status_ =
-            (index < found.size() ? found[index].label : std::string("?")) + " would not open: " + error;
+        status_ = tr::format(_("%s would not open: %s"),
+                             index < found.size() ? found[index].label.c_str() : "?",
+                             error.c_str());
     }
     publish_all();
     changed();

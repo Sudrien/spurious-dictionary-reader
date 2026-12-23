@@ -120,6 +120,27 @@ home). Where nothing is typed -- a definition, the dictionaries -- F X Z C
 are the arrows without Fn, as in Errant Moving Map. On the device the keys are read from evdev with a US layout, Shift and
 Caps Lock (`src/platform/linux_input.cpp`).
 
+## Languages
+
+The Tab5's seven: English, 简体中文, 日本語, Español, Português, Français and
+Italiano, as `LANG` names one when the app starts; anything else is English.
+What libcurl and the dictionary readers say of an error is English still.
+`LANG=ja_JP.UTF-8 ./spurious` shows one in the simulator, which draws in the
+device's font where it is installed (`sudo apt install fonts-noto-cjk`).
+
+The words are marked in the source (`_("...")`, `_p("...", n)`, `N_("...")`;
+`src/i18n/tr.h`), kept in `i18n/<language>.yml` and compiled into
+`src/i18n/i18n_tab.c` by the Tab5's tool. From the top of the repository:
+
+```shell
+T="--src cardputerzero/src --yml cardputerzero/i18n --out cardputerzero/src/i18n/i18n_tab.c"
+python3 m5tab5/tools/i18n.py $T extract   # new strings into the YAML, as ~
+python3 m5tab5/tools/i18n.py $T compile   # the YAML into the table
+```
+
+`ctest` fails while either is behind the source. The hints at the bottom have
+308 px, the help's lines 160: look at a new one in every language.
+
 ## Building
 
 Everything here is the template's; see its README for macOS and Windows. On

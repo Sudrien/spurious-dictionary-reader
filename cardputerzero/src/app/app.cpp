@@ -18,6 +18,7 @@
 #include "base_viewmodel.h"
 #include "theme.h"
 #include "toast.h"
+#include "tr.h"
 
 #include <cstdlib>
 #include <filesystem>
@@ -116,7 +117,7 @@ public:
         : view_model_(view_model),
           toast_(std::make_unique<view::widgets::Toast>(lv_layer_top(), view_model, assets)),
           help_popup_(std::make_unique<view::widgets::HelpPopup>(lv_layer_top(), view_model, assets)),
-          exit_card_(std::make_unique<view::widgets::ExitCard>(lv_layer_top(), assets, [] { return std::string("Hold ESC for 3s to exit."); })) {
+          exit_card_(std::make_unique<view::widgets::ExitCard>(lv_layer_top(), assets, [] { return std::string(_("Hold ESC for 3s to exit.")); })) {
         toast_->build();
         help_popup_->build();
         exit_card_->build();
@@ -150,16 +151,19 @@ private:
                 const auto result = platform::screenshot::capture_active_screen();
                 if (result.success) {
                     LOG_INFO("screenshot saved: {}", result.path);
-                    toast_->show_highlighted("Saved to ",
+                    // The path in its own colour, wherever the language puts it.
+                    const std::string saved = _("Saved to %s");
+                    const auto at = saved.find("%s");
+                    toast_->show_highlighted(saved.substr(0, at),
                                              result.path,
-                                             "",
+                                             saved.substr(at + 2),
                                              view::widgets::ToastTone::Success,
                                              5200,
                                              true);
                 }
                 else {
                     LOG_WARN("screenshot failed: {}", result.error);
-                    toast_->show("Screenshot failed: " + result.error,
+                    toast_->show(tr::format(_("Screenshot failed: %s"), result.error.c_str()),
                                  view::widgets::ToastTone::Error,
                                  3200);
                 }
@@ -175,11 +179,11 @@ private:
                 const int percent = platform::step_brightness(
                     platform::backlight_directory(), key == platform::kKeyBrightnessUp ? 1 : -1, error);
                 if (percent >= 0) {
-                    toast_->show("Brightness " + std::to_string(percent) + "%", view::widgets::ToastTone::Default, 1200);
+                    toast_->show(tr::format(_("Brightness %d%%"), percent), view::widgets::ToastTone::Default, 1200);
                 }
                 else {
                     LOG_WARN("brightness: {}", error);
-                    toast_->show("Cannot change the brightness", view::widgets::ToastTone::Error, 3200);
+                    toast_->show(_("Cannot change the brightness"), view::widgets::ToastTone::Error, 3200);
                 }
             }
             return true;
@@ -311,6 +315,12 @@ lv_display_t* init_device_display() {
 int Application::run() {
     logger::Logger::init();
     logger::Logger::set_tag("spurious");
+
+    // The screen's language: LANG as the app was started with it.
+    i18n_init();
+    const char* lang = std::getenv("LANG");
+    i18n_set_lang(tr::from_lang_env(lang));
+    LOG_INFO("language: {} (LANG={})", i18n_lang_code(i18n_lang()), lang ? lang : "");
 
     lv_init();
 
