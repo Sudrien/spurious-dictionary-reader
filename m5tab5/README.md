@@ -89,12 +89,16 @@ time; `CONFIG_FECKLESS_FATFS_EXFAT=n` builds FAT32 only.
 `main/stardict.c` and `main/dmeta.c` are plain C. `test/stardict` builds
 them on a host:
 
-    make -C test/stardict
+    make -C test/stardict run     # over dictionaries it makes
     test/stardict/lookup ../out/<name>/<name>.ifo cat '~fonetik'
 
 With only the `.ifo` it reads every definition once and checks the rows'
 order. `test/stardict/dmeta_check.py <.idx>` compares `dmeta.c` with the
 Python Metaphone package over every headword (`pip install metaphone`).
+
+`make -C test` runs these and the firmware's other host tests, as CI does:
+the scrollbar, the battery's words, the translations and Kiwix's feed. They
+want a C compiler and Python, not ESP-IDF.
 
 ## Licences other than MIT
 

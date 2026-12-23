@@ -573,6 +573,23 @@ v0.1.0 was tagged after 0028.
   feckless components at `main` rather than a tag, the `umode` branch merged,
   the numbers run on past v0.1.0, and what a Tab5 has shown. Text only.
 
+- **0057 The Tab5's host tests in CI, and failing when they should.**
+  `make -C m5tab5/test` runs five: batttext, i18n, kiwix, scrollbar and
+  stardict. CI ran kiwix's alone. cardputerzero.yml runs them on a pull
+  request, m5tab5.yml before it builds the firmware. test/stardict had no
+  dictionary of its own; `run.py` makes them, in each shape the reader takes
+  (dictzip of one member and two, 64-bit offsets, a `.syn` and `.syn.dz`, out
+  of order), and four it refuses. test/dict, test/stardict and the
+  CardputerZero's test/zim build with `-fno-sanitize-recover=all`, as the
+  others did: a UBSan report was printed and the program exited 0, and the
+  line in CI that looked for one began with `!`, which `bash -e` lets by. That
+  line goes; the two others with a `!` stay, as what follows each is the check.
+  A pull request that changes `m5tab5/main`, its tests or its translations
+  runs cardputerzero.yml: 0054 had left i18n.c and inflate.c out.
+  *Checked:* the steps' scripts, out of the YAML: they pass, and fail with an
+  overflow put in dict.c or stardict.c, or its rows' order broken; ctest;
+  actionlint. *Not checked:* the workflows, on GitHub.
+
 ## The `umode` branch
 
 The reader built for a box: RISC-V user mode, one block of PSRAM that the

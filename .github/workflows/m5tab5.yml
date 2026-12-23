@@ -71,6 +71,10 @@ jobs:
             exit 1
           fi
 
+      # On the runner, before an IDF install: a failure here is no release.
+      - name: Test
+        run: make -C test
+
       # github.ref_name is the branch on a workflow_dispatch, not what was
       # checked out; the input names the build when there is one. The
       # input comes in through the environment, never pasted into the

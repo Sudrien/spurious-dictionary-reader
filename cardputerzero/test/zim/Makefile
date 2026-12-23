@@ -2,7 +2,7 @@
 # A host build of m5tab5/main/zim.c and zim_text.c, with the stdio sd_io.h
 # m5tab5's test uses: needs libzstd-dev and liblzma-dev.
 TAB5 := ../../../m5tab5
-CFLAGS ?= -O2 -g -Wall -Wextra -fsanitize=address,undefined
+CFLAGS ?= -O2 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all
 CPPFLAGS += -I../../src/dict -I$(TAB5)/main
 
 zimcheck: zimcheck.c $(TAB5)/main/zim.c $(TAB5)/main/zim_text.c ../../src/dict/sd_io_posix.c

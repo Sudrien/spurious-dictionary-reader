@@ -18,14 +18,12 @@ on:
   pull_request:
     paths:
       - 'cardputerzero/**'
-      - 'm5tab5/main/stardict.*'
-      - 'm5tab5/main/zim*'
-      - 'm5tab5/main/dict.*'
-      - 'm5tab5/test/dict/**'
-      - 'm5tab5/main/kiwix.*'
-      - 'm5tab5/test/kiwix/**'
-      - 'm5tab5/main/dmeta.*'
-      - 'm5tab5/main/sd_io.h'
+      # What it builds of the Tab5's, and what the Tab5's own tests, run
+      # here, are of.
+      - 'm5tab5/main/**'
+      - 'm5tab5/test/**'
+      - 'm5tab5/i18n/**'
+      - 'm5tab5/tools/i18n.py'
       - 'm5tab5/components/tinfl/**'
       - 'm5tab5/components/zstd/**'
       - '.github/workflows/cardputerzero.yml'
@@ -133,12 +131,13 @@ jobs:
           out=$(../m5tab5/test/dict/dictcheck /tmp/zts/data/withns/wikipedia_en_climate_change_mini_2024-06.zim greenh 2>&1)
           echo "$out"
           grep -q '^  \*Greenhouse' <<< "$out"
-          ! grep -q 'Sanitizer\|runtime error' <<< "$out"
           ! ../m5tab5/test/dict/dictcheck /tmp/zts/data/withns/small.zim Main > /tmp/out.txt
           grep -q 'compressed with xz' /tmp/out.txt
-          # 0038: the Tab5's reading of Kiwix's library feed, whole and in
-          # every window size, under ASan and UBSan.
-          make -C ../m5tab5/test/kiwix run
+
+      # The rest of the Tab5's (0057), here for pull requests; m5tab5.yml runs
+      # them before it builds the firmware.
+      - name: Test the Tab5's other parts
+        run: make -C ../m5tab5/test
 
   package:
     name: arm64 package (CardputerZero BSP)

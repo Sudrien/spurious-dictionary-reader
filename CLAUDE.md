@@ -89,6 +89,10 @@ main.c's scrollbar section (0020) runs on a host too, lifted out of the
 file by `test/scrollbar`'s Makefile between its marker line and the next
 section's; keep those two lines, and run it after changing the section.
 
+- **`make -C m5tab5/test` runs the host tests** (0057), and so do both
+  workflows; a new one is added to its `TESTS`. They build with
+  `-fno-sanitize-recover=all`: without it a UBSan report is printed and the
+  program still exits 0.
 - **The feckless components follow feckless-libs' `main`**
   (u-spurious-0007), its one branch; `dependencies.lock` records the commit,
   and the maintainer commits the lock.
@@ -120,7 +124,7 @@ toolchain file downloads into `cardputerzero/.cache/`.
 - **The dictionary code is m5tab5/'s, not a copy.** CMake compiles
   `m5tab5/main/stardict.c`, `dmeta.c` and `components/tinfl/miniz_tinfl.c`
   where they are, with `src/dict/sd_io_posix.c` for `sd_io.h`. A change to
-  them is a change to both boards: run `m5tab5/test/stardict` and build the
+  them is a change to both boards: run `make -C m5tab5/test` and build the
   simulator.
 - **`m5tab5/main/zim.c` and `zim_text.c` are plain C over `sd_io.h`**,
   beside stardict.c and built from there by both boards (0037 moved them

@@ -5,7 +5,7 @@
 # components/zstd does) and no xz -- stdio in place of sd_io_fatfs.c.
 TINFL := ../../components/tinfl
 ZSTD := ../../components/zstd
-CFLAGS ?= -O2 -g -Wall -Wextra -fsanitize=address,undefined
+CFLAGS ?= -O2 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all
 CPPFLAGS += -I../../main -I$(TINFL) -I$(ZSTD) -include $(ZSTD)/zstd_prefix.h -DZIM_NO_LZMA
 
 dictcheck: dictcheck.c ../../main/dict.c ../../main/stardict.c ../../main/dmeta.c \
